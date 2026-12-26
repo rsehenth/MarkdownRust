@@ -1,5 +1,5 @@
 // node editing/compare.mjs [filter]: the same keys in Muya, inside the published 1.3.0, and in Markdown Rust.
-// Writes results/editing.json and docs/EDITING.md. Nothing goes through the clipboard.
+// Writes results/editing.json and docs/STAGE-01.md. Nothing goes through the clipboard.
 import fs from 'node:fs'
 import path from 'node:path'
 import { connect } from '../cdp.mjs'

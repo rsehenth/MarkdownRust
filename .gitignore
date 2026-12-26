@@ -1,6 +1,7 @@
 target/
 .tools/
 /results/
+/homologation/
 /research/rust-anything/.home/
 /research/rust-anything/bin/
 /research/rust-anything/mutants/

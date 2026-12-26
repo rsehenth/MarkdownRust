@@ -1,6 +1,6 @@
 # Markdown Rust: Plan
 
-Status: for owner review. Nothing here replaces, updates or publishes anything. Markdown Core 1.3.0 is the functional and visual reference and is not modified by this project.
+Status: option 1 approved on 2026-12-26. Stage 1 is done and waits for the owner: [results](STAGE-01.md). Markdown Core 1.3.0 is the functional and visual reference and is not modified by this project.
 
 Scope of the first version: **Windows x64 only**. Linux and macOS are possible later, without a date, and take no part in development, tests or the first publication.
 
@@ -38,17 +38,20 @@ The compiled program of option 1 still uses Windows itself (DirectX, DirectWrite
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Window, drawing   | GPUI, the framework of the Zed editor, with its DirectX backend on Windows. Apache-2.0                                                |
 | Controls          | `gpui-component`: buttons, menus, tabs, tree, dock, settings, virtual lists. Apache-2.0                                              |
-| Visual editor     | `zorite-editor`: **the document is the Markdown text itself**; formatting is only a way of drawing it. MIT                          |
+| Visual editor     | Own fork of `zorite-editor` in `vendor/`: **the document is the Markdown text itself**; formatting is only a way of drawing it. MIT |
 | Source and logs   | The code editor of `gpui-component`: only visible lines are laid out                                                                 |
 | Mermaid           | `merman`, default features. MIT or Apache-2.0                                                                                       |
-| Formulas          | RaTeX through `ratex-gpui`. MIT                                                                                                     |
+| Formulas          | RaTeX: `ratex-gpui` on the screen, `ratex-svg` in the PDF. MIT |
+| PDF               | Markdown to Typst source, then `typst` and `typst-pdf`: tags, outline, links. Apache-2.0 |
+| Printing          | The PDF pages drawn by Windows into Direct2D and sent to the print system as vectors |
+| Screen readers    | AccessKit, with an own fork of `accesskit_windows` in `vendor/`. MIT or Apache-2.0 |
 | 1.x data          | The importer already proven in the Markdown Core worktree, copied with its tests                                                     |
 
 Everything lives in one crate until a second one is needed. Versions are pinned exactly, because the editor and the controls must share one GPUI build.
 
 **Why this editor model.** In a block-tree editor the file is rewritten from the tree at every save. `gpui-kit-markdown-editor`, the main alternative, documents that empty paragraphs disappear on save and list spacing can change. With the text as the model, everything that was not edited stays byte for byte as it was, including syntax the editor does not know.
 
-**The main weakness of this choice** is that `zorite-editor` is young, mostly the work of one person, and has no screen reader support. It is MIT and 19,000 lines, so it can be kept as a fork inside this project. We should expect to do so.
+**The main weakness of this choice** is that `zorite-editor` is young and mostly the work of one person. It is therefore a fork inside this project since stage 1. Its changes are listed in `vendor/zorite-editor/CHANGES.md`.
 
 ## 3. Alternatives considered
 
@@ -93,11 +96,11 @@ Versions and dates from crates.io on 2026-12-26.
 | Formulas                                                | Proof  | Compare RaTeX with KaTeX on the project's own test documents                                                                                           | M      | Medium |
 | Mermaid                                                 | Proof  | `merman`. Compare all diagram types and themes with Mermaid 12                                                                                          | M      | Medium |
 | PlantUML                                                | Build  | Online and optional, as today: encode, download SVG, draw                                                                                              | S      | Low    |
-| flowchart.js and js-sequence blocks                     | Gap    | Small languages, no Rust component found. Port, or show the source                                                                                     | M      | Medium |
-| **Vega and Vega-Lite**                                  | Gap    | No Rust renderer found. Either show the source with a notice, or embed a JavaScript engine, which breaks the purpose of this project. **Owner decision** | XL     | High   |
+| flowchart.js and js-sequence blocks | Gap | Small languages, no Rust component found. Same rule as Vega: source with a notice for now, drawing stays on the roadmap | M | Medium |
+| **Vega and Vega-Lite** | Gap | No Rust renderer found. Until there is one the source is shown with a notice. That is **not** the finished feature: drawing it stays on the roadmap | XL | High |
 | Code highlighting, language detection, line numbers     | Build  | Tree-sitter or syntect. Detection must be ported                                                                                                       | M      | Low    |
 | Themes: 32 style sheets, linked or independent          | Build  | The colors convert to the new theme format. Rules beyond colors do not                                                                                 | L      | Medium |
-| **User CSS themes**                                     | Gap    | There is no CSS. Needs a new theme format; existing user themes will not work                                                                          | M      | High   |
+| **User CSS themes** | Gap | There is no CSS: existing user themes do not work. Native theme format, see section 13 | M | High |
 | Tabs, layouts, focus, reading presets, path and status bars | Build | Controls exist                                                                                                                                       | L      | Low    |
 | Outline, search, search in open tabs, bookmarks, history, go to line | Build | Offsets in the text make these direct                                                                                                    | M      | Low    |
 | Log Analysis                                            | Build  | Rules ported and compared with 1.3.0 in the research folder, not yet in the program; the 100,000-line view runs in the proof                                                                                                  | M      | Low    |
@@ -106,9 +109,9 @@ Versions and dates from crates.io on 2026-12-26.
 | Settings, shortcuts, command palette, welcome           | Build  | Same files as 1.3.0                                                                                                                                    | L      | Low    |
 | 14 interface languages                                  | Build  | The same JSON files                                                                                                                                    | S      | Low    |
 | HTML and Pandoc export                                  | Build  | `comrak` for HTML, with diagrams and formulas as SVG                                                                                                   | M      | Medium |
-| **PDF with outline and tags**                           | Build  | `krilla`. The document must be laid out a second time, for pages. Markion and mdoxide do it, the latter with documented gaps                            | XL     | High   |
-| **Printing**                                            | Gap    | No reviewed Rust editor prints through Windows. Path to be proven: draw the pages with Direct2D's print control, or print the generated PDF             | L      | High   |
-| **Screen readers**                                      | Gap    | GPUI reports to UI Automation since May 2026, with open problems on Windows. The visual editor reports nothing                                          | XL     | High   |
+| **PDF with outline and tags** | Proof | Works: [stage 1](STAGE-01.md). Page options, headers, footers and themes of 1.3.0 remain | L | Medium |
+| **Printing** | Proof | Works through the Windows print system. A real printer was not tried | M | Medium |
+| **Screen readers** | Proof | NVDA reads and follows the editor. Links, task state and table navigation remain | L | Medium |
 | Spelling                                                | Build  | The Windows spelling service through `os-spellcheck`; languages come from Windows. Personal words imported from 1.x                                     | M      | Medium |
 | Clipboard: text, HTML, images                           | Build  | Only tested with substitutes, under the clipboard policy                                                                                               | M      | Medium |
 | Installer, associations, portable, signed updates       | Build  | NSIS, the same rules as 1.3.0. Sections 6 and 7                                                                                                         | L      | Medium |
@@ -164,7 +167,7 @@ Each stage ends with a working program, its own tests and an owner review. Time 
 | Stage                     | Delivers                                                                                                   | My time      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------ |
 | 0. Proof                  | This delivery                                                                                              | Done         |
-| 1. Three risk proofs      | Screen reader on the editor, printing and PDF, editing compared with Muya. **Gate A**                       | 8–20 h       |
+| 1. Three risk proofs      | Screen reader on the editor, printing and PDF, editing compared with Muya. **Gate A**                       | Done, waiting for the owner |
 | 2. Safe documents         | Encodings, tabs, session, recovery, external changes, import of 1.x data. **Gate B**                        | 12–30 h      |
 | 3. Editor parity          | Editing behavior, HTML subset, images, diagrams, highlighting, input methods, format panel                  | 25–70 h      |
 | 4. Complete interface     | Settings, themes, layouts, shortcuts, 14 languages, search, bookmarks, folders, Log Analysis                 | 20–45 h      |
@@ -211,18 +214,38 @@ Pure functions are ported by hand and compared with the TypeScript original on t
 
 | Risk                                                        | Response                                                                                                |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Screen readers are never good enough                         | Gate A comes first, before the expensive stages                                                        |
-| `zorite-editor` is abandoned or changes direction             | Exact versions now, own fork from stage 1                                                              |
+| Screen readers are never good enough | Stage 1: the text, headings, lists, tables and caret work with NVDA. The rest needs work in our AccessKit fork |
+| `zorite-editor` is abandoned or changes direction | Fork inside the project since stage 1 |
 | GPUI changes its interface often                            | One pinned version, updated once per stage. The proof uses 0.3.16 of the `gpui-pre` line, which the editor requires; moving to the official 0.3 line is a stage 1 task |
 | The editor redoes work in proportion to the whole document   | Visible in the 919 KB test. Measured in every stage                                                    |
-| Undo keeps up to 256 copies of the whole text                | Replace by recorded changes in stage 1; otherwise large documents use too much memory                     |
+| Known flaws in libraries of the PDF engine | `quick-xml` 0.38.4 has two (denial of service). Only bibliography style files reach it, and the program never makes them. Update when Typst does |
 | Graphics drivers, remote desktop, old computers              | Tested on real machines during the preview. No virtual machines                                        |
 | Two products to maintain                                    | 1.3.x receives only corrections. The owner decides when it ends                                        |
 
-## 12. Decisions for the owner
+## 12. Decisions made on 2026-12-26
 
-1. Continue with stage 1 (three risk proofs), change to Tauri, or stop.
-2. Vega and Vega-Lite: show the source with a notice (recommended), or a feature that must exist.
-3. User CSS themes: accept a new format (recommended) or treat as essential.
-4. Name and repository of the preview. A separate repository is recommended.
-5. Whether a bridge version of 1.x is acceptable for Linux and ARM64 users before any replacement.
+1. Entirely Rust, in its own project and repository, local for now. No Electron, Tauri or WebView as a base.
+2. Windows x64 first. No last Electron version is prepared now.
+3. Markdown Rust does not use the update channel of Markdown Core.
+4. Native themes instead of CSS. The identity and the official themes of 1.3.0 are the reference.
+5. A format shown as source is not a finished format. Vega, Vega-Lite, flowchart.js, js-sequence and raw HTML stay on the roadmap.
+6. Rust Anything only checks pure functions, with inputs of our own.
+
+## 13. Themes
+
+A theme is a data file with named colors, fonts, sizes and spacing; it cannot run code or load anything. The colors of the official themes convert to it. A user CSS theme of 1.x does not work, because there are no CSS elements to style. An import tool is evaluated in stage 4: it could read the colors and fonts of a CSS theme and list, by name, every rule it dropped. It is not promised.
+
+## 14. Performance from the start
+
+Each item is built in the stage that needs it, and only after a measurement shows the need. Results so far: [stage 1](STAGE-01.md).
+
+| Subject | State after stage 1 | Next | Stage |
+| ------- | ------------------- | ---- | ----- |
+| Long documents | The source view lays out only the visible lines. The visual editor keeps shaped lines but visits every line | Lay out only what is near the screen, with estimated heights for the rest | 3 |
+| Parsing | Every key scans the whole text again | Scan from the edited block to the first unchanged state | 3 |
+| Undo | **Done**: recorded changes, at most 1,000 steps and 32 MiB, no copies of the text | - | - |
+| Images, diagrams, formulas | **Done**: rendered outside the interface thread | Cancel what left the screen | 3 |
+| Caches | **Done**: 96 MiB for each kind of picture, oldest released first, graphics memory freed when the document closes | One limit for the whole program, when tabs exist | 2 |
+| Startup | Nothing is loaded that the first window does not need. PDF fonts are read at export | Keep below 1.3.0 in every stage | all |
+| Long operations | PDF export and printing run in the background | Opening and saving too, with progress and cancel | 2 |
+| Idle use | No timers of our own | Measure CPU and GPU at rest with several tabs | 2 |
