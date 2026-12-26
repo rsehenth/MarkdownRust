@@ -1,6 +1,8 @@
 //! Starts an application, reports when its window becomes visible, and measures the memory of
 //! its whole process tree on request. Same instrument for Electron and Tauri.
-//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+mod uia;
+
 use std::collections::HashSet;
 use std::io::{BufRead, Write};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -156,7 +158,17 @@ fn main() {
     if std::env::var_os("MC_POC_ON_DESKTOP").is_none() {
         return relaunch_on_private_desktop();
     }
-    let mut args = std::env::args_os().skip(1);
+    let mut args = std::env::args_os().skip(1).peekable();
+    // "--run program args": a helper without a window of its own, up to one minute.
+    if args.next_if(|arg| arg == "--run").is_some() {
+        let mut child = std::process::Command::new(args.next().expect("program")).args(args).spawn().expect("spawn");
+        for _ in 0..600 {
+            if let Some(status) = child.try_wait().expect("wait") { return println!("{status}") }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        kill(child.id());
+        return println!("ended after one minute");
+    }
     let program = args.next().expect("program");
     let started = now_ms();
     let mut child = std::process::Command::new(program).args(args).spawn().expect("spawn");
@@ -187,6 +199,16 @@ fn main() {
             line if line.starts_with("picture ") => {
                 let done = picture(window, &line[8..]).is_ok();
                 say(format!("{{\"event\":\"picture\",\"done\":{done}}}"));
+            }
+            line if line.starts_with("uia") => {
+                let limit = line[3..].trim().parse().unwrap_or(400);
+                let report = uia::report(window as isize, limit).unwrap_or_else(|error| format!("{{\"event\":\"uia\",\"error\":{:?}}}", error.to_string()));
+                say(report);
+            }
+            // Only the foreground of the private desktop changes; the visible one has its own.
+            "focus" => {
+                let done = unsafe { SetForegroundWindow(window); GetForegroundWindow() == window };
+                say(format!("{{\"event\":\"focus\",\"done\":{done}}}"));
             }
             "kill" => {
                 kill(pid);

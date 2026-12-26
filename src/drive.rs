@@ -1,8 +1,9 @@
 //! Drives the real window for `tools/bench.mjs`: `<file> --drive <report.json> [--save] [--dark] [--source]`.
 //! It uses GPUI's own input path, so no test sends keys to the desktop or touches the clipboard.
 use crate::{Body, ToggleSource, ToggleTheme, Workspace};
-use gpui::{App, AsyncWindowContext, Entity, Keystroke, Window, point, px};
-use std::cell::RefCell;
+use gpui::{App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, Window, point, px};
+use serde_json::{Value, json};
+use std::cell::{Cell, RefCell};
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -13,6 +14,10 @@ pub struct Script {
     save: bool,
     dark: bool,
     source: bool,
+    /// Keys pressed one by one instead of the measurement, while a screen reader listens.
+    play: Option<OsString>,
+    /// A file with editing cases to run instead of the measurement.
+    cases: Option<OsString>,
 }
 
 const KEYS: usize = 20;
@@ -28,11 +33,14 @@ impl Script {
         let report = arguments.next()?.into();
         let flags: Vec<_> = arguments.collect();
         let has = |name: &str| flags.iter().any(|flag| flag == name);
+        let value = |name: &str| flags.iter().skip_while(|flag| *flag != name).nth(1).cloned();
         Some(Self {
             report,
             save: has("--save"),
             dark: has("--dark"),
             source: has("--source"),
+            play: value("--play"),
+            cases: value("--cases"),
         })
     }
 
@@ -79,15 +87,26 @@ impl Script {
                 }
             })
             .map_err(|error| error.to_string())?;
+        if let Some(file) = &self.cases {
+            return cases(file, workspace, &painted, cx).await;
+        }
         // The parent process samples the memory at rest during this pause.
         pause(cx, 5000).await;
+        if let Some(play) = &self.play {
+            pause(cx, 10_000).await;
+            let keys: &'static str = Box::leak(play.to_string_lossy().into_owned().into());
+            for key in keys.split_whitespace() {
+                press(workspace, key, cx)?;
+                pause(cx, 700).await;
+            }
+            return Ok("{}".into());
+        }
 
         let mut keys = Vec::new();
         for _ in 0..KEYS {
             let begin = Instant::now();
             painted.set(None);
-            cx.update(|window, cx| window.dispatch_keystroke(Keystroke::parse("x").unwrap(), cx))
-                .map_err(|error| error.to_string())?;
+            press(workspace, "x", cx)?;
             let handled = begin.elapsed();
             while painted.get().is_none() {
                 if begin.elapsed() > Duration::from_secs(20) {
@@ -143,6 +162,104 @@ impl Script {
             frames[frames.len() / 2],
             frames[frames.len() * 95 / 100],
         ))
+    }
+}
+
+/// A key name, "type:text" or "ime:step|step|result" for an input-method composition.
+fn press(
+    workspace: &Entity<Workspace>,
+    name: &'static str,
+    cx: &mut AsyncWindowContext,
+) -> Result<(), String> {
+    let send = |key, cx: &mut AsyncWindowContext| {
+        cx.update(|window, cx| window.dispatch_keystroke(key, cx))
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    };
+    if let Some(text) = name.strip_prefix("type:") {
+        for character in text.chars() {
+            let key = character.to_string();
+            send(
+                Keystroke {
+                    modifiers: Default::default(),
+                    key: key.to_lowercase(),
+                    key_char: Some(key),
+                },
+                cx,
+            )?;
+        }
+        return Ok(());
+    }
+    if let Some(steps) = name.strip_prefix("ime:") {
+        let mut steps: Vec<_> = steps.split('|').collect();
+        let result = steps.pop().unwrap_or_default();
+        return workspace
+            .update_in(cx, |this, window, cx| {
+                let Body::Live(editor) = &this.body else {
+                    return;
+                };
+                editor.update(cx, |editor, cx| {
+                    for step in steps {
+                        editor.replace_and_mark_text_in_range(None, step, None, window, cx);
+                    }
+                    editor.replace_text_in_range(None, result, window, cx);
+                });
+            })
+            .map_err(|error| error.to_string());
+    }
+    let key = Keystroke::parse(name).map_err(|_| format!("unknown key {name}"))?;
+    send(key, cx)
+}
+
+/// Runs `[{text, caret, keys}]` in the visual editor and returns the text and selection of each.
+async fn cases(
+    file: &OsString,
+    workspace: &Entity<Workspace>,
+    painted: &Cell<Option<Instant>>,
+    cx: &mut AsyncWindowContext,
+) -> Result<String, String> {
+    let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
+    let cases: &'static Value =
+        Box::leak(serde_json::from_str(&text).map_err(|error| error.to_string())?);
+    let mut results = Vec::new();
+    for case in cases.as_array().into_iter().flatten() {
+        let text = case["text"].as_str().unwrap_or_default();
+        let caret = case["caret"].as_u64().unwrap_or_default() as usize;
+        painted.set(None);
+        workspace
+            .update_in(cx, |this, window, cx| {
+                this.show(text.to_owned(), false, window, cx);
+                if let Body::Live(editor) = &this.body {
+                    editor.update(cx, |editor, cx| editor.set_cursor(caret, cx));
+                }
+            })
+            .map_err(|error| error.to_string())?;
+        next_frame(painted, cx).await;
+        for key in case["keys"].as_array().into_iter().flatten() {
+            painted.set(None);
+            press(workspace, key.as_str().unwrap_or_default(), cx)?;
+            next_frame(painted, cx).await;
+        }
+        results.push(workspace.update_in(cx, |this, window, cx| {
+            let Body::Live(editor) = &this.body else {
+                return Value::Null;
+            };
+            editor.update(cx, |editor, cx| {
+                let selection = editor.selected_text_range(false, window, cx);
+                let selection = selection.map(|s| (s.range.start, s.range.end));
+                json!({"text": editor.text(), "selection": selection})
+            })
+        }));
+    }
+    let results: Result<Vec<_>, _> = results.into_iter().collect();
+    Ok(Value::from(results.map_err(|error| error.to_string())?).to_string())
+}
+
+/// Waits for a repaint, or for long enough to know that nothing changed.
+async fn next_frame(painted: &Cell<Option<Instant>>, cx: &mut AsyncWindowContext) {
+    let begin = Instant::now();
+    while painted.get().is_none() && begin.elapsed() < Duration::from_millis(120) {
+        cx.background_executor().timer(Duration::from_millis(1)).await;
     }
 }
 

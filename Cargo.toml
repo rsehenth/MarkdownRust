@@ -12,12 +12,27 @@ description = "Technical proof: a native Windows Markdown editor written entirel
 gpui = { package = "gpui-pre", version = "=0.3.16" }
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16" }
 gpui-component = "=0.13.0"
-zorite-editor = "=0.11.17"
+zorite-editor = { path = "vendor/zorite-editor" }
 merman = "=0.14.0"
 ratex-gpui = "=0.4.2"
 sha2 = "0.10"
+serde_json = "1"
 
 [profile.release]
 codegen-units = 1
 lto = "thin"
 strip = true
+
+[workspace]
+members = ["vendor/zorite-editor"]
+exclude = ["tools/probe", "research", "vendor/accesskit_windows"]
+
+[patch.crates-io]
+accesskit_windows = { path = "vendor/accesskit_windows" }
+
+# Optimized, without the slow link-time work: for the test scripts while developing (MR_EXE=target/fast/...).
+[profile.fast]
+inherits = "release"
+codegen-units = 16
+lto = "off"
+incremental = true
