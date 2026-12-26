@@ -3,6 +3,8 @@
 mod document;
 mod drive;
 mod media;
+mod pdf;
+mod print;
 
 use document::Document;
 use gpui::{
@@ -21,7 +23,7 @@ use std::rc::Rc;
 use std::time::Instant;
 use zorite_editor::{EditorEvent, EditorState as LiveState, SyntaxStyle};
 
-actions!(markdown_rust, [Open, Save, ToggleSource, ToggleTheme]);
+actions!(markdown_rust, [Open, Save, Export, Print, ToggleSource, ToggleTheme]);
 
 /// Above this size a file opens in the source editor, which only lays out the visible lines.
 const LIVE_LIMIT: usize = 2 * 1024 * 1024;
@@ -238,6 +240,84 @@ impl Workspace {
         });
     }
 
+    /// What the PDF needs from the document: text, folder, name and language.
+    fn pages(&self, cx: &App) -> impl FnOnce((f64, f64)) -> Result<Vec<u8>, String> + Send + use<> {
+        let (text, folder, name) = (self.text(cx), self.folder(), self.name());
+        // shortcut: the document language is the system one until documents can state their own.
+        let locale = sys_locale::get_locale().unwrap_or("en".into());
+        let language = locale.split('-').next().unwrap_or("en").to_owned();
+        move |paper| pdf::export(&text, &folder, &name, &language, paper)
+    }
+
+    fn name(&self) -> String {
+        let path = self.document.as_ref().map(|document| &document.path);
+        let name = path.and_then(|path| path.file_stem());
+        name.map_or("Untitled".into(), |name| name.to_string_lossy().into())
+    }
+
+    fn export(&mut self, _: &Export, window: &mut Window, cx: &mut Context<Self>) {
+        let name = format!("{}.pdf", self.name());
+        let path = cx.prompt_for_new_path(&self.folder(), Some(&name));
+        let pages = self.pages(cx);
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(Ok(Some(path))) = path.await else {
+                return;
+            };
+            let tell = |message: String, cx: &mut gpui::AsyncWindowContext| {
+                let _ = this.update(cx, |this, cx| {
+                    this.message = message.into();
+                    cx.notify();
+                });
+            };
+            tell("Exporting the PDF...".into(), cx);
+            let work = async move {
+                std::fs::write(&path, pages(pdf::A4)?).map_err(|error| error.to_string())?;
+                Ok::<_, String>(path)
+            };
+            let message = match cx.background_executor().spawn(work).await {
+                Ok(path) => format!("Exported: {}", path.display()),
+                Err(error) => format!("Not exported: {error}"),
+            };
+            tell(message, cx);
+        })
+        .detach();
+    }
+
+    fn print(&mut self, _: &Print, window: &mut Window, cx: &mut Context<Self>) {
+        let (name, pages) = (self.name(), self.pages(cx));
+        cx.spawn_in(window, async move |this, cx| {
+            let tell = |message: String, cx: &mut gpui::AsyncWindowContext| {
+                let _ = this.update(cx, |this, cx| {
+                    this.message = message.into();
+                    cx.notify();
+                });
+            };
+            let job = match print::choose() {
+                Ok(Some(job)) => job,
+                Ok(None) => return,
+                Err(error) => return tell(format!("Not printed: {error}"), cx),
+            };
+            tell("Printing...".into(), cx);
+            let (sender, done) = futures::channel::oneshot::channel();
+            std::thread::spawn(move || {
+                let sent = pages(job.paper).and_then(|pdf| {
+                    let sent = job.send(&name, &pdf, None);
+                    sent.map_err(|error| error.to_string())
+                });
+                let _ = sender.send(sent);
+            });
+            tell(
+                match done.await {
+                    Ok(Ok(())) => "Sent to the printer".into(),
+                    Ok(Err(error)) => format!("Not printed: {error}"),
+                    Err(_) => "Not printed: the printing task stopped".into(),
+                },
+                cx,
+            );
+        })
+        .detach();
+    }
+
     fn toggle_source(&mut self, _: &ToggleSource, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.text(cx);
         let source = matches!(self.body, Body::Live(_));
@@ -294,6 +374,8 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &Save, _, cx| {
                 this.save(cx);
             }))
+            .on_action(cx.listener(Self::export))
+            .on_action(cx.listener(Self::print))
             .on_action(cx.listener(Self::toggle_source))
             .on_action(cx.listener(Self::toggle_theme))
             .child(
@@ -311,6 +393,20 @@ impl Render for Workspace {
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.save(cx);
                             })),
+                    )
+                    .child(
+                        Button::new("export")
+                            .small()
+                            .ghost()
+                            .label("Export PDF")
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.export(&Export, window, cx)
+                            })),
+                    )
+                    .child(
+                        Button::new("print").small().ghost().label("Print").on_click(
+                            cx.listener(|this, _, window, cx| this.print(&Print, window, cx)),
+                        ),
                     )
                     .child(
                         Button::new("mode")
@@ -379,6 +475,18 @@ impl Render for Workspace {
 fn main() {
     let mut arguments = std::env::args_os().skip(1);
     let file = arguments.next().map(PathBuf::from);
+    let mut arguments = arguments.peekable();
+    // For the test scripts: `<file> --pdf|--print <output>` works without a window.
+    let print = arguments.peek().is_some_and(|argument| argument == "--print");
+    if arguments.next_if(|argument| print || argument == "--pdf").is_some() {
+        let (Some(file), Some(output)) = (file, arguments.next()) else {
+            std::process::exit(2);
+        };
+        std::process::exit(match drive::pdf(&file, output.as_ref(), print) {
+            Ok(()) => 0,
+            Err(_) => 1,
+        });
+    }
     let drive = drive::Script::from_arguments(arguments);
     gpui_platform::application().run(move |cx: &mut App| {
         gpui_component::init(cx);
@@ -386,6 +494,7 @@ fn main() {
         cx.bind_keys([
             KeyBinding::new("ctrl-o", Open, None),
             KeyBinding::new("ctrl-s", Save, None),
+            KeyBinding::new("ctrl-p", Print, None),
             KeyBinding::new("ctrl-e", ToggleSource, None),
             KeyBinding::new("ctrl-shift-t", ToggleTheme, None),
         ]);

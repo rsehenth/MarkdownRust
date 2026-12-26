@@ -2,12 +2,16 @@
 //! It uses GPUI's own input path, so no test sends keys to the desktop or touches the clipboard.
 use crate::{Body, ToggleSource, ToggleTheme, Workspace};
 use gpui::{App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, Window, point, px};
+use crate::print::Job;
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::ffi::OsString;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use windows::Win32::System::Com::{STGM_CREATE, STGM_WRITE};
+use windows::Win32::UI::Shell::SHCreateStreamOnFileEx;
+use windows::core::HSTRING;
 
 pub struct Script {
     report: PathBuf,
@@ -219,8 +223,8 @@ async fn cases(
     cx: &mut AsyncWindowContext,
 ) -> Result<String, String> {
     let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
-    let cases: &'static Value =
-        Box::leak(serde_json::from_str(&text).map_err(|error| error.to_string())?);
+    let cases: Value = serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    let cases: &'static Value = Box::leak(Box::new(cases));
     let mut results = Vec::new();
     for case in cases.as_array().into_iter().flatten() {
         let text = case["text"].as_str().unwrap_or_default();
@@ -302,4 +306,36 @@ impl Workspace {
             Body::Source(editor) => (-editor.read(cx).scroll_offset().y).into(),
         }
     }
+}
+
+/// Exports without a window and leaves the time, or the error, beside the PDF. With `print`, the
+/// pages go through the Windows print system, always to "Microsoft Print to PDF".
+pub fn pdf(file: &Path, output: &Path, print: bool) -> Result<(), String> {
+    let start = Instant::now();
+    let result = write_pdf(file, output, print);
+    let report = match &result {
+        Ok(()) => format!("{} ms", start.elapsed().as_millis()),
+        Err(error) => error.clone(),
+    };
+    let _ = std::fs::write(output.with_extension("txt"), report);
+    result
+}
+
+fn write_pdf(file: &Path, output: &Path, print: bool) -> Result<(), String> {
+    let file = std::path::absolute(file).map_err(|error| error.to_string())?;
+    let folder = file.parent().unwrap_or(&file);
+    let (_, text) = crate::Document::open(&file)?;
+    if !print {
+        let pdf = crate::pdf::export(&text, folder, "document", "pt", crate::pdf::A4)?;
+        return std::fs::write(output, pdf).map_err(|error| error.to_string());
+    }
+    let print = || -> windows::core::Result<()> {
+        let job = Job::to_pdf()?;
+        let pdf = crate::pdf::export(&text, folder, "document", "pt", job.paper)
+            .map_err(|error| windows::core::Error::new(windows::Win32::Foundation::E_FAIL, error))?;
+        let mode = (STGM_CREATE | STGM_WRITE).0;
+        let stream = unsafe { SHCreateStreamOnFileEx(&HSTRING::from(output), mode, 0, true, None)? };
+        job.send("Markdown Rust test", &pdf, Some(&stream))
+    };
+    print().map_err(|error| error.to_string())
 }

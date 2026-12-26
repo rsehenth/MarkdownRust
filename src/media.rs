@@ -1,10 +1,12 @@
 //! Pictures the live preview shows in place of their source: local images, Mermaid and formulas.
-use gpui::{App, Hsla, Image, ImageFormat, RenderImage, SvgRenderer};
+use gpui::{App, AsyncApp, Hsla, Image, ImageFormat, RenderImage, SvgRenderer, WeakEntity};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf, Prefix};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
+use zorite_editor::EditorState;
 
 pub const FORMULA_EM: f32 = 20.;
 /// GPUI rasterizes SVG at twice its size (`SMOOTH_SVG_SCALE_FACTOR`).
@@ -13,21 +15,100 @@ const MAX_IMAGE_BYTES: u64 = 50 * 1024 * 1024;
 
 type Picture = Option<(Arc<RenderImage>, f32, f32)>;
 
-/// Renders each source once. `None` is cached too, so a broken block is not retried on every frame.
-#[derive(Clone, Default)]
-pub struct Cache(Rc<RefCell<HashMap<String, Picture>>>);
+/// Bitmaps kept per document and kind; above it the least recently shown ones are released.
+const CACHE_BYTES: usize = 96 * 1024 * 1024;
+/// A picture shown this recently is on the screen, or close to it.
+const IN_USE: Duration = Duration::from_secs(5);
+
+struct Entry {
+    shown: Instant,
+    /// `None` while a background task renders it.
+    picture: Option<Picture>,
+}
+
+impl Entry {
+    fn bytes(&self) -> usize {
+        let image = self.picture.as_ref().and_then(Option::as_ref);
+        image.map_or(0, |(image, ..)| image.as_bytes(0).map_or(0, <[u8]>::len))
+    }
+}
+
+/// Renders each source once, outside the interface thread. A failure is kept too, so a broken
+/// block is not tried again on every frame.
+#[derive(Clone)]
+struct Cache(Rc<Shelf>);
+
+struct Shelf {
+    entries: RefCell<HashMap<String, Entry>>,
+    editor: WeakEntity<EditorState>,
+    app: AsyncApp,
+}
+
+/// The graphics memory of a bitmap is only freed when GPUI is told.
+fn forget(images: Vec<Arc<RenderImage>>, cx: &mut App) {
+    for image in images {
+        cx.drop_image(image, None);
+    }
+}
+
+impl Drop for Shelf {
+    fn drop(&mut self) {
+        let entries = self.entries.take().into_values();
+        let images: Vec<_> = entries.filter_map(|e| Some(e.picture??.0)).collect();
+        if !images.is_empty() {
+            let task = self.app.spawn(async |cx| cx.update(|cx| forget(images, cx)));
+            task.detach();
+        }
+    }
+}
 
 impl Cache {
-    // shortcut: renders on the UI thread and never evicts; Stage 3 moves it to background tasks.
-    pub fn get(&self, source: &str, render: impl FnOnce() -> Picture) -> Picture {
-        if let Some(picture) = self.0.borrow().get(source) {
-            return picture.clone();
+    /// `None` while the picture is not ready; the editor shows the source and paints again later.
+    fn get(&self, source: &str, render: impl FnOnce() -> Picture + Send + 'static) -> Picture {
+        if let Some(entry) = self.0.entries.borrow_mut().get_mut(source) {
+            entry.shown = Instant::now();
+            return entry.picture.clone().flatten();
         }
-        let picture = render();
-        self.0
-            .borrow_mut()
-            .insert(source.to_owned(), picture.clone());
-        picture
+        self.keep(source.to_owned(), None);
+        let (cache, source) = (self.clone(), source.to_owned());
+        let app = &self.0.app;
+        let task = app.background_executor().spawn(async { render() });
+        app.spawn(async move |cx| {
+                cache.keep(source, Some(task.await));
+                let released = cache.release();
+                cx.update(|cx| {
+                    forget(released, cx);
+                    let _ = cache.0.editor.update(cx, |_, cx| cx.notify());
+                });
+            })
+            .detach();
+        None
+    }
+
+    fn keep(&self, source: String, picture: Option<Picture>) {
+        let shown = Instant::now();
+        let entry = Entry { shown, picture };
+        self.0.entries.borrow_mut().insert(source, entry);
+    }
+
+    fn release(&self) -> Vec<Arc<RenderImage>> {
+        let mut entries = self.0.entries.borrow_mut();
+        let mut bytes: usize = entries.values().map(Entry::bytes).sum();
+        let mut released = Vec::new();
+        while bytes > CACHE_BYTES {
+            let old = entries.iter().filter(|(_, entry)| {
+                entry.bytes() > 0 && entry.shown.elapsed() > IN_USE
+            });
+            let Some(source) = old.min_by_key(|(_, entry)| entry.shown).map(|(s, _)| s.clone())
+            else {
+                break;
+            };
+            if let Some(entry) = entries.remove(&source) {
+                bytes -= entry.bytes();
+                released.extend(entry.picture.flatten().map(|(image, ..)| image));
+            }
+        }
+        released
     }
 }
 
@@ -67,7 +148,7 @@ pub fn local_image(folder: &Path, source: &str) -> Option<PathBuf> {
     }
 }
 
-fn percent_decode(text: &str) -> Option<String> {
+pub fn percent_decode(text: &str) -> Option<String> {
     let mut bytes = Vec::with_capacity(text.len());
     let mut rest = text.as_bytes();
     while let [first, tail @ ..] = rest {
@@ -87,6 +168,13 @@ fn percent_decode(text: &str) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
+pub fn read(path: &Path) -> Option<Vec<u8>> {
+    if std::fs::metadata(path).ok()?.len() > MAX_IMAGE_BYTES {
+        return None;
+    }
+    std::fs::read(path).ok()
+}
+
 pub fn image(folder: &Path, source: &str, renderer: SvgRenderer) -> Option<Arc<RenderImage>> {
     let path = local_image(folder, source)?;
     let format = match path.extension()?.to_str()?.to_lowercase().as_str() {
@@ -98,10 +186,7 @@ pub fn image(folder: &Path, source: &str, renderer: SvgRenderer) -> Option<Arc<R
         "svg" => ImageFormat::Svg,
         _ => return None,
     };
-    if std::fs::metadata(&path).ok()?.len() > MAX_IMAGE_BYTES {
-        return None;
-    }
-    let bytes = std::fs::read(path).ok()?;
+    let bytes = read(&path)?;
     if format == ImageFormat::Svg {
         // The editor takes one bitmap pixel for one logical pixel.
         // shortcut: soft on high-density screens until the editor accepts a density (Stage 3).
@@ -112,20 +197,36 @@ pub fn image(folder: &Path, source: &str, renderer: SvgRenderer) -> Option<Arc<R
         .ok()
 }
 
-pub fn install(editor: &mut zorite_editor::EditorState, folder: &Path, ink: Hsla, cx: &mut App) {
-    let renderer = cx.svg_renderer();
-    let (images, folder, svg) = (Cache::default(), folder.to_owned(), renderer.clone());
+pub fn install(
+    editor: &mut EditorState,
+    folder: &Path,
+    ink: Hsla,
+    cx: &mut gpui::Context<EditorState>,
+) {
+    let cache = || {
+        Cache(Rc::new(Shelf {
+            entries: RefCell::default(),
+            editor: cx.weak_entity(),
+            app: cx.to_async(),
+        }))
+    };
+    let (images, diagrams, formulas) = (cache(), cache(), cache());
+    let (svg, renderer) = (cx.svg_renderer(), cx.svg_renderer());
+    let folder = folder.to_owned();
     editor.set_block_image_provider(move |source| {
-        let picture = || Some((image(&folder, source, svg.clone())?, 0., 0.));
+        let (folder, name, svg) = (folder.clone(), source.to_owned(), svg.clone());
+        let picture = move || Some((image(&folder, &name, svg)?, 0., 0.));
         images.get(source, picture).map(|(image, ..)| image)
     });
-    let diagrams = Cache::default();
     editor.set_block_mermaid_provider(move |source| {
-        diagrams.get(source, || mermaid(source, renderer.clone()))
+        let (text, renderer) = (source.to_owned(), renderer.clone());
+        diagrams.get(source, move || mermaid(&text, renderer))
     });
-    let formulas = Cache::default();
     editor.set_block_math_em(FORMULA_EM);
-    editor.set_block_math_provider(move |source| formulas.get(source, || formula(source, ink)));
+    editor.set_block_math_provider(move |source| {
+        let text = source.to_owned();
+        formulas.get(source, move || formula(&text, ink))
+    });
 }
 
 #[cfg(test)]
