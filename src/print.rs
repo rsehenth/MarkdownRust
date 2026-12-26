@@ -5,7 +5,9 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 use windows::Data::Pdf::PdfDocument;
 use windows::Storage::Streams::IRandomAccessStream;
-use windows::Win32::Foundation::{E_ABORT, E_FAIL, E_NOTIMPL, GlobalFree, HGLOBAL, HMODULE, RPC_E_TIMEOUT};
+use windows::Win32::Foundation::{
+    E_ABORT, E_FAIL, E_NOTIMPL, GlobalFree, HGLOBAL, HMODULE, RPC_E_TIMEOUT,
+};
 use windows::Win32::Graphics::Direct2D::*;
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP};
 use windows::Win32::Graphics::Direct3D11::*;
@@ -17,15 +19,19 @@ use windows::Win32::Storage::Xps::Printing::*;
 use windows::Win32::System::Com::*;
 use windows::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
 use windows::Win32::System::Variant::VARIANT;
-use windows::Win32::System::WinRT::Pdf::{IPdfRendererNative, PDF_RENDER_PARAMS, PdfCreateRenderer};
+use windows::Win32::System::WinRT::Pdf::{
+    IPdfRendererNative, PDF_RENDER_PARAMS, PdfCreateRenderer,
+};
 use windows::Win32::System::WinRT::{BSOS_DEFAULT, CreateRandomAccessStreamOverStream};
 use windows::Win32::UI::Controls::Dialogs::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::GetActiveWindow;
 use windows::Win32::UI::Shell::SHCreateMemStream;
 use windows::core::{GUID, HRESULT, HSTRING, Interface, PCWSTR, Result, implement};
+use windows_numerics::Matrix3x2;
 
-/// For the few things that cannot stay vectors, such as emoji with gradients.
-const RASTER_DPI: f32 = 300.;
+/// Windows turns the few things that cannot stay vectors, such as emoji with gradients, into
+/// bitmaps of 96 dpi. Pages are drawn this much larger and reduced, which gives 384 dpi.
+const SCALE: f32 = 4.;
 
 /// What the person chose in the Windows print dialog.
 pub struct Job {
@@ -57,7 +63,11 @@ pub fn choose() -> Result<Option<Job>> {
     let mut dialog = PRINTDLGEXW {
         lStructSize: size_of::<PRINTDLGEXW>() as u32,
         hwndOwner: unsafe { GetActiveWindow() },
-        Flags: PD_ALLPAGES | PD_USEDEVMODECOPIESANDCOLLATE | PD_NOSELECTION | PD_NOCURRENTPAGE | PD_HIDEPRINTTOFILE,
+        Flags: PD_ALLPAGES
+            | PD_USEDEVMODECOPIESANDCOLLATE
+            | PD_NOSELECTION
+            | PD_NOCURRENTPAGE
+            | PD_HIDEPRINTTOFILE,
         nMaxPageRanges: ranges.len() as u32,
         lpPageRanges: ranges.as_mut_ptr(),
         nMinPage: 1,
@@ -77,12 +87,27 @@ pub fn choose() -> Result<Option<Job>> {
         return Ok(None);
     }
     // DEVNAMES: four u16, the second being where the device name starts, counted in characters.
-    let names: Vec<u16> = names.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect();
-    let printer = names.get(1).and_then(|start| names.get(usize::from(*start)..));
-    let printer = printer.unwrap_or_default().split(|c| *c == 0).next().unwrap_or_default();
+    let names: Vec<u16> = names
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|b| u16::from_le_bytes(*b))
+        .collect();
+    let printer = names
+        .get(1)
+        .and_then(|start| names.get(usize::from(*start)..));
+    let printer = printer
+        .unwrap_or_default()
+        .split(|c| *c == 0)
+        .next()
+        .unwrap_or_default();
     let chosen = &ranges[..(dialog.nPageRanges as usize).min(ranges.len())];
     let some = dialog.Flags.contains(PD_PAGENUMS);
-    let ranges = chosen.iter().filter(|_| some).map(|r| (r.nFromPage, r.nToPage)).collect();
+    let ranges = chosen
+        .iter()
+        .filter(|_| some)
+        .map(|r| (r.nFromPage, r.nToPage))
+        .collect();
     Job::new(HSTRING::from_wide(printer), settings, ranges).map(Some)
 }
 
@@ -98,11 +123,19 @@ impl Job {
                 let size = f64::from(GetDeviceCaps(Some(device), size));
                 size * 72. / f64::from(GetDeviceCaps(Some(device), density).max(1))
             };
-            let paper = (points(PHYSICALWIDTH, LOGPIXELSX), points(PHYSICALHEIGHT, LOGPIXELSY));
+            let paper = (
+                points(PHYSICALWIDTH, LOGPIXELSX),
+                points(PHYSICALHEIGHT, LOGPIXELSY),
+            );
             let _ = DeleteDC(device);
             paper
         };
-        Ok(Self { printer, settings, ranges, paper })
+        Ok(Self {
+            printer,
+            settings,
+            ranges,
+            paper,
+        })
     }
 
     /// The printer that Windows itself provides to write a PDF; the only one that tests may use.
@@ -128,7 +161,11 @@ impl Job {
     }
 
     fn wants(&self, page: u32) -> bool {
-        self.ranges.is_empty() || self.ranges.iter().any(|(from, to)| (*from..=*to).contains(&page))
+        self.ranges.is_empty()
+            || self
+                .ranges
+                .iter()
+                .any(|(from, to)| (*from..=*to).contains(&page))
     }
 
     /// Prints on a thread of its own and returns once the print system took every page.
@@ -150,14 +187,16 @@ impl Job {
             let document = PdfDocument::LoadFromStreamAsync(&stream)?.join()?;
 
             let device: IDXGIDevice = device()?.cast()?;
-            let factory: ID2D1Factory1 =
-                D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED, None)?;
+            let factory: ID2D1Factory1 = D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED, None)?;
             let drawing = factory.CreateDevice(&device)?;
             let context = drawing.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
             let renderer: IPdfRendererNative = PdfCreateRenderer(&device)?;
 
-            let targets: IPrintDocumentPackageTargetFactory =
-                CoCreateInstance(&PrintDocumentPackageTargetFactory, None, CLSCTX_INPROC_SERVER)?;
+            let targets: IPrintDocumentPackageTargetFactory = CoCreateInstance(
+                &PrintDocumentPackageTargetFactory,
+                None,
+                CLSCTX_INPROC_SERVER,
+            )?;
             let ticket = self.ticket()?;
             let target = targets.CreateDocumentPackageTargetForPrintJob(
                 &self.printer,
@@ -168,25 +207,46 @@ impl Job {
             let status = Status::follow(&target)?;
             let imaging: IWICImagingFactory =
                 CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
-            let options = D2D1_PRINT_CONTROL_PROPERTIES {
-                rasterDPI: RASTER_DPI,
-                ..Default::default()
-            };
-            let control = drawing.CreatePrintControl(&imaging, &target, Some(&options))?;
-            context.SetDpi(RASTER_DPI, RASTER_DPI);
+            let control = drawing.CreatePrintControl(&imaging, &target, None)?;
 
             for number in (0..document.PageCount()?).filter(|number| self.wants(number + 1)) {
                 let page = document.GetPage(number)?;
                 let size = page.Size()?;
-                let list = context.CreateCommandList()?;
-                context.SetTarget(&list);
-                context.BeginDraw();
-                let drawn = renderer.RenderPageToDeviceContext(&page, &context, None::<*const PDF_RENDER_PARAMS>);
-                context.EndDraw(None, None)?;
-                drawn?;
-                context.SetTarget(None);
-                list.Close()?;
-                let size = Common::D2D_SIZE_F { width: size.Width, height: size.Height };
+                let record = |draw: &dyn Fn() -> Result<()>| -> Result<ID2D1CommandList> {
+                    let list = context.CreateCommandList()?;
+                    context.SetTarget(&list);
+                    context.BeginDraw();
+                    let drawn = draw();
+                    context.EndDraw(None, None)?;
+                    context.SetTarget(None);
+                    list.Close()?;
+                    drawn.map(|()| list)
+                };
+                let large = PDF_RENDER_PARAMS {
+                    DestinationWidth: (size.Width * SCALE) as u32,
+                    DestinationHeight: (size.Height * SCALE) as u32,
+                    IgnoreHighContrast: true,
+                    ..Default::default()
+                };
+                let large =
+                    record(&|| renderer.RenderPageToDeviceContext(&page, &context, Some(&large)))?;
+                let list = record(&|| {
+                    context.SetTransform(&Matrix3x2::scale(1. / SCALE, 1. / SCALE));
+                    let mode = D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC;
+                    context.DrawImage(
+                        &large,
+                        None,
+                        None,
+                        mode,
+                        Common::D2D1_COMPOSITE_MODE_SOURCE_OVER,
+                    );
+                    context.SetTransform(&Matrix3x2::identity());
+                    Ok(())
+                })?;
+                let size = Common::D2D_SIZE_F {
+                    width: size.Width,
+                    height: size.Height,
+                };
                 control.AddPage(&list, size, None, None, None)?;
             }
             control.Close()?;
@@ -237,7 +297,11 @@ impl Status {
             let point = points.FindConnectionPoint(&IPrintDocumentPackageStatusEvent::IID)?;
             let listener: IPrintDocumentPackageStatusEvent = Listener(sender).into();
             let cookie = point.Advise(&listener)?;
-            Ok(Self { point, cookie, changes })
+            Ok(Self {
+                point,
+                cookie,
+                changes,
+            })
         }
     }
 
@@ -284,7 +348,14 @@ impl IDispatch_Impl for Listener_Impl {
     fn GetTypeInfo(&self, _: u32, _: u32) -> Result<ITypeInfo> {
         Err(E_NOTIMPL.into())
     }
-    fn GetIDsOfNames(&self, _: *const GUID, _: *const PCWSTR, _: u32, _: u32, _: *mut i32) -> Result<()> {
+    fn GetIDsOfNames(
+        &self,
+        _: *const GUID,
+        _: *const PCWSTR,
+        _: u32,
+        _: u32,
+        _: *mut i32,
+    ) -> Result<()> {
         Err(E_NOTIMPL.into())
     }
     fn Invoke(

@@ -1,7 +1,9 @@
 //! Markdown to PDF. The document becomes Typst source, and Typst lays it out as a tagged PDF.
 //! Nothing outside the document and the pictures beside it is read, and nothing is downloaded.
 use crate::media;
-use pulldown_cmark::{Alignment, BlockQuoteKind, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{
+    Alignment, BlockQuoteKind, CodeBlockKind, Event, Options, Parser, Tag, TagEnd,
+};
 use ratex_layout::{LayoutOptions, layout, to_display_list};
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -168,7 +170,11 @@ impl Writer<'_> {
         };
         let name = format!("/{}.{extension}", self.files.len());
         self.files.insert(file_id(&name), data);
-        let _ = write!(self.out, "#box(image(\"{name}\", alt: {}{size}));", literal(alt));
+        let _ = write!(
+            self.out,
+            "#box(image(\"{name}\", alt: {}{size}));",
+            literal(alt)
+        );
         true
     }
 
@@ -328,7 +334,8 @@ impl Writer<'_> {
                 Some(BlockQuoteKind::Caution) => "#quote(block: true)[*Caution* #parbreak();",
             },
             Tag::List(first) => {
-                self.out.push_str(if first.is_some() { "#enum(" } else { "#list(" });
+                self.out
+                    .push_str(if first.is_some() { "#enum(" } else { "#list(" });
                 self.lists.push(List {
                     at: self.out.len(),
                     options: first.map_or(String::new(), |first| format!("start: {first},")),
@@ -472,7 +479,13 @@ fn fonts(text: &str) -> Vec<Font> {
 }
 
 /// Markdown as Typst source, and the pictures it uses.
-fn typeset(markdown: &str, folder: &Path, name: &str, language: &str, paper: (f64, f64)) -> (String, HashMap<FileId, Bytes>) {
+fn typeset(
+    markdown: &str,
+    folder: &Path,
+    name: &str,
+    language: &str,
+    paper: (f64, f64),
+) -> (String, HashMap<FileId, Bytes>) {
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_FOOTNOTES
         | Options::ENABLE_STRIKETHROUGH
@@ -495,22 +508,19 @@ fn typeset(markdown: &str, folder: &Path, name: &str, language: &str, paper: (f6
     let mut title = None;
     let mut headings = 0;
     for (i, event) in events.iter().enumerate() {
-        match event {
-            Event::Start(Tag::Heading { .. }) => {
-                headings += 1;
-                let text = plain(&events[i..end_of(&events, i)]);
-                let base = slug(&text);
-                let mut anchor = base.clone();
-                for again in 1.. {
-                    if !writer.slugs.contains_key(&anchor) {
-                        break;
-                    }
-                    anchor = format!("{base}-{again}");
+        if let Event::Start(Tag::Heading { .. }) = event {
+            headings += 1;
+            let text = plain(&events[i..end_of(&events, i)]);
+            let base = slug(&text);
+            let mut anchor = base.clone();
+            for again in 1.. {
+                if !writer.slugs.contains_key(&anchor) {
+                    break;
                 }
-                writer.slugs.insert(anchor, headings);
-                title.get_or_insert(text);
+                anchor = format!("{base}-{again}");
             }
-            _ => {}
+            writer.slugs.insert(anchor, headings);
+            title.get_or_insert(text);
         }
     }
     // A definition is written before any note is known, so a note inside a note stays as text.
@@ -538,7 +548,13 @@ fn typeset(markdown: &str, folder: &Path, name: &str, language: &str, paper: (f6
 }
 
 /// `language` is the ISO 639 code that assistive technology reads in the PDF.
-pub fn export(markdown: &str, folder: &Path, name: &str, language: &str, paper: (f64, f64)) -> Result<Vec<u8>, String> {
+pub fn export(
+    markdown: &str,
+    folder: &Path,
+    name: &str,
+    language: &str,
+    paper: (f64, f64),
+) -> Result<Vec<u8>, String> {
     let (source, files) = typeset(markdown, folder, name, language, paper);
     let fonts = fonts(markdown);
     let document = Document {
@@ -549,7 +565,9 @@ pub fn export(markdown: &str, folder: &Path, name: &str, language: &str, paper: 
         files,
     };
     let message = |errors: &[typst::diag::SourceDiagnostic]| -> String {
-        errors.first().map_or("unknown error".into(), |error| error.message.to_string())
+        errors
+            .first()
+            .map_or("unknown error".into(), |error| error.message.to_string())
     };
     let pages = typst::compile::<PagedDocument>(&document).output;
     let options = typst_pdf::PdfOptions {

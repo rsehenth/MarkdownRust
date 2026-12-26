@@ -56,7 +56,9 @@ impl Drop for Shelf {
         let entries = self.entries.take().into_values();
         let images: Vec<_> = entries.filter_map(|e| Some(e.picture??.0)).collect();
         if !images.is_empty() {
-            let task = self.app.spawn(async |cx| cx.update(|cx| forget(images, cx)));
+            let task = self
+                .app
+                .spawn(async |cx| cx.update(|cx| forget(images, cx)));
             task.detach();
         }
     }
@@ -74,14 +76,14 @@ impl Cache {
         let app = &self.0.app;
         let task = app.background_executor().spawn(async { render() });
         app.spawn(async move |cx| {
-                cache.keep(source, Some(task.await));
-                let released = cache.release();
-                cx.update(|cx| {
-                    forget(released, cx);
-                    let _ = cache.0.editor.update(cx, |_, cx| cx.notify());
-                });
-            })
-            .detach();
+            cache.keep(source, Some(task.await));
+            let released = cache.release();
+            cx.update(|cx| {
+                forget(released, cx);
+                let _ = cache.0.editor.update(cx, |_, cx| cx.notify());
+            });
+        })
+        .detach();
         None
     }
 
@@ -96,10 +98,12 @@ impl Cache {
         let mut bytes: usize = entries.values().map(Entry::bytes).sum();
         let mut released = Vec::new();
         while bytes > CACHE_BYTES {
-            let old = entries.iter().filter(|(_, entry)| {
-                entry.bytes() > 0 && entry.shown.elapsed() > IN_USE
-            });
-            let Some(source) = old.min_by_key(|(_, entry)| entry.shown).map(|(s, _)| s.clone())
+            let old = entries
+                .iter()
+                .filter(|(_, entry)| entry.bytes() > 0 && entry.shown.elapsed() > IN_USE);
+            let Some(source) = old
+                .min_by_key(|(_, entry)| entry.shown)
+                .map(|(s, _)| s.clone())
             else {
                 break;
             };

@@ -23,7 +23,10 @@ use std::rc::Rc;
 use std::time::Instant;
 use zorite_editor::{EditorEvent, EditorState as LiveState, SyntaxStyle};
 
-actions!(markdown_rust, [Open, Save, Export, Print, ToggleSource, ToggleTheme]);
+actions!(
+    markdown_rust,
+    [Open, Save, Export, Print, ToggleSource, ToggleTheme]
+);
 
 /// Above this size a file opens in the source editor, which only lays out the visible lines.
 const LIVE_LIMIT: usize = 2 * 1024 * 1024;
@@ -399,14 +402,18 @@ impl Render for Workspace {
                             .small()
                             .ghost()
                             .label("Export PDF")
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.export(&Export, window, cx)
-                            })),
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.export(&Export, window, cx)),
+                            ),
                     )
                     .child(
-                        Button::new("print").small().ghost().label("Print").on_click(
-                            cx.listener(|this, _, window, cx| this.print(&Print, window, cx)),
-                        ),
+                        Button::new("print")
+                            .small()
+                            .ghost()
+                            .label("Print")
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.print(&Print, window, cx)),
+                            ),
                     )
                     .child(
                         Button::new("mode")
@@ -477,8 +484,13 @@ fn main() {
     let file = arguments.next().map(PathBuf::from);
     let mut arguments = arguments.peekable();
     // For the test scripts: `<file> --pdf|--print <output>` works without a window.
-    let print = arguments.peek().is_some_and(|argument| argument == "--print");
-    if arguments.next_if(|argument| print || argument == "--pdf").is_some() {
+    let print = arguments
+        .peek()
+        .is_some_and(|argument| argument == "--print");
+    if arguments
+        .next_if(|argument| print || argument == "--pdf")
+        .is_some()
+    {
         let (Some(file), Some(output)) = (file, arguments.next()) else {
             std::process::exit(2);
         };

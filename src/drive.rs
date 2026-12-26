@@ -1,8 +1,8 @@
 //! Drives the real window for `tools/bench.mjs`: `<file> --drive <report.json> [--save] [--dark] [--source]`.
 //! It uses GPUI's own input path, so no test sends keys to the desktop or touches the clipboard.
+use crate::print::Job;
 use crate::{Body, ToggleSource, ToggleTheme, Workspace};
 use gpui::{App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, Window, point, px};
-use crate::print::Job;
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::ffi::OsString;
@@ -37,7 +37,13 @@ impl Script {
         let report = arguments.next()?.into();
         let flags: Vec<_> = arguments.collect();
         let has = |name: &str| flags.iter().any(|flag| flag == name);
-        let value = |name: &str| flags.iter().skip_while(|flag| *flag != name).nth(1).cloned();
+        let value = |name: &str| {
+            flags
+                .iter()
+                .skip_while(|flag| *flag != name)
+                .nth(1)
+                .cloned()
+        };
         Some(Self {
             report,
             save: has("--save"),
@@ -263,7 +269,9 @@ async fn cases(
 async fn next_frame(painted: &Cell<Option<Instant>>, cx: &mut AsyncWindowContext) {
     let begin = Instant::now();
     while painted.get().is_none() && begin.elapsed() < Duration::from_millis(120) {
-        cx.background_executor().timer(Duration::from_millis(1)).await;
+        cx.background_executor()
+            .timer(Duration::from_millis(1))
+            .await;
     }
 }
 
@@ -331,10 +339,13 @@ fn write_pdf(file: &Path, output: &Path, print: bool) -> Result<(), String> {
     }
     let print = || -> windows::core::Result<()> {
         let job = Job::to_pdf()?;
-        let pdf = crate::pdf::export(&text, folder, "document", "pt", job.paper)
-            .map_err(|error| windows::core::Error::new(windows::Win32::Foundation::E_FAIL, error))?;
+        let pdf =
+            crate::pdf::export(&text, folder, "document", "pt", job.paper).map_err(|error| {
+                windows::core::Error::new(windows::Win32::Foundation::E_FAIL, error)
+            })?;
         let mode = (STGM_CREATE | STGM_WRITE).0;
-        let stream = unsafe { SHCreateStreamOnFileEx(&HSTRING::from(output), mode, 0, true, None)? };
+        let stream =
+            unsafe { SHCreateStreamOnFileEx(&HSTRING::from(output), mode, 0, true, None)? };
         job.send("Markdown Rust test", &pdf, Some(&stream))
     };
     print().map_err(|error| error.to_string())

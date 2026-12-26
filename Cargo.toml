@@ -25,6 +25,7 @@ typst-pdf = "=0.15.1"
 sys-locale = "0.3"
 futures = "0.3"
 windows-core = "0.62.2" # the `implement` macro names this crate
+windows-numerics = "0.3.1"
 windows = { version = "0.62.2", features = [
   "Data_Pdf", "Foundation", "Storage_Streams", "Win32_Foundation", "Win32_Graphics_Direct2D",
   "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi",
