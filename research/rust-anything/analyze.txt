@@ -1,0 +1,79 @@
+# Rust migration plan: unit (TypeScript/JavaScript)
+
+1 package, 3 source files (347 lines), 0 test files, 0 UI files, grouped into 3 units.
+
+| Ready | Caution | Blocked | Keep in source language |
+| ---: | ---: | ---: | ---: |
+| 2 | 1 | 0 | 0 |
+
+## Start here
+
+Check runtime dependencies and side effects before porting. Priority combines readiness, loops, tests and size. Test counts show direct runtime imports.
+
+| # | Unit | Status | Next step | Lines | Priority | Readiness | Tests | Bridge | Main risks |
+| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| 1 | `semanticStatus.ts` | ready | record | 123 | 42 | 57 | 0 | wasm-bindgen | String offsets and slicing (8); Regex features the `regex` crate lacks (6); Regexes built at runtime (4) |
+| 2 | `logAnalysis.ts` | caution | review | 205 | 39 | 48 | 0 | wasm-bindgen | String offsets and slicing (13); Regex features the `regex` crate lacks (6); Regexes built at runtime (1) |
+
+### `semanticStatus.ts`
+
+123 lines in 1 file, full import wave 0, priority 42, readiness 57, bridge **wasm-bindgen**.
+
+- Leaf: imports no other unit.
+- No tests found: write characterization tests against the original code first.
+- Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has.
+- String offsets and slicing x8: `semanticStatus.ts:65`, `semanticStatus.ts:69`, `semanticStatus.ts:101`
+- Regex features the `regex` crate lacks x6: `semanticStatus.ts:45`, `semanticStatus.ts:52`, `semanticStatus.ts:54`
+- Regexes built at runtime x4: `semanticStatus.ts:42`, `semanticStatus.ts:43`, `semanticStatus.ts:44`
+- Insertion-ordered maps and object keys x3: `semanticStatus.ts:23`, `semanticStatus.ts:25`, `semanticStatus.ts:31`
+
+### `logAnalysis.ts`
+
+205 lines in 1 file, full import wave 1, priority 39, readiness 48, bridge **wasm-bindgen**.
+
+- No tests found: write characterization tests against the original code first.
+- Portable code: wasm-bindgen keeps it running in browsers and Node. It needs the wasm32-unknown-unknown target and wasm-bindgen; `bridge --kind napi` runs with what Node already has.
+- Imports `semanticStatus.ts`: port it first, or port them together.
+- Status caution: read its risks before you pick it.
+- String offsets and slicing x13: `logAnalysis.ts:48`, `logAnalysis.ts:57`, `logAnalysis.ts:64`
+- Regex features the `regex` crate lacks x6: `logAnalysis.ts:40`, `logAnalysis.ts:59`, `logAnalysis.ts:85`
+- Regexes built at runtime x1: `logAnalysis.ts:36`
+- Insertion-ordered maps and object keys x4: `logAnalysis.ts:26`, `logAnalysis.ts:75`, `logAnalysis.ts:156`
+- Async and promises x3: `logAnalysis.ts:184`, `logAnalysis.ts:200`
+- Callback-shaped APIs x2: `logAnalysis.ts:177`, `logAnalysis.ts:178`
+- Exceptions x1: `logAnalysis.ts:66`
+- JSON round-trips x1: `logAnalysis.ts:67`
+
+## Why these picks, and what is left to decide
+
+- `semanticStatus.ts`: Pick 1 of 2: priority 42, readiness 57, 123 lines, status ready. Runtime wave 0. Record representative inputs and expected outputs before porting.
+  - Look at `semanticStatus.ts:65`, `semanticStatus.ts:69`, `semanticStatus.ts:101`, `semanticStatus.ts:45`, `semanticStatus.ts:52`.
+- `logAnalysis.ts`: Pick 2 of 2: priority 39, readiness 48, 205 lines, status caution. Runtime wave 1. Check `semanticStatus.ts` first. Review the flagged boundaries before recording.
+  - Status caution: read its risks before you pick it.
+  - 1 of 5 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why.
+  - Look at `logAnalysis.ts:48`, `logAnalysis.ts:57`, `logAnalysis.ts:64`, `logAnalysis.ts:40`, `logAnalysis.ts:59`.
+
+## Order by package
+
+The full import wave includes type-only dependencies. Use the runtime plan under Start here for port order.
+
+### 1. log-analysis-unit (`.`, portable, 0 test files)
+
+| Full import wave | Unit | Status | Lines | Readiness | Bridge | Main risks |
+| ---: | --- | --- | ---: | ---: | --- | --- |
+| 0 | `semanticStatus.ts` | ready | 123 | 57 | wasm-bindgen | String offsets and slicing (8); Regex features the `regex` crate lacks (6) |
+| 1 | `logAnalysis.ts` | caution | 205 | 48 | wasm-bindgen | String offsets and slicing (13); Regex features the `regex` crate lacks (6) |
+| 2 | `facade.ts` | ready | 19 | 93 | wasm-bindgen | Async and promises (4); Insertion-ordered maps and object keys (1) |
+
+## Risk guide
+
+- **String offsets and slicing** (High): Rust slices strings at UTF-8 byte offsets that fall on character boundaries. Convert offsets from the source's indexing units as needed and test with non-ASCII text.
+- **Regex features the `regex` crate lacks** (High): Lookaround, backreferences and the `y` flag are not in the `regex` crate. Use `fancy-regex` for those patterns, or rewrite them, and test them on non-ASCII text: `\w`, `\b` and case-insensitive matching differ between engines even where a pattern compiles. JS `/i` without `u` never matches a non-ASCII letter to an ASCII one, Rust `(?i)` does (`ſ` matches `s`, the Kelvin sign `K` matches `k`): write `(?i-u)` or compare with `eq_ignore_ascii_case`.
+- **Regexes built at runtime** (High): Patterns come from data or config, in the original language's regex syntax. Rust regex syntax differs, so user-visible behavior can change. Pin it with tests on real patterns.
+- **Insertion-ordered maps and object keys** (Medium): JS Map, Set and object keys keep insertion order. `HashMap` does not: use `indexmap` wherever order reaches output. With serde_json's `preserve_order`, `Map::remove` swaps the last key into the hole: use `shift_remove` for JS `delete`. Sort with `js::sort` when a comparator can return NaN: the order then depends on V8's algorithm.
+- **Exceptions** (Low): Represent source exceptions with `Result`. Preserve the original exception type and message when errors cross the bridge.
+- **Async and promises** (Medium): Promises become futures. Bridge with napi-rs `async fn` or `wasm-bindgen-futures`, or keep the async shell in JS and port the sync core.
+- **Callback-shaped APIs** (Medium): Function-typed parameters and methods cross the bridge on every call. Keep boundaries coarse: pass data in, get data out.
+- **JSON round-trips** (Low): JSON.stringify key order and number formatting must match `serde_json` output if the result is user-visible.
+
+`js::` is the crate's `src/js.rs`. `bridge` leaves it out when no function needs it for its arguments or result. To get it, create it empty and run `rust-anything refresh <crate>`.

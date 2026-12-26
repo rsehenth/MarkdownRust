@@ -1,0 +1,23 @@
+[package]
+name = "markdown-rust"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+description = "Technical proof: a native Windows Markdown editor written entirely in Rust"
+
+# Exact versions: zorite-editor, gpui-component and the application must share one GPUI build.
+[dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.16" }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16" }
+gpui-component = "=0.13.0"
+zorite-editor = "=0.11.17"
+merman = "=0.14.0"
+ratex-gpui = "=0.4.2"
+sha2 = "0.10"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

@@ -1,0 +1,16 @@
+== log-10k.log
+original, as the app runs it (slices of 5000): 16.4 (10.9-24.5)
+original, without yielding: 10.4 (9.6-11.8)
+original, filter: 1.7 (1.4-2.0)
+port called from Node: 10.0 (9.7-11.8)
+Rust alone, new process each time: 11.7 (11.4-13.0)
+Rust alone, filter: 0.6 (0.5-0.6)
+same counts and visible lines: 0,0,2020,0,1992,0,0,1964,1988,2036 2020
+== log-100k.log
+original, as the app runs it (slices of 5000): 268.6 (251.8-280.1)
+original, without yielding: 114.2 (99.6-148.5)
+original, filter: 16.6 (14.6-17.2)
+port called from Node: 113.7 (103.8-134.2)
+Rust alone, new process each time: 98.8 (91.8-107.1)
+Rust alone, filter: 5.8 (5.4-6.3)
+same counts and visible lines: 0,0,20186,0,19940,0,0,19617,20031,20226 20186

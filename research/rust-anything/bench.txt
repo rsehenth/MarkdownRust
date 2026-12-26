@@ -1,0 +1,10 @@
+Machine: 20 cores, load average unknown; Node v26.15.1 (the project sets no engines.node).
+function                  cases orig ns/call   port alone     crossing Rust ns/call      speedup
+timestamp                  1182           32           45          217          262  8.3x slower
+level                      1182          745          443          387          830  1.1x slower
+analyze                     410         3418            -            -        24542  7.2x slower
+filter                      668         3197            -            -        25911  8.1x slower
+
+Timed as callers call it, crossing included. Overall 4.8x slower (geometric mean); 0 of 4 functions at least 1.1x faster.
+Do not ship this unit for speed: the port itself is slower for timestamp (even without the crossing); speed up its port. For level, analyze, filter, calling across may cost more than the work: port them together with their callers, so one call does more work.
+Port alone not timed for analyze (async), filter (async): the crossing and the port cannot be told apart there.

@@ -1,0 +1,470 @@
+ab_glyph v0.2.33	Apache-2.0	https://github.com/alexheretic/ab-glyph
+ab_glyph_rasterizer v0.1.10	Apache-2.0	https://github.com/alexheretic/ab-glyph
+accesskit v0.25.2	MIT OR Apache-2.0	https://github.com/AccessKit/accesskit
+accesskit_consumer v0.39.3	MIT OR Apache-2.0	https://github.com/AccessKit/accesskit
+accesskit_windows v0.35.3	MIT OR Apache-2.0	https://github.com/AccessKit/accesskit
+adler2 v2.0.1	0BSD OR MIT OR Apache-2.0	https://github.com/oyvindln/adler2
+aho-corasick v1.1.5	Unlicense OR MIT	https://github.com/BurntSushi/aho-corasick
+aligned v0.4.3	MIT OR Apache-2.0	https://github.com/rust-embedded-community/aligned
+aligned-vec v0.6.4	MIT	https://github.com/sarah-ek/aligned-vec/
+annotate-snippets v0.12.18	MIT OR Apache-2.0	https://github.com/rust-lang/annotate-snippets-rs
+anstyle v1.0.15	MIT OR Apache-2.0	https://github.com/rust-cli/anstyle.git
+anyhow v1.0.105	MIT OR Apache-2.0	https://github.com/dtolnay/anyhow
+arc-swap v1.9.5	MIT OR Apache-2.0	https://github.com/vorner/arc-swap
+arg_enum_proc_macro v0.3.4	MIT	https://github.com/lu-zero/arg_enum_proc_macro
+arraydeque v0.5.1	MIT/Apache-2.0	https://github.com/andylokandy/arraydeque
+arrayref v0.3.9	BSD-2-Clause	https://github.com/droundy/arrayref
+arrayvec v0.7.9	MIT OR Apache-2.0	https://github.com/bluss/arrayvec
+as-slice v0.2.1	MIT OR Apache-2.0	https://github.com/japaric/as-slice
+async-channel v2.5.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-channel
+async-executor v1.14.1	Apache-2.0 OR MIT	https://github.com/smol-rs/async-executor
+async-fs v2.3.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-fs
+async-io v2.7.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-io
+async-lock v3.5.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-lock
+async-net v2.0.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-net
+async-process v2.6.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-process
+async-task v4.8.0	Apache-2.0 OR MIT	https://github.com/smol-rs/async-task
+atomic-waker v1.1.2	Apache-2.0 OR MIT	https://github.com/smol-rs/atomic-waker
+av-scenechange v0.14.1	MIT	https://github.com/rust-av/av-scenechange
+av1-grain v0.2.5	BSD-2-Clause	https://github.com/rust-av/av1-grain
+avif-serialize v0.8.9	BSD-3-Clause	https://github.com/kornelski/avif-serialize
+backtrace v0.3.77	MIT OR Apache-2.0	https://github.com/rust-lang/backtrace-rs
+base62 v2.3.0	MIT	https://github.com/fbernier/base62
+base64 v0.22.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64
+base64 v0.23.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64
+bit-set v0.8.0	Apache-2.0 OR MIT	https://github.com/contain-rs/bit-set
+bit-vec v0.8.0	Apache-2.0 OR MIT	https://github.com/contain-rs/bit-vec
+bit_field v0.10.4	MIT OR Apache-2.0	https://github.com/phil-opp/rust-bit-field
+bitflags v1.3.2	MIT/Apache-2.0	https://github.com/bitflags/bitflags
+bitflags v2.13.2	MIT OR Apache-2.0	https://github.com/bitflags/bitflags
+bitstream-io v4.10.0	MIT/Apache-2.0	https://github.com/tuffy/bitstream-io
+block-buffer v0.10.4	MIT OR Apache-2.0	https://github.com/RustCrypto/utils
+block-buffer v0.12.3	MIT OR Apache-2.0	https://github.com/RustCrypto/utils
+blocking v1.7.0	Apache-2.0 OR MIT	https://github.com/smol-rs/blocking
+bstr v1.14.0	MIT OR Apache-2.0	https://github.com/BurntSushi/bstr
+bytemuck v1.25.2	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/bytemuck
+bytemuck_derive v1.12.1	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/bytemuck
+byteorder v1.5.1	Unlicense OR MIT	https://github.com/BurntSushi/byteorder
+byteorder-lite v0.1.0	Unlicense OR MIT	https://github.com/image-rs/byteorder-lite
+bytes v1.12.2	MIT	https://github.com/tokio-rs/bytes
+cfg-if v1.0.5	MIT OR Apache-2.0	https://github.com/rust-lang/cfg-if
+color_quant v1.1.0	MIT	https://github.com/image-rs/color_quant.git
+concurrent-queue v2.5.0	Apache-2.0 OR MIT	https://github.com/smol-rs/concurrent-queue
+const-oid v0.10.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats
+convert_case v0.10.0	MIT	https://github.com/rutrum/convert-case
+core_detect v1.0.0	MIT/Apache-2.0	https://github.com/thomcc/core_detect
+core_maths v0.1.1	MIT	https://github.com/robertbastian/core_maths
+cpufeatures v0.2.17	MIT OR Apache-2.0	https://github.com/RustCrypto/utils
+cpufeatures v0.3.2	MIT OR Apache-2.0	https://github.com/RustCrypto/utils
+crc32fast v1.5.6	MIT OR Apache-2.0	https://github.com/srijs/rust-crc32fast
+crossbeam-deque v0.8.8	MIT OR Apache-2.0	https://github.com/crossbeam-rs/crossbeam
+crossbeam-epoch v0.9.21	MIT OR Apache-2.0	https://github.com/crossbeam-rs/crossbeam
+crossbeam-utils v0.8.23	MIT OR Apache-2.0	https://github.com/crossbeam-rs/crossbeam
+crypto-common v0.1.7	MIT OR Apache-2.0	https://github.com/RustCrypto/traits
+crypto-common v0.2.2	MIT OR Apache-2.0	https://github.com/RustCrypto/traits
+cssparser v0.38.0	MPL-2.0	https://github.com/servo/rust-cssparser
+cssparser-macros v0.7.1	MPL-2.0	https://github.com/servo/rust-cssparser
+data-url v0.3.2	MIT OR Apache-2.0	https://github.com/servo/rust-url
+derive_more v2.1.1	MIT	https://github.com/JelteF/derive_more
+derive_more-impl v2.1.1	MIT	https://github.com/JelteF/derive_more
+digest v0.10.7	MIT OR Apache-2.0	https://github.com/RustCrypto/traits
+digest v0.11.3	MIT OR Apache-2.0	https://github.com/RustCrypto/traits
+dirs v6.0.0	MIT OR Apache-2.0	https://github.com/soc/dirs-rs
+dirs-sys v0.5.0	MIT OR Apache-2.0	https://github.com/dirs-dev/dirs-sys-rs
+displaydoc v0.2.7	MIT OR Apache-2.0	https://github.com/yaahc/displaydoc
+dtoa v1.0.11	MIT OR Apache-2.0	https://github.com/dtolnay/dtoa
+dtoa-short v0.3.5	MPL-2.0	https://github.com/upsuper/dtoa-short
+dunce v1.0.5	CC0-1.0 OR MIT-0 OR Apache-2.0	https://gitlab.com/kornelski/dunce
+dyn-clone v1.0.20	MIT OR Apache-2.0	https://github.com/dtolnay/dyn-clone
+either v1.19.0	MIT OR Apache-2.0	https://github.com/rayon-rs/either
+encoding_rs v0.8.44	(Apache-2.0 OR MIT) AND BSD-3-Clause	https://github.com/hsivonen/encoding_rs
+encoding_rs_io v0.1.8	MIT OR Apache-2.0	https://github.com/BurntSushi/encoding_rs_io
+enum-iterator v2.3.0	0BSD	https://github.com/stephaneyfx/enum-iterator.git
+enum-iterator-derive v1.5.0	0BSD	https://github.com/stephaneyfx/enum-iterator.git
+enumn v0.1.14	MIT OR Apache-2.0	https://github.com/dtolnay/enumn
+equator v0.4.2	MIT	https://github.com/sarah-ek/equator/
+equator-macro v0.4.2	MIT	https://github.com/sarah-ek/equator/
+equivalent v1.0.3	Apache-2.0 OR MIT	https://github.com/indexmap-rs/equivalent
+errno v0.3.15	MIT OR Apache-2.0	https://github.com/lambda-fairy/rust-errno
+etagere v0.2.15	MIT/Apache-2.0	https://github.com/nical/etagere
+euclid v0.22.14	MIT OR Apache-2.0	https://github.com/servo/euclid
+event-listener v5.4.2	Apache-2.0 OR MIT	https://github.com/smol-rs/event-listener
+event-listener-strategy v0.5.4	Apache-2.0 OR MIT	https://github.com/smol-rs/event-listener-strategy
+exr v1.74.3	BSD-3-Clause	https://github.com/johannesvollmer/exrs
+fancy-regex v0.20.2	MIT	https://github.com/fancy-regex/fancy-regex
+fastrand v2.5.0	Apache-2.0 OR MIT	https://github.com/smol-rs/fastrand
+fax v0.2.7	MIT	https://github.com/pdf-rs/fax
+fdeflate v0.3.7	MIT OR Apache-2.0	https://github.com/image-rs/fdeflate
+flate2 v1.1.11	MIT OR Apache-2.0	https://github.com/rust-lang/flate2-rs
+float-cmp v0.9.0	MIT	https://github.com/mikedilger/float-cmp
+fluent-uri v0.1.4	MIT	https://github.com/yescallop/fluent-uri-rs
+flume v0.12.0	Apache-2.0/MIT	https://github.com/zesterer/flume
+foldhash v0.2.0	Zlib	https://github.com/orlp/foldhash
+font-types v0.12.7	MIT OR Apache-2.0	https://github.com/googlefonts/fontations
+fontdb v0.23.0	MIT	https://github.com/RazrFalcon/fontdb
+fontdb v0.24.0	MIT	https://github.com/RazrFalcon/fontdb
+form_urlencoded v1.2.3	MIT OR Apache-2.0	https://github.com/servo/rust-url
+futf v0.1.5	MIT / Apache-2.0	https://github.com/servo/futf
+futures v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-channel v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-core v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-executor v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-io v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-lite v2.7.0	Apache-2.0 OR MIT	https://github.com/smol-rs/futures-lite
+futures-macro v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-sink v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-task v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+futures-util v0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs
+generic-array v0.14.7	MIT	https://github.com/fizyk20/generic-array.git
+getrandom v0.3.4	MIT OR Apache-2.0	https://github.com/rust-random/getrandom
+getrandom v0.4.4	MIT OR Apache-2.0	https://github.com/rust-random/getrandom
+gif v0.14.2	MIT OR Apache-2.0	https://github.com/image-rs/image-gif
+glob v0.3.4	MIT OR Apache-2.0	https://github.com/rust-lang/glob
+globset v0.4.22	Unlicense OR MIT	https://github.com/BurntSushi/ripgrep/tree/master/crates/globset
+globwalk v0.8.1	MIT	https://github.com/gilnaa/globwalk
+gpui-base v0.13.0	Apache-2.0	https://github.com/longbridge/gpui-kit
+gpui-bidi v0.1.3	MIT	https://github.com/packetThrower/gpui-bidi
+gpui-component v0.13.0	Apache-2.0	https://github.com/longbridge/gpui-kit
+gpui-component-macros v0.13.0	Apache-2.0	
+gpui-kit-assets v0.13.0	Apache-2.0	https://github.com/longbridge/gpui-kit
+gpui-pre v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-d3d11 v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-derive-refineable v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-http-client v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-macros v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-platform v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-refineable v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-scheduler v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-shared-string v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-sum-tree v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-util v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+gpui-pre-windows v0.3.16	Apache-2.0	https://github.com/zed-industries/zed
+granit-parser v1.3.0	MIT OR Apache-2.0	https://github.com/bourumir-wyngs/granit-parser
+granit-parser v3.1.1	MIT OR Apache-2.0	https://github.com/bourumir-wyngs/granit-parser
+half v2.7.1	MIT OR Apache-2.0	https://github.com/VoidStarKat/half-rs
+harfrust v0.12.0	MIT	https://github.com/harfbuzz/harfrust
+hash32 v0.3.1	MIT OR Apache-2.0	https://github.com/japaric/hash32
+hashbrown v0.17.2	MIT OR Apache-2.0	https://github.com/rust-lang/hashbrown
+heapless v0.9.4	MIT OR Apache-2.0	https://github.com/rust-embedded/heapless
+heck v0.5.0	MIT OR Apache-2.0	https://github.com/withoutboats/heck
+html5ever v0.27.0	MIT OR Apache-2.0	https://github.com/servo/html5ever
+html5ever v0.40.1	MIT OR Apache-2.0	https://github.com/servo/html5ever
+http v1.6.0	MIT OR Apache-2.0	https://github.com/hyperium/http
+http-body v1.1.0	MIT	https://github.com/hyperium/http-body
+hybrid-array v0.4.16	MIT OR Apache-2.0	https://github.com/RustCrypto/hybrid-array
+icu_collections v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_locale_core v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_locale_fallback v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_locale_fallback_data v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_normalizer v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_normalizer_data v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_properties v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_properties_data v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_provider v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_segmenter v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+icu_segmenter_data v2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x
+idna v1.1.0	MIT OR Apache-2.0	https://github.com/servo/rust-url/
+idna_adapter v1.2.2	Apache-2.0 OR MIT	https://github.com/hsivonen/idna_adapter
+ignore v0.4.35	Unlicense OR MIT	https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore
+image v0.25.10	MIT OR Apache-2.0	https://github.com/image-rs/image
+image-webp v0.2.5	MIT OR Apache-2.0	https://github.com/image-rs/image-webp
+imagesize v0.15.0	MIT	https://github.com/Roughsketch/imagesize
+imgref v1.12.3	CC0-1.0 OR Apache-2.0	https://github.com/kornelski/imgref
+indexmap v2.15.0	Apache-2.0 OR MIT	https://github.com/indexmap-rs/indexmap
+instant v0.1.13	BSD-3-Clause	https://github.com/sebcrozet/instant
+inventory v0.3.29	MIT OR Apache-2.0	https://github.com/dtolnay/inventory
+itertools v0.11.0	MIT OR Apache-2.0	https://github.com/rust-itertools/itertools
+itertools v0.14.0	MIT OR Apache-2.0	https://github.com/rust-itertools/itertools
+itoa v1.0.19	MIT OR Apache-2.0	https://github.com/dtolnay/itoa
+jiff v0.2.46	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff v1.1.1	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff-core v0.1.8	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff-core v1.1.1	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff-tzdb v0.1.10	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff-tzdb v1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff-tzdb-platform v0.1.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+jiff-tzdb-platform v1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff
+json5 v1.3.8	MIT	https://github.com/callum-oakley/json5-rs
+kurbo v0.13.2	Apache-2.0 OR MIT	https://github.com/linebender/kurbo
+lebe v0.5.3	BSD-3-Clause	https://github.com/johannesvollmer/lebe
+libc v0.2.192	MIT OR Apache-2.0	https://github.com/rust-lang/libc
+libm v0.2.16	MIT	https://github.com/rust-lang/compiler-builtins
+litemap v0.8.3	Unicode-3.0	https://github.com/unicode-org/icu4x
+lock_api v0.4.14	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot
+log v0.4.35	MIT OR Apache-2.0	https://github.com/rust-lang/log
+loop9 v0.1.5	MIT	https://gitlab.com/kornelski/loop9.git
+lsp-types v0.97.0	MIT	https://github.com/gluon-lang/lsp-types
+lyon_geom v1.0.20	MIT OR Apache-2.0	https://github.com/nical/lyon
+lyon_path v1.0.19	MIT OR Apache-2.0	https://github.com/nical/lyon
+mac v0.1.1	MIT/Apache-2.0	https://github.com/reem/rust-mac.git
+markdown v1.0.0	MIT	https://github.com/wooorm/markdown-rs
+markup5ever v0.12.1	MIT OR Apache-2.0	https://github.com/servo/html5ever
+markup5ever v0.40.0	MIT OR Apache-2.0	https://github.com/servo/html5ever
+markup5ever_rcdom v0.3.0	MIT OR Apache-2.0	https://github.com/servo/html5ever
+maybe-rayon v0.1.1	MIT	https://github.com/shssoichiro/maybe-rayon
+memchr v2.8.4	Unlicense OR MIT	https://github.com/BurntSushi/memchr
+memmap2 v0.9.12	MIT OR Apache-2.0	https://github.com/RazrFalcon/memmap2-rs
+merman v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-core v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-core-flow v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-core-graph v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-core-preprocess v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-core-sequence v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-core-structured v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-layout-shoal v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-markup v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-model v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render-charts v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render-core v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render-flow v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render-graph v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render-sequence v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-render-structured v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-theme-contract v0.14.0	MIT OR Apache-2.0	https://github.com/Latias94/merman
+merman-unicode-linebreak v0.14.0	Apache-2.0	https://github.com/Latias94/merman
+mime v0.3.18	MIT OR Apache-2.0	https://github.com/hyperium/mime
+mime_guess v2.0.5	MIT	https://github.com/abonander/mime_guess
+miniz_oxide v0.8.9	MIT OR Zlib OR Apache-2.0	https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+miniz_oxide v0.9.1	MIT OR Zlib OR Apache-2.0	https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+moxcms v0.8.2	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/moxcms.git
+multiversion v0.8.1	MIT OR Apache-2.0	https://github.com/calebzulawski/multiversion
+multiversion-macros v0.8.1	MIT OR Apache-2.0	https://github.com/calebzulawski/multiversion
+multiversion_no_op v1.0.0	Apache-2.0 OR MIT	https://github.com/hsivonen/multiversion_no_op
+new_debug_unreachable v1.0.6	MIT	https://github.com/mbrubeck/rust-debug-unreachable
+no_std_io2 v0.9.4	Apache-2.0 OR MIT	https://github.com/wcampbell0x2a/no-std-io2
+nohash-hasher v0.2.0	Apache-2.0 OR MIT	https://github.com/paritytech/nohash-hasher
+nom v8.0.0	MIT	https://github.com/rust-bakery/nom
+noop_proc_macro v0.3.0	MIT	https://github.com/lu-zero/noop_proc_macro
+normpath v1.5.2	MIT OR Apache-2.0	https://github.com/dylni/normpath
+notify v9.0.1	CC0-1.0	https://github.com/notify-rs/notify.git
+notify-types v2.3.1	MIT OR Apache-2.0	https://github.com/notify-rs/notify.git
+num-bigint v0.4.8	MIT OR Apache-2.0	https://github.com/rust-num/num-bigint
+num-derive v0.4.2	MIT OR Apache-2.0	https://github.com/rust-num/num-derive
+num-integer v0.1.47	MIT OR Apache-2.0	https://github.com/rust-num/num-integer
+num-rational v0.4.2	MIT OR Apache-2.0	https://github.com/rust-num/num-rational
+num-traits v0.2.19	MIT OR Apache-2.0	https://github.com/rust-num/num-traits
+num_cpus v1.17.0	MIT OR Apache-2.0	https://github.com/seanmonstar/num_cpus
+once_cell v1.21.4	MIT OR Apache-2.0	https://github.com/matklad/once_cell
+option-ext v0.2.0	MPL-2.0	https://github.com/soc/option-ext.git
+owned_ttf_parser v0.25.3	Apache-2.0	https://github.com/alexheretic/owned-ttf-parser
+parking v2.2.1	Apache-2.0 OR MIT	https://github.com/smol-rs/parking
+parking_lot v0.12.5	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot
+parking_lot_core v0.9.12	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot
+paste v1.0.15	MIT OR Apache-2.0	https://github.com/dtolnay/paste
+pastey v0.1.1	MIT OR Apache-2.0	https://github.com/as1100k/pastey
+percent-encoding v2.3.2	MIT OR Apache-2.0	https://github.com/servo/rust-url/
+phf v0.11.3	MIT	https://github.com/rust-phf/rust-phf
+phf v0.13.1	MIT	https://github.com/rust-phf/rust-phf
+phf v0.14.0	MIT	https://github.com/rust-phf/rust-phf
+phf_generator v0.13.1	MIT	https://github.com/rust-phf/rust-phf
+phf_generator v0.14.0	MIT	https://github.com/rust-phf/rust-phf
+phf_macros v0.13.1	MIT	https://github.com/rust-phf/rust-phf
+phf_macros v0.14.0	MIT	https://github.com/rust-phf/rust-phf
+phf_shared v0.11.3	MIT	https://github.com/rust-phf/rust-phf
+phf_shared v0.13.1	MIT	https://github.com/rust-phf/rust-phf
+phf_shared v0.14.0	MIT	https://github.com/rust-phf/rust-phf
+pico-args v0.5.0	MIT	https://github.com/RazrFalcon/pico-args
+pin-project v1.2.0	Apache-2.0 OR MIT	https://github.com/taiki-e/pin-project
+pin-project-internal v1.2.0	Apache-2.0 OR MIT	https://github.com/taiki-e/pin-project
+pin-project-lite v0.2.19	Apache-2.0 OR MIT	https://github.com/taiki-e/pin-project-lite
+piper v0.2.5	MIT OR Apache-2.0	https://github.com/smol-rs/piper
+png v0.17.16	MIT OR Apache-2.0	https://github.com/image-rs/image-png
+png v0.18.1	MIT OR Apache-2.0	https://github.com/image-rs/image-png
+polling v3.12.0	Apache-2.0 OR MIT	https://github.com/smol-rs/polling
+pollster v0.4.0	Apache-2.0/MIT	https://github.com/zesterer/pollster
+polycool v0.4.0	MIT OR Apache-2.0	https://github.com/linebender/kurbo
+potential_utf v0.1.6	Unicode-3.0	https://github.com/unicode-org/icu4x
+ppv-lite86 v0.2.21	MIT OR Apache-2.0	https://github.com/cryptocorrosion/cryptocorrosion
+precomputed-hash v0.1.1	MIT	https://github.com/emilio/precomputed-hash
+proc-macro-crate v3.5.0	MIT OR Apache-2.0	https://github.com/bkchr/proc-macro-crate
+proc-macro2 v1.0.109	MIT OR Apache-2.0	https://github.com/dtolnay/proc-macro2
+profiling v1.0.18	MIT OR Apache-2.0	https://github.com/aclysma/profiling
+profiling-procmacros v1.0.18	MIT OR Apache-2.0	https://github.com/aclysma/profiling
+pulldown-cmark v0.13.6	MIT	https://github.com/raphlinus/pulldown-cmark
+pxfm v0.2.4	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/pxfm
+qoi v0.4.1	MIT/Apache-2.0	https://github.com/aldanor/qoi-rust
+quick-error v2.0.1	MIT/Apache-2.0	http://github.com/tailhook/quick-error
+quick-xml v0.42.0	MIT	https://github.com/tafia/quick-xml
+quote v1.0.47	MIT OR Apache-2.0	https://github.com/dtolnay/quote
+rand v0.9.5	MIT OR Apache-2.0	https://github.com/rust-random/rand
+rand_chacha v0.9.0	MIT OR Apache-2.0	https://github.com/rust-random/rand
+rand_core v0.9.5	MIT OR Apache-2.0	https://github.com/rust-random/rand
+ratex-font v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-font-loader v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-gpui v0.4.2	MIT	https://github.com/packetThrower/ratex-gpui
+ratex-katex-fonts v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-layout v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-lexer v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-parser v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-render v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-svg v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-types v0.1.16	MIT	https://github.com/erweixin/RaTeX
+ratex-unicode-font v0.1.16	MIT	https://github.com/erweixin/RaTeX
+rav1e v0.8.1	BSD-2-Clause	https://github.com/xiph/rav1e/
+ravif v0.13.0	BSD-3-Clause	https://github.com/kornelski/cavif-rs
+raw-window-handle v0.6.2	MIT OR Apache-2.0 OR Zlib	https://github.com/rust-windowing/raw-window-handle
+rayon v1.12.0	MIT OR Apache-2.0	https://github.com/rayon-rs/rayon
+rayon-core v1.13.0	MIT OR Apache-2.0	https://github.com/rayon-rs/rayon
+read-fonts v0.41.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations
+ref-cast v1.0.27	MIT OR Apache-2.0	https://github.com/dtolnay/ref-cast
+ref-cast-impl v1.0.27	MIT OR Apache-2.0	https://github.com/dtolnay/ref-cast
+regex v1.13.2	MIT OR Apache-2.0	https://github.com/rust-lang/regex
+regex-automata v0.4.19	MIT OR Apache-2.0	https://github.com/rust-lang/regex
+regex-lite v0.1.9	MIT OR Apache-2.0	https://github.com/rust-lang/regex
+regex-syntax v0.8.12	MIT OR Apache-2.0	https://github.com/rust-lang/regex
+resvg v0.49.0	Apache-2.0 OR MIT	https://github.com/linebender/resvg
+rgb v0.8.53	MIT	https://github.com/kornelski/rust-rgb
+ropey v2.0.0-beta.1	MIT OR Apache-2.0	https://github.com/cessen/ropey
+roxmltree v0.21.3	MIT OR Apache-2.0	https://github.com/RazrFalcon/roxmltree
+rust-embed v8.14.0	MIT	https://pyrossh.dev/repos/rust-embed
+rust-embed-impl v8.14.0	MIT	https://pyrossh.dev/repos/rust-embed
+rust-embed-utils v8.14.0	MIT	https://pyrossh.dev/repos/rust-embed
+rust-i18n v4.2.4	MIT	https://github.com/longbridge/rust-i18n
+rust-i18n-macro v4.2.4	MIT	https://github.com/longbridge/rust-i18n
+rust-i18n-support v4.2.4	MIT	https://github.com/longbridge/rust-i18n
+rustc-demangle v0.1.28	MIT/Apache-2.0	https://github.com/rust-lang/rustc-demangle
+rustc-hash v2.1.5	Apache-2.0 OR MIT	https://github.com/rust-lang/rustc-hash
+rustix v1.1.7	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/bytecodealliance/rustix
+rustversion v1.0.23	MIT OR Apache-2.0	https://github.com/dtolnay/rustversion
+ryu v1.0.23	Apache-2.0 OR BSL-1.0	https://github.com/dtolnay/ryu
+ryu-js v1.0.4	Apache-2.0 OR BSL-1.0	https://github.com/boa-dev/ryu-js
+same-file v1.0.6	Unlicense/MIT	https://github.com/BurntSushi/same-file
+schemars v1.2.3	MIT	https://github.com/GREsau/schemars
+schemars_derive v1.2.3	MIT	https://github.com/GREsau/schemars
+scopeguard v1.2.0	MIT OR Apache-2.0	https://github.com/bluss/scopeguard
+seahash v4.1.0	MIT	https://gitlab.redox-os.org/redox-os/seahash
+serde v1.0.230	MIT OR Apache-2.0	https://github.com/serde-rs/serde
+serde-saphyr v1.3.0	MIT OR Apache-2.0	https://github.com/bourumir-wyngs/serde-saphyr
+serde_core v1.0.230	MIT OR Apache-2.0	https://github.com/serde-rs/serde
+serde_derive v1.0.230	MIT OR Apache-2.0	https://github.com/serde-rs/serde
+serde_derive_internals v0.30.0	MIT OR Apache-2.0	https://github.com/serde-rs/serde
+serde_json v1.0.157	MIT OR Apache-2.0	https://github.com/serde-rs/json
+serde_path_to_error v0.1.20	MIT OR Apache-2.0	https://github.com/dtolnay/path-to-error
+serde_repr v0.1.21	MIT OR Apache-2.0	https://github.com/dtolnay/serde-repr
+serde_spanned v0.6.9	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+serde_urlencoded v0.7.1	MIT/Apache-2.0	https://github.com/nox/serde_urlencoded
+sha1_smol v1.0.1	BSD-3-Clause	https://github.com/mitsuhiko/sha1-smol
+sha2 v0.10.9	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes
+sha2 v0.11.3	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes
+shellexpand v3.1.2	MIT/Apache-2.0	https://gitlab.com/ijackson/rust-shellexpand
+simd-adler32 v0.3.10	MIT	https://github.com/mcountryman/simd-adler32
+simd_helpers v0.1.1	MIT	https://github.com/lu-zero/simd_helpers
+simdutf8 v0.1.5	MIT OR Apache-2.0	https://github.com/rusticstuff/simdutf8
+similar v2.7.0	Apache-2.0	https://github.com/mitsuhiko/similar
+simplecss v0.2.2	Apache-2.0 OR MIT	https://github.com/linebender/simplecss
+siphasher v1.0.6	MIT OR Apache-2.0	https://github.com/jedisct1/rust-siphash
+skrifa v0.44.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations
+slab v0.4.12	MIT	https://github.com/tokio-rs/slab
+slotmap v1.1.1	Zlib	https://github.com/orlp/slotmap
+smallvec v1.16.7	MIT OR Apache-2.0	https://github.com/smallvec/smallvec
+smol v2.0.2	Apache-2.0 OR MIT	https://github.com/smol-rs/smol
+smol_str v0.3.7	MIT OR Apache-2.0	https://github.com/rust-lang/rust-analyzer/tree/master/lib/smol_str
+spin v0.10.1	MIT	https://github.com/mvdnes/spin-rs.git
+spin v0.9.9	MIT	https://github.com/mvdnes/spin-rs.git
+stable_deref_trait v1.2.1	MIT OR Apache-2.0	https://github.com/storyyeller/stable_deref_trait
+static_assertions v1.1.0	MIT OR Apache-2.0	https://github.com/nvzqz/static-assertions-rs
+str_indices v0.4.4	MIT OR Apache-2.0	https://github.com/cessen/str_indices
+strict-num v0.1.1	MIT	https://github.com/RazrFalcon/strict-num
+string_cache v0.11.0	MIT OR Apache-2.0	https://github.com/servo/string-cache
+string_cache v0.8.9	MIT OR Apache-2.0	https://github.com/servo/string-cache
+strum v0.28.0	MIT	https://github.com/Peternator7/strum
+strum_macros v0.28.0	MIT	https://github.com/Peternator7/strum
+svg_fmt v0.4.5	MIT/Apache-2.0	https://github.com/nical/rust_debug
+svgtypes v0.16.2	Apache-2.0 OR MIT	https://github.com/linebender/svgtypes
+syn v2.0.119	MIT OR Apache-2.0	https://github.com/dtolnay/syn
+syn v3.0.10	MIT OR Apache-2.0	https://github.com/dtolnay/syn
+synstructure v0.14.0	MIT	https://github.com/mystor/synstructure
+sys-locale v0.3.2	MIT OR Apache-2.0	https://github.com/1Password/sys-locale
+system-fonts v0.1.2	MIT OR Apache-2.0	https://github.com/yijehyung/system-fonts
+taffy v0.16.1	MIT	https://github.com/DioxusLabs/taffy
+target-features v0.1.6	MIT OR Apache-2.0	https://github.com/calebzulawski/target-features
+tendril v0.4.3	MIT/Apache-2.0	https://github.com/servo/tendril
+tendril v0.5.1	MIT OR Apache-2.0	https://github.com/servo/html5ever
+thiserror v1.0.69	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror
+thiserror v2.0.24	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror
+thiserror-impl v1.0.69	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror
+thiserror-impl v2.0.24	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror
+tiff v0.11.3	MIT	https://github.com/image-rs/image-tiff
+tiny-skia v0.11.4	BSD-3-Clause	https://github.com/RazrFalcon/tiny-skia
+tiny-skia v0.12.0	BSD-3-Clause	https://github.com/linebender/tiny-skia
+tiny-skia-path v0.11.4	BSD-3-Clause	https://github.com/RazrFalcon/tiny-skia/tree/master/path
+tiny-skia-path v0.12.0	BSD-3-Clause	https://github.com/linebender/tiny-skia/tree/master/path
+tinystr v0.8.5	Unicode-3.0	https://github.com/unicode-org/icu4x
+tinyvec v1.13.3	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/tinyvec
+toml v0.8.23	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+toml_datetime v0.6.11	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+toml_datetime v1.1.3+spec-1.1.0	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+toml_edit v0.22.27	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+toml_edit v0.25.22+spec-1.1.0	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+toml_parser v1.1.7+spec-1.1.0	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+toml_write v0.1.2	MIT OR Apache-2.0	https://github.com/toml-rs/toml
+tracing v0.1.45	MIT	https://github.com/tokio-rs/tracing
+tracing-attributes v0.1.32	MIT	https://github.com/tokio-rs/tracing
+tracing-core v0.1.37	MIT	https://github.com/tokio-rs/tracing
+triomphe v0.1.17	MIT OR Apache-2.0	https://github.com/Manishearth/triomphe
+ttf-parser v0.25.1	MIT OR Apache-2.0	https://github.com/harfbuzz/ttf-parser
+typenum v1.20.1	MIT OR Apache-2.0	https://github.com/paholg/typenum
+ucd-trie v0.1.8	MIT OR Apache-2.0	https://github.com/BurntSushi/ucd-generate
+unicase v2.10.0	MIT OR Apache-2.0	https://github.com/seanmonstar/unicase
+unicode-bidi v0.3.18	MIT OR Apache-2.0	https://github.com/servo/unicode-bidi
+unicode-general-category v1.1.0	Apache-2.0	https://github.com/yeslogic/unicode-general-category
+unicode-id v0.3.7	MIT OR Apache-2.0	https://github.com/Boshen/unicode-id
+unicode-ident v1.0.27	(MIT OR Apache-2.0) AND Unicode-3.0	https://github.com/dtolnay/unicode-ident
+unicode-linebreak v0.1.5	Apache-2.0	https://github.com/axelf4/unicode-linebreak
+unicode-normalization v0.1.26	(MIT OR Apache-2.0) AND Unicode-3.0	https://github.com/unicode-rs/unicode-normalization
+unicode-script v0.5.9	MIT OR Apache-2.0	https://github.com/unicode-rs/unicode-script
+unicode-segmentation v1.14.0	MIT OR Apache-2.0	https://github.com/unicode-rs/unicode-segmentation
+unicode-vo v0.1.0	MIT/Apache-2.0	https://github.com/RazrFalcon/unicode-vo
+unicode-width v0.2.3	MIT OR Apache-2.0	https://github.com/unicode-rs/unicode-width
+url v2.5.9	MIT OR Apache-2.0	https://github.com/servo/rust-url
+usvg v0.49.0	Apache-2.0 OR MIT	https://github.com/linebender/resvg
+utf-8 v0.7.6	MIT OR Apache-2.0	https://github.com/SimonSapin/rust-utf8
+utf8_iter v1.1.0	Apache-2.0 OR MIT	https://github.com/hsivonen/utf8_iter
+utf_types v1.0.0	Apache-2.0 OR MIT	https://github.com/hsivonen/utf_types
+uuid v1.30.0	Apache-2.0 OR MIT	https://github.com/uuid-rs/uuid
+v_frame v0.3.9	BSD-2-Clause	https://github.com/rust-av/v_frame
+waker-fn v1.2.0	Apache-2.0 OR MIT	https://github.com/smol-rs/waker-fn
+walkdir v2.5.1	Unlicense/MIT	https://github.com/BurntSushi/walkdir
+web-time v1.1.0	MIT OR Apache-2.0	https://github.com/daxpedda/web-time
+web_atoms v0.3.0	MIT OR Apache-2.0	https://github.com/servo/html5ever
+weezl v0.1.12	MIT OR Apache-2.0	https://github.com/image-rs/weezl
+which v8.0.7	MIT	https://github.com/harryfei/which-rs.git
+winapi-util v0.1.11	Unlicense OR MIT	https://github.com/BurntSushi/winapi-util
+windows v0.62.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-collections v0.3.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-core v0.62.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-future v0.3.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-implement v0.60.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-interface v0.59.3	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-link v0.101.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-link v0.2.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-numerics v0.3.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-registry v0.6.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-result v0.4.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-strings v0.5.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-sys v0.101.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-sys v0.61.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+windows-threading v0.2.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
+winnow v0.7.15	MIT	https://github.com/winnow-rs/winnow
+winnow v1.0.5	MIT	https://github.com/winnow-rs/winnow
+writeable v0.6.4	Unicode-3.0	https://github.com/unicode-org/icu4x
+xml5ever v0.18.1	MIT OR Apache-2.0	https://github.com/servo/html5ever
+xmlwriter v0.1.0	MIT	https://github.com/RazrFalcon/xmlwriter
+xxhash-rust v0.8.21	BSL-1.0	https://github.com/DoumanAsh/xxhash-rust
+y4m v0.8.0	MIT	https://github.com/image-rs/y4m.git
+yoke v0.8.4	Unicode-3.0	https://github.com/unicode-org/icu4x
+yoke-derive v0.8.4	Unicode-3.0	https://github.com/unicode-org/icu4x
+zerocopy v0.8.66	BSD-2-Clause OR Apache-2.0 OR MIT	https://github.com/google/zerocopy
+zerocopy-derive v0.8.66	BSD-2-Clause OR Apache-2.0 OR MIT	https://github.com/google/zerocopy
+zerofrom v0.1.8	Unicode-3.0	https://github.com/unicode-org/icu4x
+zerofrom-derive v0.1.8	Unicode-3.0	https://github.com/unicode-org/icu4x
+zerotrie v0.2.5	Unicode-3.0	https://github.com/unicode-org/icu4x
+zerovec v0.11.9	Unicode-3.0	https://github.com/unicode-org/icu4x
+zerovec-derive v0.11.7	Unicode-3.0	https://github.com/unicode-org/icu4x
+zmij v1.0.23	MIT	https://github.com/dtolnay/zmij
+zorite-editor v0.11.17	MIT	https://github.com/packetThrower/zorite-editor
+zorite-markdown v0.10.3	MIT	https://github.com/packetThrower/zorite-markdown
+zune-core v0.5.6	MIT OR Apache-2.0 OR Zlib	https://github.com/etemesi254/zune-image
+zune-inflate v0.2.56	MIT OR Apache-2.0 OR Zlib	https://github.com/etemesi254/zune-image/tree/dev/crates/zune-inflate
+zune-jpeg v0.5.19	MIT OR Apache-2.0 OR Zlib	https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg

@@ -1,0 +1,78 @@
+comparison: exact
+3376/3404 cases match
+5 distinct differences in 28 cases:
+    17  14de3307  filter: return $.visible (length)
+              e.g. filter("a", [{"$num":"NaN"}], "A") at return $.visible (length), length 0 expected, 1 got [from generated]
+     5  48a9d137  analyze: return $.head[] (value)
+              e.g. analyze("{\"message\":\"ERROR: failed\"}\r\r{\"level\":\"error\",\"message\":\"boom\"}\r…) at return $.head[6] (value): expected 5, got 6 [from inputs (inputs.jsonl:1619)]
+     3  6292ebf9  filter: return $.occurrences (length)
+              e.g. filter("{\"message\":\"ERROR: failed\"}\r\r{\"level\":\"error\",\"message\":\"boom\"}\r…) at return $.occurrences (length), length 2 expected, 1 got [from inputs (inputs.jsonl:1620)]
+     2  5d0c1134  filter: return $.occurrences[] (value)
+              e.g. filter("\r2026-03-01 10:00:02 ERROR request failed\r| Value of ERROR | kept\rWe expect …) at return $.occurrences[2] (value): expected 7, got 10 [from inputs (inputs.jsonl:1881)]
+     1  0612d2d4  level: return $ (type)
+              e.g. level("{\"\\ud800\":1,\"level\":\"error\"}") at return $ (type), expected object, got null [from inputs (inputs.jsonl:271)]
+- filter("a", [{"$num":"NaN"}], "A"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("Hello World", [{"$num":"-Infinity"},42,1000000], "D"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("tab\tseparated", [10,0.5,2147483648], "ate"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("src/a/b.ts", [-1,1,9007199254740992], "b."): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter(":", [2,-1,2147483648], ":"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("key_name-1", [{"$num":"NaN"},{"$num":"Infinity"}], "1"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("a..b  padded  ", [-1,{"$num":"-Infinity"}], "  PAD"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("日本語のテキスト", [{"$num":"-Infinity"}], "語のテキス"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("straße", [0.5,1000,1000], "a"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter(":", [{"$num":"-Infinity"},0.5,{"$num":"NaN"}], ":"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("日本語のテキスト", [{"$num":"Infinity"},0.5,{"$num":"-Infinity"}], "日本語のテキスト"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("a..b", [{"$num":"-Infinity"}], "..b"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("HELLO", [{"$num":"NaN"},100], ""): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("abc", [1000,0.5,0.5], "A"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("ab", [{"$num":"NaN"}], "ab"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- filter("a.b.c", [2,{"$num":"-Infinity"}], ".C"): expected {"ok":{"visible":[],"occurrences":[]}}, got {"ok":{"visible":[0],"occurrences":[0]}}
+  at return $.visible (length), length 0 expected, 1 got
+  from generated
+- level("{\"\\ud800\":1,\"level\":\"error\"}"): expected {"ok":{"start":21,"end":26,"level":3}}, got {"ok":null}
+  at return $ (type), expected object, got null
+  from inputs (inputs.jsonl:271)
+- analyze("{\"message\":\"ERROR: failed\"}\r\r{\"level\":\"error\",\"message\":\"boom\"}\r    at com.example.App.run(App.java:10)\rclassifies 10,000 lines in slices and stops when cancelled\r{\"\\ud800\":1,\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rleaves tables and prose with pipes alone\r| Value of ERROR | kept\r    at com.example.App.run(App.java:10)"): expected {"ok":{"head":[0,1,2,2,4,5,5,5,8,9,10],"level":[0,0,3,0,0,3,0,0,0,0,0],"counts":[0,0,2,0,0,0,0,0,0,0]}}, got {"ok":{"head":[0,1,2,2,4,5,6,7,8,9,10],"level":[0,0,3,0,0,0,0,0,0,0,0],"counts":[0,0,1,0,0,0,0,0,0,0]}}
+  at return $.head[6] (value): expected 5, got 6
+  from inputs (inputs.jsonl:1619)
+- filter("{\"message\":\"ERROR: failed\"}\r\r{\"level\":\"error\",\"message\":\"boom\"}\r    at com.example.App.run(App.java:10)\rclassifies 10,000 lines in slices and stops when cancelled\r{\"\\ud800\":1,\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rleaves tables and prose with pipes alone\r| Value of ERROR | kept\r    at com.example.App.run(App.java:10)", [], ""): expected {"ok":{"visible":[0,1,2,3,4,5,6,7,8,9,10],"occurrences":[2,5]}}, got {"ok":{"visible":[0,1,2,3,4,5,6,7,8,9,10],"occurrences":[2]}}
+  at return $.occurrences (length), length 2 expected, 1 got
+  from inputs (inputs.jsonl:1620)
+- analyze("level= severity=error a=1\r\n{\"code\":500,\"body\":\"x\"}\r\nsſuccess: x\r\n{\"\\ud800\":1,\"level\":\"error\"}\r\n    at com.example.App.run(App.java:10)"): expected {"ok":{"head":[0,1,2,3,3],"level":[0,0,0,3,0],"counts":[0,0,1,0,0,0,0,0,0,0]}}, got {"ok":{"head":[0,1,2,3,4],"level":[0,0,0,0,0],"counts":[0,0,0,0,0,0,0,0,0,0]}}
+  at return $.head[4] (value): expected 3, got 4
+  from inputs (inputs.jsonl:1874)
+[local diagnostic path omitted]
+
+real	0m2.030s
+user	0m0.121s
+sys	0m0.061s

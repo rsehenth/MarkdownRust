@@ -1,0 +1,9 @@
+[local diagnostic path omitted]
+unknown: the conditions of facade.ts, logAnalysis.ts, semanticStatus.ts could not be watched
+[local diagnostic path omitted]
+  analyze: 410 cases, none threw
+  filter: 668 cases, none threw
+  level: 1182 cases, none threw
+  timestamp: 1182 cases, none threw
+482 cases change values inside string arguments that hold JSON or base64 JSON (dates in other shapes, numbers, strings)
+Coverage: the recorded cases ran 333 of the original's 395 lines (84%); never ran: semanticStatus.ts: 64-71, 73-90, 92-94, 96-99, 101-106, 108-117, 144-152; logAnalysis.ts: 199-202 (add inputs that reach them, e.g. `record --from-tests`)

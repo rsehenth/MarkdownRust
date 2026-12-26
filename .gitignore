@@ -1,0 +1,7 @@
+target/
+.tools/
+/results/
+/research/rust-anything/.home/
+/research/rust-anything/bin/
+/research/rust-anything/mutants/
+*.node

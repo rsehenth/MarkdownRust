@@ -1,0 +1,2092 @@
+{"fn":"level","args":["vitest"]}
+{"fn":"timestamp","args":["vitest"]}
+{"fn":"level","args":["2026-03-01 10:00:00.120 INFO  service started"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00.120 INFO  service started"]}
+{"fn":"level","args":["2026-03-01 10:00:01 [main] DEBUG cache warm"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:01 [main] DEBUG cache warm"]}
+{"fn":"level","args":["2026-03-01 10:00:02 ERROR request failed"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:02 ERROR request failed"]}
+{"fn":"level","args":["java.lang.IllegalStateException: boom"]}
+{"fn":"timestamp","args":["java.lang.IllegalStateException: boom"]}
+{"fn":"level","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"timestamp","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"level","args":["Caused by: java.io.IOException: disk"]}
+{"fn":"timestamp","args":["Caused by: java.io.IOException: disk"]}
+{"fn":"level","args":["    ... 3 more"]}
+{"fn":"timestamp","args":["    ... 3 more"]}
+{"fn":"level","args":["2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"level","args":["2026-03-01 10:00:04 heartbeat"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:04 heartbeat"]}
+{"fn":"level","args":["FAIL checkout_test"]}
+{"fn":"timestamp","args":["FAIL checkout_test"]}
+{"fn":"level","args":["Plain closing prose that mentions an error and a warning."]}
+{"fn":"timestamp","args":["Plain closing prose that mentions an error and a warning."]}
+{"fn":"level","args":["log classification"]}
+{"fn":"timestamp","args":["log classification"]}
+{"fn":"level","args":["recognizes every level in common log layouts"]}
+{"fn":"timestamp","args":["recognizes every level in common log layouts"]}
+{"fn":"level","args":["TRACE entering"]}
+{"fn":"timestamp","args":["TRACE entering"]}
+{"fn":"level","args":["[DEBUG] value=1"]}
+{"fn":"timestamp","args":["[DEBUG] value=1"]}
+{"fn":"level","args":["10:00:00 INFO ready"]}
+{"fn":"timestamp","args":["10:00:00 INFO ready"]}
+{"fn":"level","args":["SUCCESS deploy"]}
+{"fn":"timestamp","args":["SUCCESS deploy"]}
+{"fn":"level","args":["PASS login_test"]}
+{"fn":"timestamp","args":["PASS login_test"]}
+{"fn":"level","args":["2026-03-01T10:00:00Z WARN slow"]}
+{"fn":"timestamp","args":["2026-03-01T10:00:00Z WARN slow"]}
+{"fn":"level","args":["01/03/2026 10:00:00 WARNING slow"]}
+{"fn":"timestamp","args":["01/03/2026 10:00:00 WARNING slow"]}
+{"fn":"level","args":["2026-03-01 10:00:00,123 - app.db - ERROR - lost connection"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00,123 - app.db - ERROR - lost connection"]}
+{"fn":"level","args":["FAIL logout_test"]}
+{"fn":"timestamp","args":["FAIL logout_test"]}
+{"fn":"level","args":["fatal: not a git repository"]}
+{"fn":"timestamp","args":["fatal: not a git repository"]}
+{"fn":"level","args":["CRITICAL temperature"]}
+{"fn":"timestamp","args":["CRITICAL temperature"]}
+{"fn":"level","args":["TRACE"]}
+{"fn":"timestamp","args":["TRACE"]}
+{"fn":"level","args":["DEBUG"]}
+{"fn":"timestamp","args":["DEBUG"]}
+{"fn":"level","args":["INFO"]}
+{"fn":"timestamp","args":["INFO"]}
+{"fn":"level","args":["SUCCESS"]}
+{"fn":"timestamp","args":["SUCCESS"]}
+{"fn":"level","args":["PASS"]}
+{"fn":"timestamp","args":["PASS"]}
+{"fn":"level","args":["WARN"]}
+{"fn":"timestamp","args":["WARN"]}
+{"fn":"level","args":["ERROR"]}
+{"fn":"timestamp","args":["ERROR"]}
+{"fn":"level","args":["FAIL"]}
+{"fn":"timestamp","args":["FAIL"]}
+{"fn":"level","args":["FATAL"]}
+{"fn":"timestamp","args":["FATAL"]}
+{"fn":"level","args":["CRITICAL"]}
+{"fn":"timestamp","args":["CRITICAL"]}
+{"fn":"level","args":["does not classify words inside ordinary sentences"]}
+{"fn":"timestamp","args":["does not classify words inside ordinary sentences"]}
+{"fn":"level","args":["The error handling was reviewed."]}
+{"fn":"timestamp","args":["The error handling was reviewed."]}
+{"fn":"level","args":["error handling is described below"]}
+{"fn":"timestamp","args":["error handling is described below"]}
+{"fn":"level","args":["We expect this to PASS tomorrow"]}
+{"fn":"timestamp","args":["We expect this to PASS tomorrow"]}
+{"fn":"level","args":["Information about warnings"]}
+{"fn":"timestamp","args":["Information about warnings"]}
+{"fn":"level","args":["Debugging the failure took a day"]}
+{"fn":"timestamp","args":["Debugging the failure took a day"]}
+{"fn":"level","args":["Failed: 0"]}
+{"fn":"timestamp","args":["Failed: 0"]}
+{"fn":"level","args":["ValueError raised by the parser"]}
+{"fn":"timestamp","args":["ValueError raised by the parser"]}
+{"fn":"level","args":["marks timestamps as written without interpreting them"]}
+{"fn":"timestamp","args":["marks timestamps as written without interpreting them"]}
+{"fn":"level","args":["  [2026-03-01T10:00:00.5-03:00] INFO x"]}
+{"fn":"timestamp","args":["  [2026-03-01T10:00:00.5-03:00] INFO x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00.5-03:00]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00.5-03:00]"]}
+{"fn":"level","args":["Mar  1 10:00:00 host sshd[1]: ok"]}
+{"fn":"timestamp","args":["Mar  1 10:00:00 host sshd[1]: ok"]}
+{"fn":"level","args":["released on 2026-03-01"]}
+{"fn":"timestamp","args":["released on 2026-03-01"]}
+{"fn":"level","args":["pipe, key=value and JSON layouts"]}
+{"fn":"timestamp","args":["pipe, key=value and JSON layouts"]}
+{"fn":"level","args":["reads a level delimited by pipes in a log record"]}
+{"fn":"timestamp","args":["reads a level delimited by pipes in a log record"]}
+{"fn":"level","args":["2026-03-01 10:00:00.123 | ERROR    | app.db:run:12 - lost"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00.123 | ERROR    | app.db:run:12 - lost"]}
+{"fn":"level","args":["2026-03-01T10:00:00Z | warning | slow"]}
+{"fn":"timestamp","args":["2026-03-01T10:00:00Z | warning | slow"]}
+{"fn":"level","args":["2026-03-01 10:00:00 | api | 4312 | CRITICAL | stop"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 | api | 4312 | CRITICAL | stop"]}
+{"fn":"level","args":["10:00:00 | INFO | ready"]}
+{"fn":"timestamp","args":["10:00:00 | INFO | ready"]}
+{"fn":"level","args":["| ERROR | connection lost"]}
+{"fn":"timestamp","args":["| ERROR | connection lost"]}
+{"fn":"level","args":["leaves tables and prose with pipes alone"]}
+{"fn":"timestamp","args":["leaves tables and prose with pipes alone"]}
+{"fn":"level","args":["| ERROR | 3 |"]}
+{"fn":"timestamp","args":["| ERROR | 3 |"]}
+{"fn":"level","args":["| Status | Count |"]}
+{"fn":"timestamp","args":["| Status | Count |"]}
+{"fn":"level","args":["| api | PASS |"]}
+{"fn":"timestamp","args":["| api | PASS |"]}
+{"fn":"level","args":["| error | what it means"]}
+{"fn":"timestamp","args":["| error | what it means"]}
+{"fn":"level","args":["Use | ERROR | to mark failures"]}
+{"fn":"timestamp","args":["Use | ERROR | to mark failures"]}
+{"fn":"level","args":["2026-03-01 the report lists | ERROR | as a column"]}
+{"fn":"timestamp","args":["2026-03-01 the report lists | ERROR | as a column"]}
+{"fn":"level","args":["| Value of ERROR | kept"]}
+{"fn":"timestamp","args":["| Value of ERROR | kept"]}
+{"fn":"level","args":["reads level and severity fields of a key=value record"]}
+{"fn":"timestamp","args":["reads level and severity fields of a key=value record"]}
+{"fn":"level","args":["level=error msg=\"disk full\""]}
+{"fn":"timestamp","args":["level=error msg=\"disk full\""]}
+{"fn":"level","args":["time=2026-03-01T10:00:00Z level=warn msg=\"slow\""]}
+{"fn":"timestamp","args":["time=2026-03-01T10:00:00Z level=warn msg=\"slow\""]}
+{"fn":"level","args":["2026-03-01 10:00:00 level=info user=7"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 level=info user=7"]}
+{"fn":"level","args":["2026-03-01 10:00:00 level=error connection refused"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 level=error connection refused"]}
+{"fn":"level","args":["ts=1 severity=\"CRITICAL\" component=db"]}
+{"fn":"timestamp","args":["ts=1 severity=\"CRITICAL\" component=db"]}
+{"fn":"level","args":["severity=\"FATAL\" msg=x"]}
+{"fn":"timestamp","args":["severity=\"FATAL\" msg=x"]}
+{"fn":"level","args":["does not treat settings or sentences as key=value records"]}
+{"fn":"timestamp","args":["does not treat settings or sentences as key=value records"]}
+{"fn":"level","args":["level=debug"]}
+{"fn":"timestamp","args":["level=debug"]}
+{"fn":"level","args":["log_level=error path=/var/log"]}
+{"fn":"timestamp","args":["log_level=error path=/var/log"]}
+{"fn":"level","args":["Set level=error in the config to hide warnings"]}
+{"fn":"timestamp","args":["Set level=error in the config to hide warnings"]}
+{"fn":"level","args":["level=error and severity=high mean different things"]}
+{"fn":"timestamp","args":["level=error and severity=high mean different things"]}
+{"fn":"level","args":["2026-03-01 the config has level=error set"]}
+{"fn":"timestamp","args":["2026-03-01 the config has level=error set"]}
+{"fn":"level","args":["msg=\"level=error\" user=1"]}
+{"fn":"timestamp","args":["msg=\"level=error\" user=1"]}
+{"fn":"level","args":["level=verbose user=1"]}
+{"fn":"timestamp","args":["level=verbose user=1"]}
+{"fn":"level","args":["reads the level or severity of a JSON line, never its message"]}
+{"fn":"timestamp","args":["reads the level or severity of a JSON line, never its message"]}
+{"fn":"level","args":["{\"level\":\"error\",\"message\":\"boom\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"error\",\"message\":\"boom\"}"]}
+{"fn":"level","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}"]}
+{"fn":"timestamp","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}"]}
+{"fn":"level","args":["{\"time\":\"2026-03-01T10:00:00Z\",\"Level\":\"Info\",\"msg\":\"ERROR in the name\"}"]}
+{"fn":"timestamp","args":["{\"time\":\"2026-03-01T10:00:00Z\",\"Level\":\"Info\",\"msg\":\"ERROR in the name\"}"]}
+{"fn":"level","args":["2026-03-01T10:00:00Z {\"level\":\"fatal\"}"]}
+{"fn":"timestamp","args":["2026-03-01T10:00:00Z {\"level\":\"fatal\"}"]}
+{"fn":"level","args":["  {\"severity\":\"EMERGENCY\",\"message\":\"x\"}"]}
+{"fn":"timestamp","args":["  {\"severity\":\"EMERGENCY\",\"message\":\"x\"}"]}
+{"fn":"level","args":["{\"message\":\"the error\",\"level\":\"error\"}"]}
+{"fn":"timestamp","args":["{\"message\":\"the error\",\"level\":\"error\"}"]}
+{"fn":"level","args":["error"]}
+{"fn":"timestamp","args":["error"]}
+{"fn":"level","args":["{\"message\":\"ERROR: failed\"}"]}
+{"fn":"timestamp","args":["{\"message\":\"ERROR: failed\"}"]}
+{"fn":"level","args":["{\"code\":500,\"error\":\"x\"}"]}
+{"fn":"timestamp","args":["{\"code\":500,\"error\":\"x\"}"]}
+{"fn":"level","args":["{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"timestamp","args":["{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"level","args":["{\"level\":\"high\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"high\"}"]}
+{"fn":"level","args":["{\"level\":\"error\""]}
+{"fn":"timestamp","args":["{\"level\":\"error\""]}
+{"fn":"level","args":["{\"context\":{\"level\":\"error\"}}"]}
+{"fn":"timestamp","args":["{\"context\":{\"level\":\"error\"}}"]}
+{"fn":"level","args":["  \"level\": \"error\","]}
+{"fn":"timestamp","args":["  \"level\": \"error\","]}
+{"fn":"level","args":["starts a record at a JSON log line but keeps a JSON payload with its error"]}
+{"fn":"timestamp","args":["starts a record at a JSON log line but keeps a JSON payload with its error"]}
+{"fn":"level","args":["2026-03-01 10:00:00 ERROR request failed"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 ERROR request failed"]}
+{"fn":"level","args":["{\"code\":500,\"body\":\"x\"}"]}
+{"fn":"timestamp","args":["{\"code\":500,\"body\":\"x\"}"]}
+{"fn":"level","args":["{\"message\":\"next request\"}"]}
+{"fn":"timestamp","args":["{\"message\":\"next request\"}"]}
+{"fn":"level","args":["    at Object.run (app.js:1)"]}
+{"fn":"timestamp","args":["    at Object.run (app.js:1)"]}
+{"fn":"level","args":["log records and filters"]}
+{"fn":"timestamp","args":["log records and filters"]}
+{"fn":"level","args":["keeps stack traces and multiline messages with their record"]}
+{"fn":"timestamp","args":["keeps stack traces and multiline messages with their record"]}
+{"fn":"level","args":["combines level filters and keeps original line indexes in order"]}
+{"fn":"timestamp","args":["combines level filters and keeps original line indexes in order"]}
+{"fn":"level","args":["searches inside records and combines the search with levels"]}
+{"fn":"timestamp","args":["searches inside records and combines the search with levels"]}
+{"fn":"level","args":["ioexception"]}
+{"fn":"timestamp","args":["ioexception"]}
+{"fn":"level","args":["disk"]}
+{"fn":"timestamp","args":["disk"]}
+{"fn":"level","args":["restores every line when no filter is set, and leaves the text alone"]}
+{"fn":"timestamp","args":["restores every line when no filter is set, and leaves the text alone"]}
+{"fn":"level","args":["numbers lines as CodeMirror does for CRLF input"]}
+{"fn":"timestamp","args":["numbers lines as CodeMirror does for CRLF input"]}
+{"fn":"level","args":["a\r\nERROR b\r\n"]}
+{"fn":"timestamp","args":["a\r\nERROR b\r\n"]}
+{"fn":"level","args":["ERROR b"]}
+{"fn":"timestamp","args":["ERROR b"]}
+{"fn":"level","args":["classifies 10,000 lines in slices and stops when cancelled"]}
+{"fn":"timestamp","args":["classifies 10,000 lines in slices and stops when cancelled"]}
+{"fn":"level","args":["2026-03-01 10:00:00 | 😀 | ERROR | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 | 😀 | ERROR | x"]}
+{"fn":"level","args":["{\"msg\":\"😀\",\"level\":\"error\"}"]}
+{"fn":"timestamp","args":["{\"msg\":\"😀\",\"level\":\"error\"}"]}
+{"fn":"level","args":["😀 ERROR x"]}
+{"fn":"timestamp","args":["😀 ERROR x"]}
+{"fn":"level","args":["level=error msg=\"😀\" a=1"]}
+{"fn":"timestamp","args":["level=error msg=\"😀\" a=1"]}
+{"fn":"level","args":["﻿ERROR x"]}
+{"fn":"timestamp","args":["﻿ERROR x"]}
+{"fn":"level","args":["﻿2026-03-01 10:00:00 ERROR x"]}
+{"fn":"timestamp","args":["﻿2026-03-01 10:00:00 ERROR x"]}
+{"fn":"level","args":["ERROR x"]}
+{"fn":"timestamp","args":["ERROR x"]}
+{"fn":"level","args":[" ERROR: x"]}
+{"fn":"timestamp","args":[" ERROR: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 WARN x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 WARN x"]}
+{"fn":"level","args":[" ERROR x"]}
+{"fn":"timestamp","args":[" ERROR x"]}
+{"fn":"level","args":["ERRORx"]}
+{"fn":"timestamp","args":["ERRORx"]}
+{"fn":"level","args":["{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"timestamp","args":["{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"level","args":["{\"level\":\"info\",\"1\":\"x\",\"level\":\"error\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"info\",\"1\":\"x\",\"level\":\"error\"}"]}
+{"fn":"level","args":["{\"level\":\"err\\u006fr\",\"message\":\"x\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"err\\u006fr\",\"message\":\"x\"}"]}
+{"fn":"level","args":["{\"le\\u0076el\":\"error\"}"]}
+{"fn":"timestamp","args":["{\"le\\u0076el\":\"error\"}"]}
+{"fn":"level","args":["{\"level\":\"\\ud800\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"\\ud800\"}"]}
+{"fn":"level","args":["{\"level\":1e999,\"severity\":\"fatal\"}"]}
+{"fn":"timestamp","args":["{\"level\":1e999,\"severity\":\"fatal\"}"]}
+{"fn":"level","args":["{\"level\":\"error\"} x"]}
+{"fn":"timestamp","args":["{\"level\":\"error\"} x"]}
+{"fn":"level","args":["{\"__proto__\":\"error\",\"level\":\"info\"}"]}
+{"fn":"timestamp","args":["{\"__proto__\":\"error\",\"level\":\"info\"}"]}
+{"fn":"level","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}"]}
+{"fn":"timestamp","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}"]}
+{"fn":"level","args":["{\"a\":{\"level\":\"error\"}}"]}
+{"fn":"timestamp","args":["{\"a\":{\"level\":\"error\"}}"]}
+{"fn":"level","args":["{\"msg\":\"level\"}"]}
+{"fn":"timestamp","args":["{\"msg\":\"level\"}"]}
+{"fn":"level","args":["{ \"Level\" : \"Emergency\" }"]}
+{"fn":"timestamp","args":["{ \"Level\" : \"Emergency\" }"]}
+{"fn":"level","args":["{\"level\":\"\",\"severity\":\"alert\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"\",\"severity\":\"alert\"}"]}
+{"fn":"level","args":["{\"level\":error}"]}
+{"fn":"timestamp","args":["{\"level\":error}"]}
+{"fn":"level","args":["{\"level\":\"error\" x}"]}
+{"fn":"timestamp","args":["{\"level\":\"error\" x}"]}
+{"fn":"level","args":["{\"\\ud800\":1,\"level\":\"error\"}"]}
+{"fn":"timestamp","args":["{\"\\ud800\":1,\"level\":\"error\"}"]}
+{"fn":"level","args":["{\"level\":\"error\",}"]}
+{"fn":"timestamp","args":["{\"level\":\"error\",}"]}
+{"fn":"level","args":["{}"]}
+{"fn":"timestamp","args":["{}"]}
+{"fn":"level","args":["{\"level\":\"err\u0001or\"}"]}
+{"fn":"timestamp","args":["{\"level\":\"err\u0001or\"}"]}
+{"fn":"level","args":["SKIP: x"]}
+{"fn":"timestamp","args":["SKIP: x"]}
+{"fn":"level","args":["sſuccess: x"]}
+{"fn":"timestamp","args":["sſuccess: x"]}
+{"fn":"level","args":["paſs: x"]}
+{"fn":"timestamp","args":["paſs: x"]}
+{"fn":"level","args":["level=ſuccess a=1"]}
+{"fn":"timestamp","args":["level=ſuccess a=1"]}
+{"fn":"level","args":["ATENÇÃO: x"]}
+{"fn":"timestamp","args":["ATENÇÃO: x"]}
+{"fn":"level","args":["atenção: x"]}
+{"fn":"timestamp","args":["atenção: x"]}
+{"fn":"level","args":["ATENÇÃO: x"]}
+{"fn":"timestamp","args":["ATENÇÃO: x"]}
+{"fn":"level","args":["crítico: x"]}
+{"fn":"timestamp","args":["crítico: x"]}
+{"fn":"level","args":["ERROR_1 x"]}
+{"fn":"timestamp","args":["ERROR_1 x"]}
+{"fn":"level","args":["ERROR1 x"]}
+{"fn":"timestamp","args":["ERROR1 x"]}
+{"fn":"level","args":["ERRORé x"]}
+{"fn":"timestamp","args":["ERRORé x"]}
+{"fn":"level","args":["ERROR١ x"]}
+{"fn":"timestamp","args":["ERROR١ x"]}
+{"fn":"level","args":["10:00:00 a=1 level=\"error\" b=\"x \\\" y\""]}
+{"fn":"timestamp","args":["10:00:00 a=1 level=\"error\" b=\"x \\\" y\""]}
+{"fn":"level","args":["level= severity=error a=1"]}
+{"fn":"timestamp","args":["level= severity=error a=1"]}
+{"fn":"level","args":["level=\"\" a=1"]}
+{"fn":"timestamp","args":["level=\"\" a=1"]}
+{"fn":"level","args":["a=1 level=error\""]}
+{"fn":"timestamp","args":["a=1 level=error\""]}
+{"fn":"level","args":["\tlevel=error\ta=1"]}
+{"fn":"timestamp","args":["\tlevel=error\ta=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 - a.b$/c - ERROR - x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 - a.b$/c - ERROR - x"]}
+{"fn":"level","args":["[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] ERROR x"]}
+{"fn":"timestamp","args":["[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] ERROR x"]}
+{"fn":"level","args":["2026-03-01 [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] ERROR x"]}
+{"fn":"timestamp","args":["2026-03-01 [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] ERROR x"]}
+{"fn":"level","args":["2026-03-01 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | ERROR | x"]}
+{"fn":"timestamp","args":["2026-03-01 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | ERROR | x"]}
+{"fn":"level","args":["FAILED = 00"]}
+{"fn":"timestamp","args":["FAILED = 00"]}
+{"fn":"level","args":["FAILED = 0.5"]}
+{"fn":"timestamp","args":["FAILED = 0.5"]}
+{"fn":"level","args":["FAILED: 0,"]}
+{"fn":"timestamp","args":["FAILED: 0,"]}
+{"fn":"level","args":["Mar  1 10:00:00 x"]}
+{"fn":"timestamp","args":["Mar  1 10:00:00 x"]}
+{"fn":"level","args":["Mar 01 10:00:00.5+0300 ERROR x"]}
+{"fn":"timestamp","args":["Mar 01 10:00:00.5+0300 ERROR x"]}
+{"fn":"level","args":["99/99/9999 99:99 ERROR x"]}
+{"fn":"timestamp","args":["99/99/9999 99:99 ERROR x"]}
+{"fn":"level","args":["٢٠٢٦-٠٣-٠١ ERROR x"]}
+{"fn":"timestamp","args":["٢٠٢٦-٠٣-٠١ ERROR x"]}
+{"fn":"level","args":["10:00:00 | a | b | ERROR | x"]}
+{"fn":"timestamp","args":["10:00:00 | a | b | ERROR | x"]}
+{"fn":"level","args":["10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"timestamp","args":["10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"level","args":["| a | ERROR | x"]}
+{"fn":"timestamp","args":["| a | ERROR | x"]}
+{"fn":"level","args":[""]}
+{"fn":"timestamp","args":[""]}
+{"fn":"level","args":[" "]}
+{"fn":"timestamp","args":[" "]}
+{"fn":"level","args":["|"]}
+{"fn":"timestamp","args":["|"]}
+{"fn":"level","args":["||"]}
+{"fn":"timestamp","args":["||"]}
+{"fn":"level","args":["| |"]}
+{"fn":"timestamp","args":["| |"]}
+{"fn":"level","args":["| ERROR |"]}
+{"fn":"timestamp","args":["| ERROR |"]}
+{"fn":"level","args":["|ERROR|"]}
+{"fn":"timestamp","args":["|ERROR|"]}
+{"fn":"level","args":["|ERROR| "]}
+{"fn":"timestamp","args":["|ERROR| "]}
+{"fn":"level","args":["|﻿ERROR﻿| x"]}
+{"fn":"timestamp","args":["|﻿ERROR﻿| x"]}
+{"fn":"level","args":["[ERROR x"]}
+{"fn":"timestamp","args":["[ERROR x"]}
+{"fn":"level","args":["ERROR] x"]}
+{"fn":"timestamp","args":["ERROR] x"]}
+{"fn":"level","args":["[ERROR]: x"]}
+{"fn":"timestamp","args":["[ERROR]: x"]}
+{"fn":"level","args":["ERROR\rWARN x"]}
+{"fn":"timestamp","args":["ERROR\rWARN x"]}
+{"fn":"level","args":["x\nERROR y"]}
+{"fn":"timestamp","args":["x\nERROR y"]}
+{"fn":"level","args":["ERROR"]}
+{"fn":"timestamp","args":["ERROR"]}
+{"fn":"level","args":["ERROR x"]}
+{"fn":"timestamp","args":["ERROR x"]}
+{"fn":"level","args":["ERROR: x"]}
+{"fn":"timestamp","args":["ERROR: x"]}
+{"fn":"level","args":["ERROR: 0"]}
+{"fn":"timestamp","args":["ERROR: 0"]}
+{"fn":"level","args":["ERROR | x"]}
+{"fn":"timestamp","args":["ERROR | x"]}
+{"fn":"level","args":["ERROR=1"]}
+{"fn":"timestamp","args":["ERROR=1"]}
+{"fn":"level","args":["ERROR. x"]}
+{"fn":"timestamp","args":["ERROR. x"]}
+{"fn":"level","args":["ERROR]"]}
+{"fn":"timestamp","args":["ERROR]"]}
+{"fn":"level","args":["error"]}
+{"fn":"timestamp","args":["error"]}
+{"fn":"level","args":["error x"]}
+{"fn":"timestamp","args":["error x"]}
+{"fn":"level","args":["error: x"]}
+{"fn":"timestamp","args":["error: x"]}
+{"fn":"level","args":["error: 0"]}
+{"fn":"timestamp","args":["error: 0"]}
+{"fn":"level","args":["error | x"]}
+{"fn":"timestamp","args":["error | x"]}
+{"fn":"level","args":["error=1"]}
+{"fn":"timestamp","args":["error=1"]}
+{"fn":"level","args":["error. x"]}
+{"fn":"timestamp","args":["error. x"]}
+{"fn":"level","args":["error]"]}
+{"fn":"timestamp","args":["error]"]}
+{"fn":"level","args":["WARN"]}
+{"fn":"timestamp","args":["WARN"]}
+{"fn":"level","args":["WARN x"]}
+{"fn":"timestamp","args":["WARN x"]}
+{"fn":"level","args":["WARN: x"]}
+{"fn":"timestamp","args":["WARN: x"]}
+{"fn":"level","args":["WARN: 0"]}
+{"fn":"timestamp","args":["WARN: 0"]}
+{"fn":"level","args":["WARN | x"]}
+{"fn":"timestamp","args":["WARN | x"]}
+{"fn":"level","args":["WARN=1"]}
+{"fn":"timestamp","args":["WARN=1"]}
+{"fn":"level","args":["WARN. x"]}
+{"fn":"timestamp","args":["WARN. x"]}
+{"fn":"level","args":["WARN]"]}
+{"fn":"timestamp","args":["WARN]"]}
+{"fn":"level","args":["Warning"]}
+{"fn":"timestamp","args":["Warning"]}
+{"fn":"level","args":["Warning x"]}
+{"fn":"timestamp","args":["Warning x"]}
+{"fn":"level","args":["Warning: x"]}
+{"fn":"timestamp","args":["Warning: x"]}
+{"fn":"level","args":["Warning: 0"]}
+{"fn":"timestamp","args":["Warning: 0"]}
+{"fn":"level","args":["Warning | x"]}
+{"fn":"timestamp","args":["Warning | x"]}
+{"fn":"level","args":["Warning=1"]}
+{"fn":"timestamp","args":["Warning=1"]}
+{"fn":"level","args":["Warning. x"]}
+{"fn":"timestamp","args":["Warning. x"]}
+{"fn":"level","args":["Warning]"]}
+{"fn":"timestamp","args":["Warning]"]}
+{"fn":"level","args":["INFO"]}
+{"fn":"timestamp","args":["INFO"]}
+{"fn":"level","args":["INFO x"]}
+{"fn":"timestamp","args":["INFO x"]}
+{"fn":"level","args":["INFO: x"]}
+{"fn":"timestamp","args":["INFO: x"]}
+{"fn":"level","args":["INFO: 0"]}
+{"fn":"timestamp","args":["INFO: 0"]}
+{"fn":"level","args":["INFO | x"]}
+{"fn":"timestamp","args":["INFO | x"]}
+{"fn":"level","args":["INFO=1"]}
+{"fn":"timestamp","args":["INFO=1"]}
+{"fn":"level","args":["INFO. x"]}
+{"fn":"timestamp","args":["INFO. x"]}
+{"fn":"level","args":["INFO]"]}
+{"fn":"timestamp","args":["INFO]"]}
+{"fn":"level","args":["DEBUG"]}
+{"fn":"timestamp","args":["DEBUG"]}
+{"fn":"level","args":["DEBUG x"]}
+{"fn":"timestamp","args":["DEBUG x"]}
+{"fn":"level","args":["DEBUG: x"]}
+{"fn":"timestamp","args":["DEBUG: x"]}
+{"fn":"level","args":["DEBUG: 0"]}
+{"fn":"timestamp","args":["DEBUG: 0"]}
+{"fn":"level","args":["DEBUG | x"]}
+{"fn":"timestamp","args":["DEBUG | x"]}
+{"fn":"level","args":["DEBUG=1"]}
+{"fn":"timestamp","args":["DEBUG=1"]}
+{"fn":"level","args":["DEBUG. x"]}
+{"fn":"timestamp","args":["DEBUG. x"]}
+{"fn":"level","args":["DEBUG]"]}
+{"fn":"timestamp","args":["DEBUG]"]}
+{"fn":"level","args":["FATAL"]}
+{"fn":"timestamp","args":["FATAL"]}
+{"fn":"level","args":["FATAL x"]}
+{"fn":"timestamp","args":["FATAL x"]}
+{"fn":"level","args":["FATAL: x"]}
+{"fn":"timestamp","args":["FATAL: x"]}
+{"fn":"level","args":["FATAL: 0"]}
+{"fn":"timestamp","args":["FATAL: 0"]}
+{"fn":"level","args":["FATAL | x"]}
+{"fn":"timestamp","args":["FATAL | x"]}
+{"fn":"level","args":["FATAL=1"]}
+{"fn":"timestamp","args":["FATAL=1"]}
+{"fn":"level","args":["FATAL. x"]}
+{"fn":"timestamp","args":["FATAL. x"]}
+{"fn":"level","args":["FATAL]"]}
+{"fn":"timestamp","args":["FATAL]"]}
+{"fn":"level","args":["OK"]}
+{"fn":"timestamp","args":["OK"]}
+{"fn":"level","args":["OK x"]}
+{"fn":"timestamp","args":["OK x"]}
+{"fn":"level","args":["OK: x"]}
+{"fn":"timestamp","args":["OK: x"]}
+{"fn":"level","args":["OK: 0"]}
+{"fn":"timestamp","args":["OK: 0"]}
+{"fn":"level","args":["OK | x"]}
+{"fn":"timestamp","args":["OK | x"]}
+{"fn":"level","args":["OK=1"]}
+{"fn":"timestamp","args":["OK=1"]}
+{"fn":"level","args":["OK. x"]}
+{"fn":"timestamp","args":["OK. x"]}
+{"fn":"level","args":["OK]"]}
+{"fn":"timestamp","args":["OK]"]}
+{"fn":"level","args":["ok"]}
+{"fn":"timestamp","args":["ok"]}
+{"fn":"level","args":["ok x"]}
+{"fn":"timestamp","args":["ok x"]}
+{"fn":"level","args":["ok: x"]}
+{"fn":"timestamp","args":["ok: x"]}
+{"fn":"level","args":["ok: 0"]}
+{"fn":"timestamp","args":["ok: 0"]}
+{"fn":"level","args":["ok | x"]}
+{"fn":"timestamp","args":["ok | x"]}
+{"fn":"level","args":["ok=1"]}
+{"fn":"timestamp","args":["ok=1"]}
+{"fn":"level","args":["ok. x"]}
+{"fn":"timestamp","args":["ok. x"]}
+{"fn":"level","args":["ok]"]}
+{"fn":"timestamp","args":["ok]"]}
+{"fn":"level","args":["ERRO"]}
+{"fn":"timestamp","args":["ERRO"]}
+{"fn":"level","args":["ERRO x"]}
+{"fn":"timestamp","args":["ERRO x"]}
+{"fn":"level","args":["ERRO: x"]}
+{"fn":"timestamp","args":["ERRO: x"]}
+{"fn":"level","args":["ERRO: 0"]}
+{"fn":"timestamp","args":["ERRO: 0"]}
+{"fn":"level","args":["ERRO | x"]}
+{"fn":"timestamp","args":["ERRO | x"]}
+{"fn":"level","args":["ERRO=1"]}
+{"fn":"timestamp","args":["ERRO=1"]}
+{"fn":"level","args":["ERRO. x"]}
+{"fn":"timestamp","args":["ERRO. x"]}
+{"fn":"level","args":["ERRO]"]}
+{"fn":"timestamp","args":["ERRO]"]}
+{"fn":"level","args":["falhou"]}
+{"fn":"timestamp","args":["falhou"]}
+{"fn":"level","args":["falhou x"]}
+{"fn":"timestamp","args":["falhou x"]}
+{"fn":"level","args":["falhou: x"]}
+{"fn":"timestamp","args":["falhou: x"]}
+{"fn":"level","args":["falhou: 0"]}
+{"fn":"timestamp","args":["falhou: 0"]}
+{"fn":"level","args":["falhou | x"]}
+{"fn":"timestamp","args":["falhou | x"]}
+{"fn":"level","args":["falhou=1"]}
+{"fn":"timestamp","args":["falhou=1"]}
+{"fn":"level","args":["falhou. x"]}
+{"fn":"timestamp","args":["falhou. x"]}
+{"fn":"level","args":["falhou]"]}
+{"fn":"timestamp","args":["falhou]"]}
+{"fn":"level","args":["  ERROR"]}
+{"fn":"timestamp","args":["  ERROR"]}
+{"fn":"level","args":["  ERROR x"]}
+{"fn":"timestamp","args":["  ERROR x"]}
+{"fn":"level","args":["  ERROR: x"]}
+{"fn":"timestamp","args":["  ERROR: x"]}
+{"fn":"level","args":["  ERROR: 0"]}
+{"fn":"timestamp","args":["  ERROR: 0"]}
+{"fn":"level","args":["  ERROR | x"]}
+{"fn":"timestamp","args":["  ERROR | x"]}
+{"fn":"level","args":["  ERROR=1"]}
+{"fn":"timestamp","args":["  ERROR=1"]}
+{"fn":"level","args":["  ERROR. x"]}
+{"fn":"timestamp","args":["  ERROR. x"]}
+{"fn":"level","args":["  ERROR]"]}
+{"fn":"timestamp","args":["  ERROR]"]}
+{"fn":"level","args":["  error"]}
+{"fn":"timestamp","args":["  error"]}
+{"fn":"level","args":["  error x"]}
+{"fn":"timestamp","args":["  error x"]}
+{"fn":"level","args":["  error: x"]}
+{"fn":"timestamp","args":["  error: x"]}
+{"fn":"level","args":["  error: 0"]}
+{"fn":"timestamp","args":["  error: 0"]}
+{"fn":"level","args":["  error | x"]}
+{"fn":"timestamp","args":["  error | x"]}
+{"fn":"level","args":["  error=1"]}
+{"fn":"timestamp","args":["  error=1"]}
+{"fn":"level","args":["  error. x"]}
+{"fn":"timestamp","args":["  error. x"]}
+{"fn":"level","args":["  error]"]}
+{"fn":"timestamp","args":["  error]"]}
+{"fn":"level","args":["  WARN"]}
+{"fn":"timestamp","args":["  WARN"]}
+{"fn":"level","args":["  WARN x"]}
+{"fn":"timestamp","args":["  WARN x"]}
+{"fn":"level","args":["  WARN: x"]}
+{"fn":"timestamp","args":["  WARN: x"]}
+{"fn":"level","args":["  WARN: 0"]}
+{"fn":"timestamp","args":["  WARN: 0"]}
+{"fn":"level","args":["  WARN | x"]}
+{"fn":"timestamp","args":["  WARN | x"]}
+{"fn":"level","args":["  WARN=1"]}
+{"fn":"timestamp","args":["  WARN=1"]}
+{"fn":"level","args":["  WARN. x"]}
+{"fn":"timestamp","args":["  WARN. x"]}
+{"fn":"level","args":["  WARN]"]}
+{"fn":"timestamp","args":["  WARN]"]}
+{"fn":"level","args":["  Warning"]}
+{"fn":"timestamp","args":["  Warning"]}
+{"fn":"level","args":["  Warning x"]}
+{"fn":"timestamp","args":["  Warning x"]}
+{"fn":"level","args":["  Warning: x"]}
+{"fn":"timestamp","args":["  Warning: x"]}
+{"fn":"level","args":["  Warning: 0"]}
+{"fn":"timestamp","args":["  Warning: 0"]}
+{"fn":"level","args":["  Warning | x"]}
+{"fn":"timestamp","args":["  Warning | x"]}
+{"fn":"level","args":["  Warning=1"]}
+{"fn":"timestamp","args":["  Warning=1"]}
+{"fn":"level","args":["  Warning. x"]}
+{"fn":"timestamp","args":["  Warning. x"]}
+{"fn":"level","args":["  Warning]"]}
+{"fn":"timestamp","args":["  Warning]"]}
+{"fn":"level","args":["  INFO"]}
+{"fn":"timestamp","args":["  INFO"]}
+{"fn":"level","args":["  INFO x"]}
+{"fn":"timestamp","args":["  INFO x"]}
+{"fn":"level","args":["  INFO: x"]}
+{"fn":"timestamp","args":["  INFO: x"]}
+{"fn":"level","args":["  INFO: 0"]}
+{"fn":"timestamp","args":["  INFO: 0"]}
+{"fn":"level","args":["  INFO | x"]}
+{"fn":"timestamp","args":["  INFO | x"]}
+{"fn":"level","args":["  INFO=1"]}
+{"fn":"timestamp","args":["  INFO=1"]}
+{"fn":"level","args":["  INFO. x"]}
+{"fn":"timestamp","args":["  INFO. x"]}
+{"fn":"level","args":["  INFO]"]}
+{"fn":"timestamp","args":["  INFO]"]}
+{"fn":"level","args":["  DEBUG"]}
+{"fn":"timestamp","args":["  DEBUG"]}
+{"fn":"level","args":["  DEBUG x"]}
+{"fn":"timestamp","args":["  DEBUG x"]}
+{"fn":"level","args":["  DEBUG: x"]}
+{"fn":"timestamp","args":["  DEBUG: x"]}
+{"fn":"level","args":["  DEBUG: 0"]}
+{"fn":"timestamp","args":["  DEBUG: 0"]}
+{"fn":"level","args":["  DEBUG | x"]}
+{"fn":"timestamp","args":["  DEBUG | x"]}
+{"fn":"level","args":["  DEBUG=1"]}
+{"fn":"timestamp","args":["  DEBUG=1"]}
+{"fn":"level","args":["  DEBUG. x"]}
+{"fn":"timestamp","args":["  DEBUG. x"]}
+{"fn":"level","args":["  DEBUG]"]}
+{"fn":"timestamp","args":["  DEBUG]"]}
+{"fn":"level","args":["  FATAL"]}
+{"fn":"timestamp","args":["  FATAL"]}
+{"fn":"level","args":["  FATAL x"]}
+{"fn":"timestamp","args":["  FATAL x"]}
+{"fn":"level","args":["  FATAL: x"]}
+{"fn":"timestamp","args":["  FATAL: x"]}
+{"fn":"level","args":["  FATAL: 0"]}
+{"fn":"timestamp","args":["  FATAL: 0"]}
+{"fn":"level","args":["  FATAL | x"]}
+{"fn":"timestamp","args":["  FATAL | x"]}
+{"fn":"level","args":["  FATAL=1"]}
+{"fn":"timestamp","args":["  FATAL=1"]}
+{"fn":"level","args":["  FATAL. x"]}
+{"fn":"timestamp","args":["  FATAL. x"]}
+{"fn":"level","args":["  FATAL]"]}
+{"fn":"timestamp","args":["  FATAL]"]}
+{"fn":"level","args":["  OK"]}
+{"fn":"timestamp","args":["  OK"]}
+{"fn":"level","args":["  OK x"]}
+{"fn":"timestamp","args":["  OK x"]}
+{"fn":"level","args":["  OK: x"]}
+{"fn":"timestamp","args":["  OK: x"]}
+{"fn":"level","args":["  OK: 0"]}
+{"fn":"timestamp","args":["  OK: 0"]}
+{"fn":"level","args":["  OK | x"]}
+{"fn":"timestamp","args":["  OK | x"]}
+{"fn":"level","args":["  OK=1"]}
+{"fn":"timestamp","args":["  OK=1"]}
+{"fn":"level","args":["  OK. x"]}
+{"fn":"timestamp","args":["  OK. x"]}
+{"fn":"level","args":["  OK]"]}
+{"fn":"timestamp","args":["  OK]"]}
+{"fn":"level","args":["  ok"]}
+{"fn":"timestamp","args":["  ok"]}
+{"fn":"level","args":["  ok x"]}
+{"fn":"timestamp","args":["  ok x"]}
+{"fn":"level","args":["  ok: x"]}
+{"fn":"timestamp","args":["  ok: x"]}
+{"fn":"level","args":["  ok: 0"]}
+{"fn":"timestamp","args":["  ok: 0"]}
+{"fn":"level","args":["  ok | x"]}
+{"fn":"timestamp","args":["  ok | x"]}
+{"fn":"level","args":["  ok=1"]}
+{"fn":"timestamp","args":["  ok=1"]}
+{"fn":"level","args":["  ok. x"]}
+{"fn":"timestamp","args":["  ok. x"]}
+{"fn":"level","args":["  ok]"]}
+{"fn":"timestamp","args":["  ok]"]}
+{"fn":"level","args":["  ERRO"]}
+{"fn":"timestamp","args":["  ERRO"]}
+{"fn":"level","args":["  ERRO x"]}
+{"fn":"timestamp","args":["  ERRO x"]}
+{"fn":"level","args":["  ERRO: x"]}
+{"fn":"timestamp","args":["  ERRO: x"]}
+{"fn":"level","args":["  ERRO: 0"]}
+{"fn":"timestamp","args":["  ERRO: 0"]}
+{"fn":"level","args":["  ERRO | x"]}
+{"fn":"timestamp","args":["  ERRO | x"]}
+{"fn":"level","args":["  ERRO=1"]}
+{"fn":"timestamp","args":["  ERRO=1"]}
+{"fn":"level","args":["  ERRO. x"]}
+{"fn":"timestamp","args":["  ERRO. x"]}
+{"fn":"level","args":["  ERRO]"]}
+{"fn":"timestamp","args":["  ERRO]"]}
+{"fn":"level","args":["  falhou"]}
+{"fn":"timestamp","args":["  falhou"]}
+{"fn":"level","args":["  falhou x"]}
+{"fn":"timestamp","args":["  falhou x"]}
+{"fn":"level","args":["  falhou: x"]}
+{"fn":"timestamp","args":["  falhou: x"]}
+{"fn":"level","args":["  falhou: 0"]}
+{"fn":"timestamp","args":["  falhou: 0"]}
+{"fn":"level","args":["  falhou | x"]}
+{"fn":"timestamp","args":["  falhou | x"]}
+{"fn":"level","args":["  falhou=1"]}
+{"fn":"timestamp","args":["  falhou=1"]}
+{"fn":"level","args":["  falhou. x"]}
+{"fn":"timestamp","args":["  falhou. x"]}
+{"fn":"level","args":["  falhou]"]}
+{"fn":"timestamp","args":["  falhou]"]}
+{"fn":"level","args":["2026-03-01 ERROR"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR"]}
+{"fn":"level","args":["2026-03-01 ERROR x"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR x"]}
+{"fn":"level","args":["2026-03-01 ERROR: x"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR: x"]}
+{"fn":"level","args":["2026-03-01 ERROR: 0"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR: 0"]}
+{"fn":"level","args":["2026-03-01 ERROR | x"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR | x"]}
+{"fn":"level","args":["2026-03-01 ERROR=1"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR=1"]}
+{"fn":"level","args":["2026-03-01 ERROR. x"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR. x"]}
+{"fn":"level","args":["2026-03-01 ERROR]"]}
+{"fn":"timestamp","args":["2026-03-01 ERROR]"]}
+{"fn":"level","args":["2026-03-01 error"]}
+{"fn":"timestamp","args":["2026-03-01 error"]}
+{"fn":"level","args":["2026-03-01 error x"]}
+{"fn":"timestamp","args":["2026-03-01 error x"]}
+{"fn":"level","args":["2026-03-01 error: x"]}
+{"fn":"timestamp","args":["2026-03-01 error: x"]}
+{"fn":"level","args":["2026-03-01 error: 0"]}
+{"fn":"timestamp","args":["2026-03-01 error: 0"]}
+{"fn":"level","args":["2026-03-01 error | x"]}
+{"fn":"timestamp","args":["2026-03-01 error | x"]}
+{"fn":"level","args":["2026-03-01 error=1"]}
+{"fn":"timestamp","args":["2026-03-01 error=1"]}
+{"fn":"level","args":["2026-03-01 error. x"]}
+{"fn":"timestamp","args":["2026-03-01 error. x"]}
+{"fn":"level","args":["2026-03-01 error]"]}
+{"fn":"timestamp","args":["2026-03-01 error]"]}
+{"fn":"level","args":["2026-03-01 WARN"]}
+{"fn":"timestamp","args":["2026-03-01 WARN"]}
+{"fn":"level","args":["2026-03-01 WARN x"]}
+{"fn":"timestamp","args":["2026-03-01 WARN x"]}
+{"fn":"level","args":["2026-03-01 WARN: x"]}
+{"fn":"timestamp","args":["2026-03-01 WARN: x"]}
+{"fn":"level","args":["2026-03-01 WARN: 0"]}
+{"fn":"timestamp","args":["2026-03-01 WARN: 0"]}
+{"fn":"level","args":["2026-03-01 WARN | x"]}
+{"fn":"timestamp","args":["2026-03-01 WARN | x"]}
+{"fn":"level","args":["2026-03-01 WARN=1"]}
+{"fn":"timestamp","args":["2026-03-01 WARN=1"]}
+{"fn":"level","args":["2026-03-01 WARN. x"]}
+{"fn":"timestamp","args":["2026-03-01 WARN. x"]}
+{"fn":"level","args":["2026-03-01 WARN]"]}
+{"fn":"timestamp","args":["2026-03-01 WARN]"]}
+{"fn":"level","args":["2026-03-01 Warning"]}
+{"fn":"timestamp","args":["2026-03-01 Warning"]}
+{"fn":"level","args":["2026-03-01 Warning x"]}
+{"fn":"timestamp","args":["2026-03-01 Warning x"]}
+{"fn":"level","args":["2026-03-01 Warning: x"]}
+{"fn":"timestamp","args":["2026-03-01 Warning: x"]}
+{"fn":"level","args":["2026-03-01 Warning: 0"]}
+{"fn":"timestamp","args":["2026-03-01 Warning: 0"]}
+{"fn":"level","args":["2026-03-01 Warning | x"]}
+{"fn":"timestamp","args":["2026-03-01 Warning | x"]}
+{"fn":"level","args":["2026-03-01 Warning=1"]}
+{"fn":"timestamp","args":["2026-03-01 Warning=1"]}
+{"fn":"level","args":["2026-03-01 Warning. x"]}
+{"fn":"timestamp","args":["2026-03-01 Warning. x"]}
+{"fn":"level","args":["2026-03-01 Warning]"]}
+{"fn":"timestamp","args":["2026-03-01 Warning]"]}
+{"fn":"level","args":["2026-03-01 INFO"]}
+{"fn":"timestamp","args":["2026-03-01 INFO"]}
+{"fn":"level","args":["2026-03-01 INFO x"]}
+{"fn":"timestamp","args":["2026-03-01 INFO x"]}
+{"fn":"level","args":["2026-03-01 INFO: x"]}
+{"fn":"timestamp","args":["2026-03-01 INFO: x"]}
+{"fn":"level","args":["2026-03-01 INFO: 0"]}
+{"fn":"timestamp","args":["2026-03-01 INFO: 0"]}
+{"fn":"level","args":["2026-03-01 INFO | x"]}
+{"fn":"timestamp","args":["2026-03-01 INFO | x"]}
+{"fn":"level","args":["2026-03-01 INFO=1"]}
+{"fn":"timestamp","args":["2026-03-01 INFO=1"]}
+{"fn":"level","args":["2026-03-01 INFO. x"]}
+{"fn":"timestamp","args":["2026-03-01 INFO. x"]}
+{"fn":"level","args":["2026-03-01 INFO]"]}
+{"fn":"timestamp","args":["2026-03-01 INFO]"]}
+{"fn":"level","args":["2026-03-01 DEBUG"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG"]}
+{"fn":"level","args":["2026-03-01 DEBUG x"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG x"]}
+{"fn":"level","args":["2026-03-01 DEBUG: x"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG: x"]}
+{"fn":"level","args":["2026-03-01 DEBUG: 0"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG: 0"]}
+{"fn":"level","args":["2026-03-01 DEBUG | x"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG | x"]}
+{"fn":"level","args":["2026-03-01 DEBUG=1"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG=1"]}
+{"fn":"level","args":["2026-03-01 DEBUG. x"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG. x"]}
+{"fn":"level","args":["2026-03-01 DEBUG]"]}
+{"fn":"timestamp","args":["2026-03-01 DEBUG]"]}
+{"fn":"level","args":["2026-03-01 FATAL"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL"]}
+{"fn":"level","args":["2026-03-01 FATAL x"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL x"]}
+{"fn":"level","args":["2026-03-01 FATAL: x"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL: x"]}
+{"fn":"level","args":["2026-03-01 FATAL: 0"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL: 0"]}
+{"fn":"level","args":["2026-03-01 FATAL | x"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL | x"]}
+{"fn":"level","args":["2026-03-01 FATAL=1"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL=1"]}
+{"fn":"level","args":["2026-03-01 FATAL. x"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL. x"]}
+{"fn":"level","args":["2026-03-01 FATAL]"]}
+{"fn":"timestamp","args":["2026-03-01 FATAL]"]}
+{"fn":"level","args":["2026-03-01 OK"]}
+{"fn":"timestamp","args":["2026-03-01 OK"]}
+{"fn":"level","args":["2026-03-01 OK x"]}
+{"fn":"timestamp","args":["2026-03-01 OK x"]}
+{"fn":"level","args":["2026-03-01 OK: x"]}
+{"fn":"timestamp","args":["2026-03-01 OK: x"]}
+{"fn":"level","args":["2026-03-01 OK: 0"]}
+{"fn":"timestamp","args":["2026-03-01 OK: 0"]}
+{"fn":"level","args":["2026-03-01 OK | x"]}
+{"fn":"timestamp","args":["2026-03-01 OK | x"]}
+{"fn":"level","args":["2026-03-01 OK=1"]}
+{"fn":"timestamp","args":["2026-03-01 OK=1"]}
+{"fn":"level","args":["2026-03-01 OK. x"]}
+{"fn":"timestamp","args":["2026-03-01 OK. x"]}
+{"fn":"level","args":["2026-03-01 OK]"]}
+{"fn":"timestamp","args":["2026-03-01 OK]"]}
+{"fn":"level","args":["2026-03-01 ok"]}
+{"fn":"timestamp","args":["2026-03-01 ok"]}
+{"fn":"level","args":["2026-03-01 ok x"]}
+{"fn":"timestamp","args":["2026-03-01 ok x"]}
+{"fn":"level","args":["2026-03-01 ok: x"]}
+{"fn":"timestamp","args":["2026-03-01 ok: x"]}
+{"fn":"level","args":["2026-03-01 ok: 0"]}
+{"fn":"timestamp","args":["2026-03-01 ok: 0"]}
+{"fn":"level","args":["2026-03-01 ok | x"]}
+{"fn":"timestamp","args":["2026-03-01 ok | x"]}
+{"fn":"level","args":["2026-03-01 ok=1"]}
+{"fn":"timestamp","args":["2026-03-01 ok=1"]}
+{"fn":"level","args":["2026-03-01 ok. x"]}
+{"fn":"timestamp","args":["2026-03-01 ok. x"]}
+{"fn":"level","args":["2026-03-01 ok]"]}
+{"fn":"timestamp","args":["2026-03-01 ok]"]}
+{"fn":"level","args":["2026-03-01 ERRO"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO"]}
+{"fn":"level","args":["2026-03-01 ERRO x"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO x"]}
+{"fn":"level","args":["2026-03-01 ERRO: x"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO: x"]}
+{"fn":"level","args":["2026-03-01 ERRO: 0"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO: 0"]}
+{"fn":"level","args":["2026-03-01 ERRO | x"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO | x"]}
+{"fn":"level","args":["2026-03-01 ERRO=1"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO=1"]}
+{"fn":"level","args":["2026-03-01 ERRO. x"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO. x"]}
+{"fn":"level","args":["2026-03-01 ERRO]"]}
+{"fn":"timestamp","args":["2026-03-01 ERRO]"]}
+{"fn":"level","args":["2026-03-01 falhou"]}
+{"fn":"timestamp","args":["2026-03-01 falhou"]}
+{"fn":"level","args":["2026-03-01 falhou x"]}
+{"fn":"timestamp","args":["2026-03-01 falhou x"]}
+{"fn":"level","args":["2026-03-01 falhou: x"]}
+{"fn":"timestamp","args":["2026-03-01 falhou: x"]}
+{"fn":"level","args":["2026-03-01 falhou: 0"]}
+{"fn":"timestamp","args":["2026-03-01 falhou: 0"]}
+{"fn":"level","args":["2026-03-01 falhou | x"]}
+{"fn":"timestamp","args":["2026-03-01 falhou | x"]}
+{"fn":"level","args":["2026-03-01 falhou=1"]}
+{"fn":"timestamp","args":["2026-03-01 falhou=1"]}
+{"fn":"level","args":["2026-03-01 falhou. x"]}
+{"fn":"timestamp","args":["2026-03-01 falhou. x"]}
+{"fn":"level","args":["2026-03-01 falhou]"]}
+{"fn":"timestamp","args":["2026-03-01 falhou]"]}
+{"fn":"level","args":["10:00 ERROR"]}
+{"fn":"timestamp","args":["10:00 ERROR"]}
+{"fn":"level","args":["10:00 ERROR x"]}
+{"fn":"timestamp","args":["10:00 ERROR x"]}
+{"fn":"level","args":["10:00 ERROR: x"]}
+{"fn":"timestamp","args":["10:00 ERROR: x"]}
+{"fn":"level","args":["10:00 ERROR: 0"]}
+{"fn":"timestamp","args":["10:00 ERROR: 0"]}
+{"fn":"level","args":["10:00 ERROR | x"]}
+{"fn":"timestamp","args":["10:00 ERROR | x"]}
+{"fn":"level","args":["10:00 ERROR=1"]}
+{"fn":"timestamp","args":["10:00 ERROR=1"]}
+{"fn":"level","args":["10:00 ERROR. x"]}
+{"fn":"timestamp","args":["10:00 ERROR. x"]}
+{"fn":"level","args":["10:00 ERROR]"]}
+{"fn":"timestamp","args":["10:00 ERROR]"]}
+{"fn":"level","args":["10:00 error"]}
+{"fn":"timestamp","args":["10:00 error"]}
+{"fn":"level","args":["10:00 error x"]}
+{"fn":"timestamp","args":["10:00 error x"]}
+{"fn":"level","args":["10:00 error: x"]}
+{"fn":"timestamp","args":["10:00 error: x"]}
+{"fn":"level","args":["10:00 error: 0"]}
+{"fn":"timestamp","args":["10:00 error: 0"]}
+{"fn":"level","args":["10:00 error | x"]}
+{"fn":"timestamp","args":["10:00 error | x"]}
+{"fn":"level","args":["10:00 error=1"]}
+{"fn":"timestamp","args":["10:00 error=1"]}
+{"fn":"level","args":["10:00 error. x"]}
+{"fn":"timestamp","args":["10:00 error. x"]}
+{"fn":"level","args":["10:00 error]"]}
+{"fn":"timestamp","args":["10:00 error]"]}
+{"fn":"level","args":["10:00 WARN"]}
+{"fn":"timestamp","args":["10:00 WARN"]}
+{"fn":"level","args":["10:00 WARN x"]}
+{"fn":"timestamp","args":["10:00 WARN x"]}
+{"fn":"level","args":["10:00 WARN: x"]}
+{"fn":"timestamp","args":["10:00 WARN: x"]}
+{"fn":"level","args":["10:00 WARN: 0"]}
+{"fn":"timestamp","args":["10:00 WARN: 0"]}
+{"fn":"level","args":["10:00 WARN | x"]}
+{"fn":"timestamp","args":["10:00 WARN | x"]}
+{"fn":"level","args":["10:00 WARN=1"]}
+{"fn":"timestamp","args":["10:00 WARN=1"]}
+{"fn":"level","args":["10:00 WARN. x"]}
+{"fn":"timestamp","args":["10:00 WARN. x"]}
+{"fn":"level","args":["10:00 WARN]"]}
+{"fn":"timestamp","args":["10:00 WARN]"]}
+{"fn":"level","args":["10:00 Warning"]}
+{"fn":"timestamp","args":["10:00 Warning"]}
+{"fn":"level","args":["10:00 Warning x"]}
+{"fn":"timestamp","args":["10:00 Warning x"]}
+{"fn":"level","args":["10:00 Warning: x"]}
+{"fn":"timestamp","args":["10:00 Warning: x"]}
+{"fn":"level","args":["10:00 Warning: 0"]}
+{"fn":"timestamp","args":["10:00 Warning: 0"]}
+{"fn":"level","args":["10:00 Warning | x"]}
+{"fn":"timestamp","args":["10:00 Warning | x"]}
+{"fn":"level","args":["10:00 Warning=1"]}
+{"fn":"timestamp","args":["10:00 Warning=1"]}
+{"fn":"level","args":["10:00 Warning. x"]}
+{"fn":"timestamp","args":["10:00 Warning. x"]}
+{"fn":"level","args":["10:00 Warning]"]}
+{"fn":"timestamp","args":["10:00 Warning]"]}
+{"fn":"level","args":["10:00 INFO"]}
+{"fn":"timestamp","args":["10:00 INFO"]}
+{"fn":"level","args":["10:00 INFO x"]}
+{"fn":"timestamp","args":["10:00 INFO x"]}
+{"fn":"level","args":["10:00 INFO: x"]}
+{"fn":"timestamp","args":["10:00 INFO: x"]}
+{"fn":"level","args":["10:00 INFO: 0"]}
+{"fn":"timestamp","args":["10:00 INFO: 0"]}
+{"fn":"level","args":["10:00 INFO | x"]}
+{"fn":"timestamp","args":["10:00 INFO | x"]}
+{"fn":"level","args":["10:00 INFO=1"]}
+{"fn":"timestamp","args":["10:00 INFO=1"]}
+{"fn":"level","args":["10:00 INFO. x"]}
+{"fn":"timestamp","args":["10:00 INFO. x"]}
+{"fn":"level","args":["10:00 INFO]"]}
+{"fn":"timestamp","args":["10:00 INFO]"]}
+{"fn":"level","args":["10:00 DEBUG"]}
+{"fn":"timestamp","args":["10:00 DEBUG"]}
+{"fn":"level","args":["10:00 DEBUG x"]}
+{"fn":"timestamp","args":["10:00 DEBUG x"]}
+{"fn":"level","args":["10:00 DEBUG: x"]}
+{"fn":"timestamp","args":["10:00 DEBUG: x"]}
+{"fn":"level","args":["10:00 DEBUG: 0"]}
+{"fn":"timestamp","args":["10:00 DEBUG: 0"]}
+{"fn":"level","args":["10:00 DEBUG | x"]}
+{"fn":"timestamp","args":["10:00 DEBUG | x"]}
+{"fn":"level","args":["10:00 DEBUG=1"]}
+{"fn":"timestamp","args":["10:00 DEBUG=1"]}
+{"fn":"level","args":["10:00 DEBUG. x"]}
+{"fn":"timestamp","args":["10:00 DEBUG. x"]}
+{"fn":"level","args":["10:00 DEBUG]"]}
+{"fn":"timestamp","args":["10:00 DEBUG]"]}
+{"fn":"level","args":["10:00 FATAL"]}
+{"fn":"timestamp","args":["10:00 FATAL"]}
+{"fn":"level","args":["10:00 FATAL x"]}
+{"fn":"timestamp","args":["10:00 FATAL x"]}
+{"fn":"level","args":["10:00 FATAL: x"]}
+{"fn":"timestamp","args":["10:00 FATAL: x"]}
+{"fn":"level","args":["10:00 FATAL: 0"]}
+{"fn":"timestamp","args":["10:00 FATAL: 0"]}
+{"fn":"level","args":["10:00 FATAL | x"]}
+{"fn":"timestamp","args":["10:00 FATAL | x"]}
+{"fn":"level","args":["10:00 FATAL=1"]}
+{"fn":"timestamp","args":["10:00 FATAL=1"]}
+{"fn":"level","args":["10:00 FATAL. x"]}
+{"fn":"timestamp","args":["10:00 FATAL. x"]}
+{"fn":"level","args":["10:00 FATAL]"]}
+{"fn":"timestamp","args":["10:00 FATAL]"]}
+{"fn":"level","args":["10:00 OK"]}
+{"fn":"timestamp","args":["10:00 OK"]}
+{"fn":"level","args":["10:00 OK x"]}
+{"fn":"timestamp","args":["10:00 OK x"]}
+{"fn":"level","args":["10:00 OK: x"]}
+{"fn":"timestamp","args":["10:00 OK: x"]}
+{"fn":"level","args":["10:00 OK: 0"]}
+{"fn":"timestamp","args":["10:00 OK: 0"]}
+{"fn":"level","args":["10:00 OK | x"]}
+{"fn":"timestamp","args":["10:00 OK | x"]}
+{"fn":"level","args":["10:00 OK=1"]}
+{"fn":"timestamp","args":["10:00 OK=1"]}
+{"fn":"level","args":["10:00 OK. x"]}
+{"fn":"timestamp","args":["10:00 OK. x"]}
+{"fn":"level","args":["10:00 OK]"]}
+{"fn":"timestamp","args":["10:00 OK]"]}
+{"fn":"level","args":["10:00 ok"]}
+{"fn":"timestamp","args":["10:00 ok"]}
+{"fn":"level","args":["10:00 ok x"]}
+{"fn":"timestamp","args":["10:00 ok x"]}
+{"fn":"level","args":["10:00 ok: x"]}
+{"fn":"timestamp","args":["10:00 ok: x"]}
+{"fn":"level","args":["10:00 ok: 0"]}
+{"fn":"timestamp","args":["10:00 ok: 0"]}
+{"fn":"level","args":["10:00 ok | x"]}
+{"fn":"timestamp","args":["10:00 ok | x"]}
+{"fn":"level","args":["10:00 ok=1"]}
+{"fn":"timestamp","args":["10:00 ok=1"]}
+{"fn":"level","args":["10:00 ok. x"]}
+{"fn":"timestamp","args":["10:00 ok. x"]}
+{"fn":"level","args":["10:00 ok]"]}
+{"fn":"timestamp","args":["10:00 ok]"]}
+{"fn":"level","args":["10:00 ERRO"]}
+{"fn":"timestamp","args":["10:00 ERRO"]}
+{"fn":"level","args":["10:00 ERRO x"]}
+{"fn":"timestamp","args":["10:00 ERRO x"]}
+{"fn":"level","args":["10:00 ERRO: x"]}
+{"fn":"timestamp","args":["10:00 ERRO: x"]}
+{"fn":"level","args":["10:00 ERRO: 0"]}
+{"fn":"timestamp","args":["10:00 ERRO: 0"]}
+{"fn":"level","args":["10:00 ERRO | x"]}
+{"fn":"timestamp","args":["10:00 ERRO | x"]}
+{"fn":"level","args":["10:00 ERRO=1"]}
+{"fn":"timestamp","args":["10:00 ERRO=1"]}
+{"fn":"level","args":["10:00 ERRO. x"]}
+{"fn":"timestamp","args":["10:00 ERRO. x"]}
+{"fn":"level","args":["10:00 ERRO]"]}
+{"fn":"timestamp","args":["10:00 ERRO]"]}
+{"fn":"level","args":["10:00 falhou"]}
+{"fn":"timestamp","args":["10:00 falhou"]}
+{"fn":"level","args":["10:00 falhou x"]}
+{"fn":"timestamp","args":["10:00 falhou x"]}
+{"fn":"level","args":["10:00 falhou: x"]}
+{"fn":"timestamp","args":["10:00 falhou: x"]}
+{"fn":"level","args":["10:00 falhou: 0"]}
+{"fn":"timestamp","args":["10:00 falhou: 0"]}
+{"fn":"level","args":["10:00 falhou | x"]}
+{"fn":"timestamp","args":["10:00 falhou | x"]}
+{"fn":"level","args":["10:00 falhou=1"]}
+{"fn":"timestamp","args":["10:00 falhou=1"]}
+{"fn":"level","args":["10:00 falhou. x"]}
+{"fn":"timestamp","args":["10:00 falhou. x"]}
+{"fn":"level","args":["10:00 falhou]"]}
+{"fn":"timestamp","args":["10:00 falhou]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERROR]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERROR]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] error]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] error]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] WARN]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] WARN]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] Warning]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] Warning]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] INFO]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] INFO]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] DEBUG]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] DEBUG]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] FATAL]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] FATAL]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] OK]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] OK]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ok]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ok]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] ERRO]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] ERRO]"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou: x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou: x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou: 0"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou: 0"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou | x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou | x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou=1"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou=1"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou. x"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou. x"]}
+{"fn":"level","args":["[2026-03-01T10:00:00Z] falhou]"]}
+{"fn":"timestamp","args":["[2026-03-01T10:00:00Z] falhou]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERROR]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERROR]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] error]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] error]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] WARN]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] WARN]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] Warning]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] Warning]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] INFO]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] INFO]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] DEBUG]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] DEBUG]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] FATAL]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] FATAL]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] OK]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] OK]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ok]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ok]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] ERRO]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] ERRO]"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou: x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou: x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou: 0"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou: 0"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou | x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou | x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou=1"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou=1"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou. x"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou. x"]}
+{"fn":"level","args":["2026-03-01 10:00:00 [main] falhou]"]}
+{"fn":"timestamp","args":["2026-03-01 10:00:00 [main] falhou]"]}
+{"fn":"level","args":["x ERROR"]}
+{"fn":"timestamp","args":["x ERROR"]}
+{"fn":"level","args":["x ERROR x"]}
+{"fn":"timestamp","args":["x ERROR x"]}
+{"fn":"level","args":["x ERROR: x"]}
+{"fn":"timestamp","args":["x ERROR: x"]}
+{"fn":"level","args":["x ERROR: 0"]}
+{"fn":"timestamp","args":["x ERROR: 0"]}
+{"fn":"level","args":["x ERROR | x"]}
+{"fn":"timestamp","args":["x ERROR | x"]}
+{"fn":"level","args":["x ERROR=1"]}
+{"fn":"timestamp","args":["x ERROR=1"]}
+{"fn":"level","args":["x ERROR. x"]}
+{"fn":"timestamp","args":["x ERROR. x"]}
+{"fn":"level","args":["x ERROR]"]}
+{"fn":"timestamp","args":["x ERROR]"]}
+{"fn":"level","args":["x error"]}
+{"fn":"timestamp","args":["x error"]}
+{"fn":"level","args":["x error x"]}
+{"fn":"timestamp","args":["x error x"]}
+{"fn":"level","args":["x error: x"]}
+{"fn":"timestamp","args":["x error: x"]}
+{"fn":"level","args":["x error: 0"]}
+{"fn":"timestamp","args":["x error: 0"]}
+{"fn":"level","args":["x error | x"]}
+{"fn":"timestamp","args":["x error | x"]}
+{"fn":"level","args":["x error=1"]}
+{"fn":"timestamp","args":["x error=1"]}
+{"fn":"level","args":["x error. x"]}
+{"fn":"timestamp","args":["x error. x"]}
+{"fn":"level","args":["x error]"]}
+{"fn":"timestamp","args":["x error]"]}
+{"fn":"level","args":["x WARN"]}
+{"fn":"timestamp","args":["x WARN"]}
+{"fn":"level","args":["x WARN x"]}
+{"fn":"timestamp","args":["x WARN x"]}
+{"fn":"level","args":["x WARN: x"]}
+{"fn":"timestamp","args":["x WARN: x"]}
+{"fn":"level","args":["x WARN: 0"]}
+{"fn":"timestamp","args":["x WARN: 0"]}
+{"fn":"level","args":["x WARN | x"]}
+{"fn":"timestamp","args":["x WARN | x"]}
+{"fn":"level","args":["x WARN=1"]}
+{"fn":"timestamp","args":["x WARN=1"]}
+{"fn":"level","args":["x WARN. x"]}
+{"fn":"timestamp","args":["x WARN. x"]}
+{"fn":"level","args":["x WARN]"]}
+{"fn":"timestamp","args":["x WARN]"]}
+{"fn":"level","args":["x Warning"]}
+{"fn":"timestamp","args":["x Warning"]}
+{"fn":"level","args":["x Warning x"]}
+{"fn":"timestamp","args":["x Warning x"]}
+{"fn":"level","args":["x Warning: x"]}
+{"fn":"timestamp","args":["x Warning: x"]}
+{"fn":"level","args":["x Warning: 0"]}
+{"fn":"timestamp","args":["x Warning: 0"]}
+{"fn":"level","args":["x Warning | x"]}
+{"fn":"timestamp","args":["x Warning | x"]}
+{"fn":"level","args":["x Warning=1"]}
+{"fn":"timestamp","args":["x Warning=1"]}
+{"fn":"level","args":["x Warning. x"]}
+{"fn":"timestamp","args":["x Warning. x"]}
+{"fn":"level","args":["x Warning]"]}
+{"fn":"timestamp","args":["x Warning]"]}
+{"fn":"level","args":["x INFO"]}
+{"fn":"timestamp","args":["x INFO"]}
+{"fn":"level","args":["x INFO x"]}
+{"fn":"timestamp","args":["x INFO x"]}
+{"fn":"level","args":["x INFO: x"]}
+{"fn":"timestamp","args":["x INFO: x"]}
+{"fn":"level","args":["x INFO: 0"]}
+{"fn":"timestamp","args":["x INFO: 0"]}
+{"fn":"level","args":["x INFO | x"]}
+{"fn":"timestamp","args":["x INFO | x"]}
+{"fn":"level","args":["x INFO=1"]}
+{"fn":"timestamp","args":["x INFO=1"]}
+{"fn":"level","args":["x INFO. x"]}
+{"fn":"timestamp","args":["x INFO. x"]}
+{"fn":"level","args":["x INFO]"]}
+{"fn":"timestamp","args":["x INFO]"]}
+{"fn":"level","args":["x DEBUG"]}
+{"fn":"timestamp","args":["x DEBUG"]}
+{"fn":"level","args":["x DEBUG x"]}
+{"fn":"timestamp","args":["x DEBUG x"]}
+{"fn":"level","args":["x DEBUG: x"]}
+{"fn":"timestamp","args":["x DEBUG: x"]}
+{"fn":"level","args":["x DEBUG: 0"]}
+{"fn":"timestamp","args":["x DEBUG: 0"]}
+{"fn":"level","args":["x DEBUG | x"]}
+{"fn":"timestamp","args":["x DEBUG | x"]}
+{"fn":"level","args":["x DEBUG=1"]}
+{"fn":"timestamp","args":["x DEBUG=1"]}
+{"fn":"level","args":["x DEBUG. x"]}
+{"fn":"timestamp","args":["x DEBUG. x"]}
+{"fn":"level","args":["x DEBUG]"]}
+{"fn":"timestamp","args":["x DEBUG]"]}
+{"fn":"level","args":["x FATAL"]}
+{"fn":"timestamp","args":["x FATAL"]}
+{"fn":"level","args":["x FATAL x"]}
+{"fn":"timestamp","args":["x FATAL x"]}
+{"fn":"level","args":["x FATAL: x"]}
+{"fn":"timestamp","args":["x FATAL: x"]}
+{"fn":"level","args":["x FATAL: 0"]}
+{"fn":"timestamp","args":["x FATAL: 0"]}
+{"fn":"level","args":["x FATAL | x"]}
+{"fn":"timestamp","args":["x FATAL | x"]}
+{"fn":"level","args":["x FATAL=1"]}
+{"fn":"timestamp","args":["x FATAL=1"]}
+{"fn":"level","args":["x FATAL. x"]}
+{"fn":"timestamp","args":["x FATAL. x"]}
+{"fn":"level","args":["x FATAL]"]}
+{"fn":"timestamp","args":["x FATAL]"]}
+{"fn":"level","args":["x OK"]}
+{"fn":"timestamp","args":["x OK"]}
+{"fn":"level","args":["x OK x"]}
+{"fn":"timestamp","args":["x OK x"]}
+{"fn":"level","args":["x OK: x"]}
+{"fn":"timestamp","args":["x OK: x"]}
+{"fn":"level","args":["x OK: 0"]}
+{"fn":"timestamp","args":["x OK: 0"]}
+{"fn":"level","args":["x OK | x"]}
+{"fn":"timestamp","args":["x OK | x"]}
+{"fn":"level","args":["x OK=1"]}
+{"fn":"timestamp","args":["x OK=1"]}
+{"fn":"level","args":["x OK. x"]}
+{"fn":"timestamp","args":["x OK. x"]}
+{"fn":"level","args":["x OK]"]}
+{"fn":"timestamp","args":["x OK]"]}
+{"fn":"level","args":["x ok"]}
+{"fn":"timestamp","args":["x ok"]}
+{"fn":"level","args":["x ok x"]}
+{"fn":"timestamp","args":["x ok x"]}
+{"fn":"level","args":["x ok: x"]}
+{"fn":"timestamp","args":["x ok: x"]}
+{"fn":"level","args":["x ok: 0"]}
+{"fn":"timestamp","args":["x ok: 0"]}
+{"fn":"level","args":["x ok | x"]}
+{"fn":"timestamp","args":["x ok | x"]}
+{"fn":"level","args":["x ok=1"]}
+{"fn":"timestamp","args":["x ok=1"]}
+{"fn":"level","args":["x ok. x"]}
+{"fn":"timestamp","args":["x ok. x"]}
+{"fn":"level","args":["x ok]"]}
+{"fn":"timestamp","args":["x ok]"]}
+{"fn":"level","args":["x ERRO"]}
+{"fn":"timestamp","args":["x ERRO"]}
+{"fn":"level","args":["x ERRO x"]}
+{"fn":"timestamp","args":["x ERRO x"]}
+{"fn":"level","args":["x ERRO: x"]}
+{"fn":"timestamp","args":["x ERRO: x"]}
+{"fn":"level","args":["x ERRO: 0"]}
+{"fn":"timestamp","args":["x ERRO: 0"]}
+{"fn":"level","args":["x ERRO | x"]}
+{"fn":"timestamp","args":["x ERRO | x"]}
+{"fn":"level","args":["x ERRO=1"]}
+{"fn":"timestamp","args":["x ERRO=1"]}
+{"fn":"level","args":["x ERRO. x"]}
+{"fn":"timestamp","args":["x ERRO. x"]}
+{"fn":"level","args":["x ERRO]"]}
+{"fn":"timestamp","args":["x ERRO]"]}
+{"fn":"level","args":["x falhou"]}
+{"fn":"timestamp","args":["x falhou"]}
+{"fn":"level","args":["x falhou x"]}
+{"fn":"timestamp","args":["x falhou x"]}
+{"fn":"level","args":["x falhou: x"]}
+{"fn":"timestamp","args":["x falhou: x"]}
+{"fn":"level","args":["x falhou: 0"]}
+{"fn":"timestamp","args":["x falhou: 0"]}
+{"fn":"level","args":["x falhou | x"]}
+{"fn":"timestamp","args":["x falhou | x"]}
+{"fn":"level","args":["x falhou=1"]}
+{"fn":"timestamp","args":["x falhou=1"]}
+{"fn":"level","args":["x falhou. x"]}
+{"fn":"timestamp","args":["x falhou. x"]}
+{"fn":"level","args":["x falhou]"]}
+{"fn":"timestamp","args":["x falhou]"]}
+{"fn":"analyze","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready\r\natenção: x\r\n\r\nlog_level=error path=/var/log\r\n\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready\r\natenção: x\r\n\r\nlog_level=error path=/var/log\r\n\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready\r\natenção: x\r\n\r\nlog_level=error path=/var/log\r\n\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)",[3,5],""]}
+{"fn":"analyze","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n\r\nlevel=error msg=\"😀\" a=1"]}
+{"fn":"filter","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n\r\nlevel=error msg=\"😀\" a=1",[],""]}
+{"fn":"filter","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n\r\nlevel=error msg=\"😀\" a=1",[7,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n    at com.example.App.run(App.java:10)",[5,9],""]}
+{"fn":"analyze","args":["atenção: x\r\r2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["atenção: x\r\r2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["atenção: x\r\r2026-03-01 10:00:03 WARNING disk almost full",[1,7],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\r\nlevel= severity=error a=1\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\nlevel= severity=error a=1\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\nlevel= severity=error a=1\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n",[3,1],""]}
+{"fn":"analyze","args":["\r    at com.example.App.run(App.java:10)\r\r\r\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log"]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\r\r\r\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log",[],""]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\r\r\r\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log",[5,5],""]}
+{"fn":"analyze","args":["\r2026-03-01 10:00:03 WARNING disk almost full\r\ratenção: x\r{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"filter","args":["\r2026-03-01 10:00:03 WARNING disk almost full\r\ratenção: x\r{\"severity\":\"warn\",\"level\":\"error\"}",[],""]}
+{"fn":"filter","args":["\r2026-03-01 10:00:03 WARNING disk almost full\r\ratenção: x\r{\"severity\":\"warn\",\"level\":\"error\"}",[5,5],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rFAILED = 00\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\r    at com.example.App.run(App.java:10)\rFAIL\r\r\r{\"severity\":\"WARNING\",\"message\":\"x\"}\ratenção: x\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rFAILED = 00\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\r    at com.example.App.run(App.java:10)\rFAIL\r\r\r{\"severity\":\"WARNING\",\"message\":\"x\"}\ratenção: x\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rFAILED = 00\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\r    at com.example.App.run(App.java:10)\rFAIL\r\r\r{\"severity\":\"WARNING\",\"message\":\"x\"}\ratenção: x\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)",[5,5],""]}
+{"fn":"analyze","args":["| ERROR | 3 |\r\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\rvitest\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["| ERROR | 3 |\r\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\rvitest\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["| ERROR | 3 |\r\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\rvitest\r    at com.example.App.run(App.java:10)",[7,1],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready\r| ERROR | 3 |\rCRITICAL temperature\r\r|ERROR|\rvitest\r\r\r\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r"]}
+{"fn":"filter","args":["10:00:00 INFO ready\r| ERROR | 3 |\rCRITICAL temperature\r\r|ERROR|\rvitest\r\r\r\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready\r| ERROR | 3 |\rCRITICAL temperature\r\r|ERROR|\rvitest\r\r\r\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r",[3,1],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\r\n{\"message\":\"next request\"}\r\n{\"message\":\"next request\"}\r\n|ERROR|\r\nCRITICAL temperature\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\n{\"message\":\"next request\"}\r\n{\"message\":\"next request\"}\r\n|ERROR|\r\nCRITICAL temperature\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n{\"severity\":\"warn\",\"level\":\"error\"}",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\n{\"message\":\"next request\"}\r\n{\"message\":\"next request\"}\r\n|ERROR|\r\nCRITICAL temperature\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n{\"severity\":\"warn\",\"level\":\"error\"}",[9,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rlevel= severity=error a=1\r10:00:00 INFO ready\ratenção: x\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rpipe, key=value and JSON layouts"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rlevel= severity=error a=1\r10:00:00 INFO ready\ratenção: x\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rpipe, key=value and JSON layouts",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rlevel= severity=error a=1\r10:00:00 INFO ready\ratenção: x\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rpipe, key=value and JSON layouts",[5,9],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}\nFAIL\nrestores every line when no filter is set, and leaves the text alone"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\nFAIL\nrestores every line when no filter is set, and leaves the text alone",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\nFAIL\nrestores every line when no filter is set, and leaves the text alone",[5,9],""]}
+{"fn":"analyze","args":["FAILED = 00"]}
+{"fn":"filter","args":["FAILED = 00",[],""]}
+{"fn":"filter","args":["FAILED = 00",[9,7],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready"]}
+{"fn":"filter","args":["10:00:00 INFO ready",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready",[3,3],""]}
+{"fn":"analyze","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)",[7,5],""]}
+{"fn":"analyze","args":["reads a level delimited by pipes in a log record\r\nvitest\r\n    at com.example.App.run(App.java:10)\r\n|ERROR|\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["reads a level delimited by pipes in a log record\r\nvitest\r\n    at com.example.App.run(App.java:10)\r\n|ERROR|\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["reads a level delimited by pipes in a log record\r\nvitest\r\n    at com.example.App.run(App.java:10)\r\n|ERROR|\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)",[3,3],""]}
+{"fn":"analyze","args":["| ERROR | 3 |"]}
+{"fn":"filter","args":["| ERROR | 3 |",[],""]}
+{"fn":"filter","args":["| ERROR | 3 |",[1,7],""]}
+{"fn":"analyze","args":["|ERROR|\nlevel=error msg=\"disk full\"\nlog_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["|ERROR|\nlevel=error msg=\"disk full\"\nlog_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["|ERROR|\nlevel=error msg=\"disk full\"\nlog_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\n    at com.example.App.run(App.java:10)",[5,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\r10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\r10:00:00 | a | b | c | ERROR | x",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\r10:00:00 | a | b | c | ERROR | x",[1,7],""]}
+{"fn":"analyze","args":["atenção: x\r\n10:00:00 INFO ready\r\n| ERROR | 3 |\r\n10:00:00 INFO ready\r\nFAIL"]}
+{"fn":"filter","args":["atenção: x\r\n10:00:00 INFO ready\r\n| ERROR | 3 |\r\n10:00:00 INFO ready\r\nFAIL",[],""]}
+{"fn":"filter","args":["atenção: x\r\n10:00:00 INFO ready\r\n| ERROR | 3 |\r\n10:00:00 INFO ready\r\nFAIL",[7,3],""]}
+{"fn":"analyze","args":["level= severity=error a=1\r{\"level\":3,\"msg\":\"x\"}\r{\"severity\":\"WARNING\",\"message\":\"x\"}\rlevel=error msg=\"disk full\"\rlog_level=error path=/var/log\rlevel=error msg=\"😀\" a=1\rlevel=error msg=\"disk full\"\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\rrestores every line when no filter is set, and leaves the text alone\rFAILED = 00\r    at com.example.App.run(App.java:10)\rFAILED = 00"]}
+{"fn":"filter","args":["level= severity=error a=1\r{\"level\":3,\"msg\":\"x\"}\r{\"severity\":\"WARNING\",\"message\":\"x\"}\rlevel=error msg=\"disk full\"\rlog_level=error path=/var/log\rlevel=error msg=\"😀\" a=1\rlevel=error msg=\"disk full\"\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\rrestores every line when no filter is set, and leaves the text alone\rFAILED = 00\r    at com.example.App.run(App.java:10)\rFAILED = 00",[],""]}
+{"fn":"filter","args":["level= severity=error a=1\r{\"level\":3,\"msg\":\"x\"}\r{\"severity\":\"WARNING\",\"message\":\"x\"}\rlevel=error msg=\"disk full\"\rlog_level=error path=/var/log\rlevel=error msg=\"😀\" a=1\rlevel=error msg=\"disk full\"\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\rrestores every line when no filter is set, and leaves the text alone\rFAILED = 00\r    at com.example.App.run(App.java:10)\rFAILED = 00",[3,7],""]}
+{"fn":"analyze","args":["\r\nFAILED = 00\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n{\"level\":3,\"msg\":\"x\"}\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\nFAILED = 00"]}
+{"fn":"filter","args":["\r\nFAILED = 00\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n{\"level\":3,\"msg\":\"x\"}\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\nFAILED = 00",[],""]}
+{"fn":"filter","args":["\r\nFAILED = 00\r\nDebugging the failure took a day\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n{\"level\":3,\"msg\":\"x\"}\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\nFAILED = 00",[7,7],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready"]}
+{"fn":"filter","args":["10:00:00 INFO ready",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready",[3,7],""]}
+{"fn":"analyze","args":["\r\nDebugging the failure took a day\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\nlevel=error msg=\"😀\" a=1\r\n\r\n{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"filter","args":["\r\nDebugging the failure took a day\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\nlevel=error msg=\"😀\" a=1\r\n\r\n{\"level\":3,\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["\r\nDebugging the failure took a day\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\nlevel=error msg=\"😀\" a=1\r\n\r\n{\"level\":3,\"msg\":\"x\"}",[9,7],""]}
+{"fn":"analyze","args":["\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\n10:00:00 | a | b | c | ERROR | x\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n| ERROR | 3 |"]}
+{"fn":"filter","args":["\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\n10:00:00 | a | b | c | ERROR | x\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n| ERROR | 3 |",[],""]}
+{"fn":"filter","args":["\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\n10:00:00 | a | b | c | ERROR | x\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n| ERROR | 3 |",[1,7],""]}
+{"fn":"analyze","args":[""]}
+{"fn":"filter","args":["",[],""]}
+{"fn":"filter","args":["",[5,9],""]}
+{"fn":"analyze","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\natenção: x\r\nrestores every line when no filter is set, and leaves the text alone\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\natenção: x\r\nrestores every line when no filter is set, and leaves the text alone\r\n    at com.example.App.run(App.java:10)",[],"ERROR"]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\natenção: x\r\nrestores every line when no filter is set, and leaves the text alone\r\n    at com.example.App.run(App.java:10)",[5,3],""]}
+{"fn":"analyze","args":["\nFAILED = 00\nDebugging the failure took a day\npipe, key=value and JSON layouts\nlog_level=error path=/var/log\n\nlog_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\n{\"message\":\"next request\"}"]}
+{"fn":"filter","args":["\nFAILED = 00\nDebugging the failure took a day\npipe, key=value and JSON layouts\nlog_level=error path=/var/log\n\nlog_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\n{\"message\":\"next request\"}",[],""]}
+{"fn":"filter","args":["\nFAILED = 00\nDebugging the failure took a day\npipe, key=value and JSON layouts\nlog_level=error path=/var/log\n\nlog_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\n{\"message\":\"next request\"}",[9,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)\r\n{\"message\":\"next request\"}\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel= severity=error a=1\r\nlevel=error msg=\"😀\" a=1\r\n\r\n\r\nFAILED = 00\r\nFAILED = 00\r\nvitest"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)\r\n{\"message\":\"next request\"}\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel= severity=error a=1\r\nlevel=error msg=\"😀\" a=1\r\n\r\n\r\nFAILED = 00\r\nFAILED = 00\r\nvitest",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)\r\n{\"message\":\"next request\"}\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel= severity=error a=1\r\nlevel=error msg=\"😀\" a=1\r\n\r\n\r\nFAILED = 00\r\nFAILED = 00\r\nvitest",[1,1],""]}
+{"fn":"analyze","args":["|ERROR|\r\n10:00:00 INFO ready\r\n\r\nCRITICAL temperature\r\nlog_level=error path=/var/log\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\nlog_level=error path=/var/log"]}
+{"fn":"filter","args":["|ERROR|\r\n10:00:00 INFO ready\r\n\r\nCRITICAL temperature\r\nlog_level=error path=/var/log\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\nlog_level=error path=/var/log",[],""]}
+{"fn":"filter","args":["|ERROR|\r\n10:00:00 INFO ready\r\n\r\nCRITICAL temperature\r\nlog_level=error path=/var/log\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\nlog_level=error path=/var/log",[1,7],""]}
+{"fn":"analyze","args":["log_level=error path=/var/log"]}
+{"fn":"filter","args":["log_level=error path=/var/log",[],""]}
+{"fn":"filter","args":["log_level=error path=/var/log",[3,1],""]}
+{"fn":"analyze","args":["CRITICAL temperature\n\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n| ERROR | 3 |\n    at com.example.App.run(App.java:10)\nFAILED = 00\nCRITICAL temperature\nrestores every line when no filter is set, and leaves the text alone\n| ERROR | 3 |\nFAIL\n| ERROR | 3 |"]}
+{"fn":"filter","args":["CRITICAL temperature\n\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n| ERROR | 3 |\n    at com.example.App.run(App.java:10)\nFAILED = 00\nCRITICAL temperature\nrestores every line when no filter is set, and leaves the text alone\n| ERROR | 3 |\nFAIL\n| ERROR | 3 |",[],""]}
+{"fn":"filter","args":["CRITICAL temperature\n\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n| ERROR | 3 |\n    at com.example.App.run(App.java:10)\nFAILED = 00\nCRITICAL temperature\nrestores every line when no filter is set, and leaves the text alone\n| ERROR | 3 |\nFAIL\n| ERROR | 3 |",[9,1],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready"]}
+{"fn":"filter","args":["10:00:00 INFO ready",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready",[1,7],""]}
+{"fn":"analyze","args":["\n10:00:00 INFO ready\natenção: x"]}
+{"fn":"filter","args":["\n10:00:00 INFO ready\natenção: x",[],""]}
+{"fn":"filter","args":["\n10:00:00 INFO ready\natenção: x",[7,3],""]}
+{"fn":"analyze","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n{\"level\":3,\"msg\":\"x\"}\r\nlog_level=error path=/var/log\r\n\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n{\"level\":3,\"msg\":\"x\"}\r\n|ERROR|\r\nFAIL\r\n\r\n| ERROR | 3 |"]}
+{"fn":"filter","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n{\"level\":3,\"msg\":\"x\"}\r\nlog_level=error path=/var/log\r\n\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n{\"level\":3,\"msg\":\"x\"}\r\n|ERROR|\r\nFAIL\r\n\r\n| ERROR | 3 |",[],""]}
+{"fn":"filter","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n{\"level\":3,\"msg\":\"x\"}\r\nlog_level=error path=/var/log\r\n\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n{\"level\":3,\"msg\":\"x\"}\r\n|ERROR|\r\nFAIL\r\n\r\n| ERROR | 3 |",[7,7],""]}
+{"fn":"analyze","args":["\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\nSUCCESS deploy\r\n{\"level\":\"error\",}\r\nDebugging the failure took a day\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n"]}
+{"fn":"filter","args":["\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\nSUCCESS deploy\r\n{\"level\":\"error\",}\r\nDebugging the failure took a day\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n",[],""]}
+{"fn":"filter","args":["\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\nSUCCESS deploy\r\n{\"level\":\"error\",}\r\nDebugging the failure took a day\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n",[5,3],""]}
+{"fn":"analyze","args":["level=error msg=\"😀\" a=1\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)\r\nrestores every line when no filter is set, and leaves the text alone\r\n{\"level\":\"error\",}\r\n{\"message\":\"next request\"}\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nFAIL"]}
+{"fn":"filter","args":["level=error msg=\"😀\" a=1\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)\r\nrestores every line when no filter is set, and leaves the text alone\r\n{\"level\":\"error\",}\r\n{\"message\":\"next request\"}\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nFAIL",[],""]}
+{"fn":"filter","args":["level=error msg=\"😀\" a=1\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)\r\nrestores every line when no filter is set, and leaves the text alone\r\n{\"level\":\"error\",}\r\n{\"message\":\"next request\"}\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nFAIL",[9,1],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[3,7],""]}
+{"fn":"analyze","args":["\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)",[9,5],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready"]}
+{"fn":"filter","args":["10:00:00 INFO ready",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready",[3,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\nFAIL\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n    at com.example.App.run(App.java:10)\r\n"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nFAIL\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n    at com.example.App.run(App.java:10)\r\n",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nFAIL\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n    at com.example.App.run(App.java:10)\r\n",[9,5],""]}
+{"fn":"analyze","args":["\nFAILED = 00\n\nlog_level=error path=/var/log\nlevel= severity=error a=1\n\n{\"level\":\"error\",}\nvitest\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\nFAILED = 00\n\nlog_level=error path=/var/log\nlevel= severity=error a=1\n\n{\"level\":\"error\",}\nvitest\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["\nFAILED = 00\n\nlog_level=error path=/var/log\nlevel= severity=error a=1\n\n{\"level\":\"error\",}\nvitest\n    at com.example.App.run(App.java:10)",[3,3],""]}
+{"fn":"analyze","args":["\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"😀\" a=1\r\r\r2026-03-01 10:00:03 WARNING disk almost full\r{\"severity\":\"WARNING\",\"message\":\"x\"}"]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"😀\" a=1\r\r\r2026-03-01 10:00:03 WARNING disk almost full\r{\"severity\":\"WARNING\",\"message\":\"x\"}",[],""]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"😀\" a=1\r\r\r2026-03-01 10:00:03 WARNING disk almost full\r{\"severity\":\"WARNING\",\"message\":\"x\"}",[7,5],""]}
+{"fn":"analyze","args":["level= severity=error a=1\r\r    at com.example.App.run(App.java:10)\rFAIL\r    at com.example.App.run(App.java:10)\rlevel= severity=error a=1\r\r\ratenção: x"]}
+{"fn":"filter","args":["level= severity=error a=1\r\r    at com.example.App.run(App.java:10)\rFAIL\r    at com.example.App.run(App.java:10)\rlevel= severity=error a=1\r\r\ratenção: x",[],""]}
+{"fn":"filter","args":["level= severity=error a=1\r\r    at com.example.App.run(App.java:10)\rFAIL\r    at com.example.App.run(App.java:10)\rlevel= severity=error a=1\r\r\ratenção: x",[9,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\rFAIL\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rFAIL\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rFAIL\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r",[7,1],""]}
+{"fn":"analyze","args":["\n\n\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log"]}
+{"fn":"filter","args":["\n\n\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log",[],""]}
+{"fn":"filter","args":["\n\n\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log",[3,1],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[5,7],""]}
+{"fn":"analyze","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n{\"level\":\"high\"}\n\n\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n{\"level\":\"high\"}\n\n\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n{\"level\":\"high\"}\n\n\n    at com.example.App.run(App.java:10)",[3,9],""]}
+{"fn":"analyze","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r{\"message\":\"next request\"}\r{\"severity\":\"warn\",\"level\":\"error\"}\r{\"level\":\"error\",}"]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r{\"message\":\"next request\"}\r{\"severity\":\"warn\",\"level\":\"error\"}\r{\"level\":\"error\",}",[],""]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r{\"message\":\"next request\"}\r{\"severity\":\"warn\",\"level\":\"error\"}\r{\"level\":\"error\",}",[3,1],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\nvitest\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\nvitest\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\nvitest\n    at com.example.App.run(App.java:10)",[5,5],""]}
+{"fn":"analyze","args":[""]}
+{"fn":"filter","args":["",[],""]}
+{"fn":"filter","args":["",[5,7],""]}
+{"fn":"analyze","args":["10:00:00 | a | b | c | ERROR | x\n\n| ERROR | 3 |\npipe, key=value and JSON layouts\n2026-03-01 10:00:03 WARNING disk almost full\n\natenção: x"]}
+{"fn":"filter","args":["10:00:00 | a | b | c | ERROR | x\n\n| ERROR | 3 |\npipe, key=value and JSON layouts\n2026-03-01 10:00:03 WARNING disk almost full\n\natenção: x",[],""]}
+{"fn":"filter","args":["10:00:00 | a | b | c | ERROR | x\n\n| ERROR | 3 |\npipe, key=value and JSON layouts\n2026-03-01 10:00:03 WARNING disk almost full\n\natenção: x",[9,1],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nCRITICAL temperature\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nrestores every line when no filter is set, and leaves the text alone"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nCRITICAL temperature\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nrestores every line when no filter is set, and leaves the text alone",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nCRITICAL temperature\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nrestores every line when no filter is set, and leaves the text alone",[7,7],""]}
+{"fn":"analyze","args":["{\"severity\":\"warn\",\"level\":\"error\"}\nlog_level=error path=/var/log\nFAILED = 00\n{\"level\":\"error\",}\n{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\n|ERROR|\nrestores every line when no filter is set, and leaves the text alone\n|ERROR|\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["{\"severity\":\"warn\",\"level\":\"error\"}\nlog_level=error path=/var/log\nFAILED = 00\n{\"level\":\"error\",}\n{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\n|ERROR|\nrestores every line when no filter is set, and leaves the text alone\n|ERROR|\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["{\"severity\":\"warn\",\"level\":\"error\"}\nlog_level=error path=/var/log\nFAILED = 00\n{\"level\":\"error\",}\n{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\n|ERROR|\nrestores every line when no filter is set, and leaves the text alone\n|ERROR|\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)",[9,3],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\r\rlevel=error msg=\"😀\" a=1\r\r{\"severity\":\"warn\",\"level\":\"error\"}\r\r10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\rlevel=error msg=\"😀\" a=1\r\r{\"severity\":\"warn\",\"level\":\"error\"}\r\r10:00:00 | a | b | c | ERROR | x",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\rlevel=error msg=\"😀\" a=1\r\r{\"severity\":\"warn\",\"level\":\"error\"}\r\r10:00:00 | a | b | c | ERROR | x",[1,7],""]}
+{"fn":"analyze","args":["vitest\rlevel=error msg=\"😀\" a=1\r| Status | Count |\r10:00:00 INFO ready\rpipe, key=value and JSON layouts\r| ERROR | 3 |\r\r{\"level\":3,\"msg\":\"x\"}\rFAIL\ratenção: x\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["vitest\rlevel=error msg=\"😀\" a=1\r| Status | Count |\r10:00:00 INFO ready\rpipe, key=value and JSON layouts\r| ERROR | 3 |\r\r{\"level\":3,\"msg\":\"x\"}\rFAIL\ratenção: x\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["vitest\rlevel=error msg=\"😀\" a=1\r| Status | Count |\r10:00:00 INFO ready\rpipe, key=value and JSON layouts\r| ERROR | 3 |\r\r{\"level\":3,\"msg\":\"x\"}\rFAIL\ratenção: x\r    at com.example.App.run(App.java:10)",[1,1],""]}
+{"fn":"analyze","args":["Debugging the failure took a day\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n\r\nlog_level=error path=/var/log\r\n\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\n\r\n10:00:00 INFO ready\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n|ERROR|"]}
+{"fn":"filter","args":["Debugging the failure took a day\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n\r\nlog_level=error path=/var/log\r\n\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\n\r\n10:00:00 INFO ready\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n|ERROR|",[],""]}
+{"fn":"filter","args":["Debugging the failure took a day\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n\r\nlog_level=error path=/var/log\r\n\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\n\r\n10:00:00 INFO ready\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n|ERROR|",[3,3],""]}
+{"fn":"analyze","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n10:00:00 INFO ready\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n10:00:00 INFO ready\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n10:00:00 INFO ready\r\n    at com.example.App.run(App.java:10)",[9,5],""]}
+{"fn":"analyze","args":["\r\n\r\n|ERROR|\r\nlevel=error msg=\"disk full\"\r\n{\"message\":\"next request\"}\r\n\r\n\r\nlevel=error msg=\"😀\" a=1\r\n10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"filter","args":["\r\n\r\n|ERROR|\r\nlevel=error msg=\"disk full\"\r\n{\"message\":\"next request\"}\r\n\r\n\r\nlevel=error msg=\"😀\" a=1\r\n10:00:00 | a | b | c | ERROR | x",[],""]}
+{"fn":"filter","args":["\r\n\r\n|ERROR|\r\nlevel=error msg=\"disk full\"\r\n{\"message\":\"next request\"}\r\n\r\n\r\nlevel=error msg=\"😀\" a=1\r\n10:00:00 | a | b | c | ERROR | x",[1,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n|ERROR|\r\n\r\n10:00:00 | a | b | c | ERROR | x\r\n\r\n\r\n\r\nrestores every line when no filter is set, and leaves the text alone\r\nFAIL\r\nvitest\r\nlevel=error msg=\"disk full\""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n|ERROR|\r\n\r\n10:00:00 | a | b | c | ERROR | x\r\n\r\n\r\n\r\nrestores every line when no filter is set, and leaves the text alone\r\nFAIL\r\nvitest\r\nlevel=error msg=\"disk full\"",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n|ERROR|\r\n\r\n10:00:00 | a | b | c | ERROR | x\r\n\r\n\r\n\r\nrestores every line when no filter is set, and leaves the text alone\r\nFAIL\r\nvitest\r\nlevel=error msg=\"disk full\"",[9,5],""]}
+{"fn":"analyze","args":["\r\n\r\nFAIL\r\n{\"level\":\"error\",}\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n\r\nDebugging the failure took a day\r\n\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n10:00:00 | a | b | c | ERROR | x\r\n"]}
+{"fn":"filter","args":["\r\n\r\nFAIL\r\n{\"level\":\"error\",}\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n\r\nDebugging the failure took a day\r\n\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n10:00:00 | a | b | c | ERROR | x\r\n",[],""]}
+{"fn":"filter","args":["\r\n\r\nFAIL\r\n{\"level\":\"error\",}\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n\r\nDebugging the failure took a day\r\n\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)\r\n10:00:00 | a | b | c | ERROR | x\r\n",[5,7],""]}
+{"fn":"analyze","args":["TRACE\r\n\r\nFAILED = 00\r\n\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\nvitest\r\nvitest\r\n    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\""]}
+{"fn":"filter","args":["TRACE\r\n\r\nFAILED = 00\r\n\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\nvitest\r\nvitest\r\n    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"",[],""]}
+{"fn":"filter","args":["TRACE\r\n\r\nFAILED = 00\r\n\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\nvitest\r\nvitest\r\n    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"",[5,1],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\r\nlevel=error msg=\"😀\" a=1\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n10:00:00 | a | b | c | ERROR | x\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\nlevel=error msg=\"😀\" a=1\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n10:00:00 | a | b | c | ERROR | x\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\nlevel=error msg=\"😀\" a=1\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n10:00:00 | a | b | c | ERROR | x\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n2026-03-01 10:00:03 WARNING disk almost full",[3,7],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\r\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\r\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\r\r    at com.example.App.run(App.java:10)",[5,1],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rrestores every line when no filter is set, and leaves the text alone\r\rDebugging the failure took a day\r2026-03-01 10:00:03 WARNING disk almost full\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["10:00:00 INFO ready\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rrestores every line when no filter is set, and leaves the text alone\r\rDebugging the failure took a day\r2026-03-01 10:00:03 WARNING disk almost full\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rrestores every line when no filter is set, and leaves the text alone\r\rDebugging the failure took a day\r2026-03-01 10:00:03 WARNING disk almost full\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)",[5,9],""]}
+{"fn":"analyze","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nCRITICAL temperature\n\nlevel=error msg=\"😀\" a=1\nlevel= severity=error a=1"]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nCRITICAL temperature\n\nlevel=error msg=\"😀\" a=1\nlevel= severity=error a=1",[],""]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nCRITICAL temperature\n\nlevel=error msg=\"😀\" a=1\nlevel= severity=error a=1",[3,1],""]}
+{"fn":"analyze","args":["|ERROR|\n|ERROR|\nlevel= severity=error a=1\npipe, key=value and JSON layouts\n{\"severity\":\"WARNING\",\"message\":\"x\"}\n{\"severity\":\"WARNING\",\"message\":\"x\"}\n\n    at com.example.App.run(App.java:10)\npipe, key=value and JSON layouts\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\n\n{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"filter","args":["|ERROR|\n|ERROR|\nlevel= severity=error a=1\npipe, key=value and JSON layouts\n{\"severity\":\"WARNING\",\"message\":\"x\"}\n{\"severity\":\"WARNING\",\"message\":\"x\"}\n\n    at com.example.App.run(App.java:10)\npipe, key=value and JSON layouts\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\n\n{\"severity\":\"warn\",\"level\":\"error\"}",[],""]}
+{"fn":"filter","args":["|ERROR|\n|ERROR|\nlevel= severity=error a=1\npipe, key=value and JSON layouts\n{\"severity\":\"WARNING\",\"message\":\"x\"}\n{\"severity\":\"WARNING\",\"message\":\"x\"}\n\n    at com.example.App.run(App.java:10)\npipe, key=value and JSON layouts\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\n\n{\"severity\":\"warn\",\"level\":\"error\"}",[5,7],""]}
+{"fn":"analyze","args":[""]}
+{"fn":"filter","args":["",[],""]}
+{"fn":"filter","args":["",[9,5],""]}
+{"fn":"analyze","args":["| ERROR | 3 |\n|ERROR|\nrestores every line when no filter is set, and leaves the text alone\n\n10:00:00 | a | b | c | ERROR | x\natenção: x\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\nlevel= severity=error a=1\n| ERROR | 3 |\n\n{\"level\":\"error\",}\n{\"severity\":\"WARNING\",\"message\":\"x\"}"]}
+{"fn":"filter","args":["| ERROR | 3 |\n|ERROR|\nrestores every line when no filter is set, and leaves the text alone\n\n10:00:00 | a | b | c | ERROR | x\natenção: x\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\nlevel= severity=error a=1\n| ERROR | 3 |\n\n{\"level\":\"error\",}\n{\"severity\":\"WARNING\",\"message\":\"x\"}",[],""]}
+{"fn":"filter","args":["| ERROR | 3 |\n|ERROR|\nrestores every line when no filter is set, and leaves the text alone\n\n10:00:00 | a | b | c | ERROR | x\natenção: x\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\nlevel= severity=error a=1\n| ERROR | 3 |\n\n{\"level\":\"error\",}\n{\"severity\":\"WARNING\",\"message\":\"x\"}",[5,3],""]}
+{"fn":"analyze","args":[""]}
+{"fn":"filter","args":["",[],""]}
+{"fn":"filter","args":["",[5,7],""]}
+{"fn":"analyze","args":["| ERROR | 3 |\r\r2026-03-01 10:00:03 WARNING disk almost full\r    at com.example.App.run(App.java:10)\r\rvitest\rlevel=error msg=\"disk full\""]}
+{"fn":"filter","args":["| ERROR | 3 |\r\r2026-03-01 10:00:03 WARNING disk almost full\r    at com.example.App.run(App.java:10)\r\rvitest\rlevel=error msg=\"disk full\"",[],""]}
+{"fn":"filter","args":["| ERROR | 3 |\r\r2026-03-01 10:00:03 WARNING disk almost full\r    at com.example.App.run(App.java:10)\r\rvitest\rlevel=error msg=\"disk full\"",[7,1],""]}
+{"fn":"analyze","args":["\npipe, key=value and JSON layouts\n2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["\npipe, key=value and JSON layouts\n2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["\npipe, key=value and JSON layouts\n2026-03-01 10:00:03 WARNING disk almost full",[7,7],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\rpipe, key=value and JSON layouts\r\r\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rCRITICAL temperature\rrestores every line when no filter is set, and leaves the text alone"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rpipe, key=value and JSON layouts\r\r\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rCRITICAL temperature\rrestores every line when no filter is set, and leaves the text alone",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rpipe, key=value and JSON layouts\r\r\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rCRITICAL temperature\rrestores every line when no filter is set, and leaves the text alone",[9,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r\r{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r\r{\"severity\":\"warn\",\"level\":\"error\"}",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r\r{\"severity\":\"warn\",\"level\":\"error\"}",[9,1],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[1,5],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}\nlevel= severity=error a=1"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}\nlevel= severity=error a=1",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}\nlevel= severity=error a=1",[1,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\r10:00:00 | a | b | c | ERROR | x\r\r    at com.example.App.run(App.java:10)\ratenção: x\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\r| ERROR | 3 |\r\r{\"message\":\"next request\"}\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\r10:00:00 | a | b | c | ERROR | x\r\r    at com.example.App.run(App.java:10)\ratenção: x\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\r| ERROR | 3 |\r\r{\"message\":\"next request\"}\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\r10:00:00 | a | b | c | ERROR | x\r\r    at com.example.App.run(App.java:10)\ratenção: x\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\r| ERROR | 3 |\r\r{\"message\":\"next request\"}\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}",[5,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\natenção: x\n\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\natenção: x\n\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\natenção: x\n\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)",[5,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r\r|ERROR|\r\r"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r\r|ERROR|\r\r",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r\r|ERROR|\r\r",[7,3],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\n\nlevel=error msg=\"😀\" a=1\n{\"a\":{\"level\":\"error\"}}\n"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\n\nlevel=error msg=\"😀\" a=1\n{\"a\":{\"level\":\"error\"}}\n",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\n\nlevel=error msg=\"😀\" a=1\n{\"a\":{\"level\":\"error\"}}\n",[9,7],""]}
+{"fn":"analyze","args":[""]}
+{"fn":"filter","args":["",[],""]}
+{"fn":"filter","args":["",[1,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[7,3],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rpipe, key=value and JSON layouts\rDebugging the failure took a day\r"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rpipe, key=value and JSON layouts\rDebugging the failure took a day\r",[],"ERROR"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rpipe, key=value and JSON layouts\rDebugging the failure took a day\r",[3,9],""]}
+{"fn":"analyze","args":["\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r\r10:00:00 | a | b | c | ERROR | x\rpipe, key=value and JSON layouts\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\r{\"level\":\"error\",}\r\r"]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r\r10:00:00 | a | b | c | ERROR | x\rpipe, key=value and JSON layouts\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\r{\"level\":\"error\",}\r\r",[],""]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r\r10:00:00 | a | b | c | ERROR | x\rpipe, key=value and JSON layouts\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\r{\"level\":\"error\",}\r\r",[5,3],""]}
+{"fn":"analyze","args":["| ERROR | 3 |\r|ERROR|\rpipe, key=value and JSON layouts\r    at com.example.App.run(App.java:10)\rCRITICAL temperature\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["| ERROR | 3 |\r|ERROR|\rpipe, key=value and JSON layouts\r    at com.example.App.run(App.java:10)\rCRITICAL temperature\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["| ERROR | 3 |\r|ERROR|\rpipe, key=value and JSON layouts\r    at com.example.App.run(App.java:10)\rCRITICAL temperature\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)",[9,7],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\n{\"message\":\"next request\"}\nCRITICAL temperature\n{\"severity\":\"warn\",\"level\":\"error\"}\nlevel=error msg=\"disk full\"\nvitest\n|ERROR|"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n{\"message\":\"next request\"}\nCRITICAL temperature\n{\"severity\":\"warn\",\"level\":\"error\"}\nlevel=error msg=\"disk full\"\nvitest\n|ERROR|",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n{\"message\":\"next request\"}\nCRITICAL temperature\n{\"severity\":\"warn\",\"level\":\"error\"}\nlevel=error msg=\"disk full\"\nvitest\n|ERROR|",[3,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\nFAIL\r\n\r\n\r\nFAIL"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nFAIL\r\n\r\n\r\nFAIL",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nFAIL\r\n\r\n\r\nFAIL",[7,9],""]}
+{"fn":"analyze","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full",[1,3],""]}
+{"fn":"analyze","args":["CRITICAL temperature\n\n    at com.example.App.run(App.java:10)\n{\"level\":\"error\",}\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\nFAILED = 00\n2026-03-01 10:00:03 WARNING disk almost full\nFAILED = 00\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["CRITICAL temperature\n\n    at com.example.App.run(App.java:10)\n{\"level\":\"error\",}\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\nFAILED = 00\n2026-03-01 10:00:03 WARNING disk almost full\nFAILED = 00\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["CRITICAL temperature\n\n    at com.example.App.run(App.java:10)\n{\"level\":\"error\",}\nCRITICAL temperature\n    at com.example.App.run(App.java:10)\nFAILED = 00\n2026-03-01 10:00:03 WARNING disk almost full\nFAILED = 00\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)",[5,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\rFAILED = 00\r    at com.example.App.run(App.java:10)\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r\r\rFAIL\r{\"severity\":\"warn\",\"level\":\"error\"}\r\r\rrestores every line when no filter is set, and leaves the text alone\r|ERROR|\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rFAILED = 00\r    at com.example.App.run(App.java:10)\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r\r\rFAIL\r{\"severity\":\"warn\",\"level\":\"error\"}\r\r\rrestores every line when no filter is set, and leaves the text alone\r|ERROR|\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rFAILED = 00\r    at com.example.App.run(App.java:10)\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r\r\rFAIL\r{\"severity\":\"warn\",\"level\":\"error\"}\r\r\rrestores every line when no filter is set, and leaves the text alone\r|ERROR|\r    at com.example.App.run(App.java:10)",[7,9],""]}
+{"fn":"analyze","args":["Debugging the failure took a day\nlevel=error msg=\"😀\" a=1\n{\"severity\":\"WARNING\",\"message\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nDebugging the failure took a day\nDebugging the failure took a day\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["Debugging the failure took a day\nlevel=error msg=\"😀\" a=1\n{\"severity\":\"WARNING\",\"message\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nDebugging the failure took a day\nDebugging the failure took a day\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["Debugging the failure took a day\nlevel=error msg=\"😀\" a=1\n{\"severity\":\"WARNING\",\"message\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nDebugging the failure took a day\nDebugging the failure took a day\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)",[7,1],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nFAILED = 00\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nFAILED = 00\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nFAILED = 00\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)",[9,9],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\r\n10:00:00 INFO ready\r\nlog_level=error path=/var/log\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\r\n10:00:00 INFO ready\r\nlog_level=error path=/var/log\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\r\n10:00:00 INFO ready\r\nlog_level=error path=/var/log\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n    at com.example.App.run(App.java:10)",[5,3],""]}
+{"fn":"analyze","args":["\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"level\":\"error\",}\r\n\r\n{\"level\":3,\"msg\":\"x\"}\r\n\r\nCRITICAL temperature\r\n    at com.example.App.run(App.java:10)\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}"]}
+{"fn":"filter","args":["\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"level\":\"error\",}\r\n\r\n{\"level\":3,\"msg\":\"x\"}\r\n\r\nCRITICAL temperature\r\n    at com.example.App.run(App.java:10)\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}",[],""]}
+{"fn":"filter","args":["\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"level\":\"error\",}\r\n\r\n{\"level\":3,\"msg\":\"x\"}\r\n\r\nCRITICAL temperature\r\n    at com.example.App.run(App.java:10)\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}",[9,3],""]}
+{"fn":"analyze","args":["\rpipe, key=value and JSON layouts\ratenção: x\r|ERROR|\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"😀\" a=1\rFAILED = 00\r    at com.example.App.run(App.java:10)\r\r{\"severity\":\"warn\",\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\rpipe, key=value and JSON layouts\ratenção: x\r|ERROR|\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"😀\" a=1\rFAILED = 00\r    at com.example.App.run(App.java:10)\r\r{\"severity\":\"warn\",\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["\rpipe, key=value and JSON layouts\ratenção: x\r|ERROR|\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"😀\" a=1\rFAILED = 00\r    at com.example.App.run(App.java:10)\r\r{\"severity\":\"warn\",\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)",[7,7],""]}
+{"fn":"analyze","args":["level= severity=error a=1\rrestores every line when no filter is set, and leaves the text alone\r2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["level= severity=error a=1\rrestores every line when no filter is set, and leaves the text alone\r2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["level= severity=error a=1\rrestores every line when no filter is set, and leaves the text alone\r2026-03-01 10:00:03 WARNING disk almost full",[7,7],""]}
+{"fn":"analyze","args":["log_level=error path=/var/log\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready"]}
+{"fn":"filter","args":["log_level=error path=/var/log\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready",[],""]}
+{"fn":"filter","args":["log_level=error path=/var/log\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready",[9,7],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\nlevel= severity=error a=1"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\nlevel= severity=error a=1",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\nlevel= severity=error a=1",[3,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAILED = 00\r\n\r\n| ERROR | 3 |\r\n\r\n| ERROR | 3 |"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAILED = 00\r\n\r\n| ERROR | 3 |\r\n\r\n| ERROR | 3 |",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAILED = 00\r\n\r\n| ERROR | 3 |\r\n\r\n| ERROR | 3 |",[5,5],""]}
+{"fn":"analyze","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\r\natenção: x\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\r\natenção: x\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["{\"severity\":\"WARNING\",\"message\":\"x\"}\r\natenção: x\r\n    at com.example.App.run(App.java:10)",[1,7],""]}
+{"fn":"analyze","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\n\r\n|ERROR|"]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\n\r\n|ERROR|",[],""]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\npipe, key=value and JSON layouts\r\n    at com.example.App.run(App.java:10)\r\n\r\n|ERROR|",[1,5],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}\nDebugging the failure took a day\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}\nlog_level=error path=/var/log\npipe, key=value and JSON layouts\n\nFAILED = 00\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\nDebugging the failure took a day\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}\nlog_level=error path=/var/log\npipe, key=value and JSON layouts\n\nFAILED = 00\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\nDebugging the failure took a day\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}\nlog_level=error path=/var/log\npipe, key=value and JSON layouts\n\nFAILED = 00\n    at com.example.App.run(App.java:10)",[7,1],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\r10:00:00 | a | b | c | ERROR | x\rFAIL\r{\"level\":\"error\",}\rpipe, key=value and JSON layouts\r\ratenção: x\r2026-03-01 10:00:03 WARNING disk almost full\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\r10:00:00 | a | b | c | ERROR | x\rFAIL\r{\"level\":\"error\",}\rpipe, key=value and JSON layouts\r\ratenção: x\r2026-03-01 10:00:03 WARNING disk almost full\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\r10:00:00 | a | b | c | ERROR | x\rFAIL\r{\"level\":\"error\",}\rpipe, key=value and JSON layouts\r\ratenção: x\r2026-03-01 10:00:03 WARNING disk almost full\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)",[9,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAIL"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAIL",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\n\r\nFAIL",[7,3],""]}
+{"fn":"analyze","args":["level=error msg=\"disk full\"\r\n    at com.example.App.run(App.java:10)\r\n\r\n    at com.example.App.run(App.java:10)\r\natenção: x\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\nlog_level=error path=/var/log"]}
+{"fn":"filter","args":["level=error msg=\"disk full\"\r\n    at com.example.App.run(App.java:10)\r\n\r\n    at com.example.App.run(App.java:10)\r\natenção: x\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\nlog_level=error path=/var/log",[],""]}
+{"fn":"filter","args":["level=error msg=\"disk full\"\r\n    at com.example.App.run(App.java:10)\r\n\r\n    at com.example.App.run(App.java:10)\r\natenção: x\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\nlog_level=error path=/var/log",[7,3],""]}
+{"fn":"analyze","args":["\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel=error msg=\"😀\" a=1"]}
+{"fn":"filter","args":["\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel=error msg=\"😀\" a=1",[],""]}
+{"fn":"filter","args":["\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nlevel=error msg=\"😀\" a=1",[9,3],""]}
+{"fn":"analyze","args":["Debugging the failure took a day\r\n\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\nDebugging the failure took a day"]}
+{"fn":"filter","args":["Debugging the failure took a day\r\n\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\nDebugging the failure took a day",[],""]}
+{"fn":"filter","args":["Debugging the failure took a day\r\n\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n\r\nDebugging the failure took a day",[9,1],""]}
+{"fn":"analyze","args":["\r\n\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)",[5,7],""]}
+{"fn":"analyze","args":["{\"message\":\"next request\"}\r\nCRITICAL temperature\r\nrestores every line when no filter is set, and leaves the text alone\r\nCRITICAL temperature\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n10:00:00 INFO ready\r\nlevel=error msg=\"disk full\"\r\nvitest\r\n10:00:00 | a | b | c | ERROR | x\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["{\"message\":\"next request\"}\r\nCRITICAL temperature\r\nrestores every line when no filter is set, and leaves the text alone\r\nCRITICAL temperature\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n10:00:00 INFO ready\r\nlevel=error msg=\"disk full\"\r\nvitest\r\n10:00:00 | a | b | c | ERROR | x\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["{\"message\":\"next request\"}\r\nCRITICAL temperature\r\nrestores every line when no filter is set, and leaves the text alone\r\nCRITICAL temperature\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n10:00:00 INFO ready\r\nlevel=error msg=\"disk full\"\r\nvitest\r\n10:00:00 | a | b | c | ERROR | x\r\n    at com.example.App.run(App.java:10)",[5,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n\nDebugging the failure took a day\natenção: x\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\nrestores every line when no filter is set, and leaves the text alone"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n\nDebugging the failure took a day\natenção: x\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\nrestores every line when no filter is set, and leaves the text alone",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\n\nDebugging the failure took a day\natenção: x\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\nrestores every line when no filter is set, and leaves the text alone",[5,3],""]}
+{"fn":"analyze","args":["\n\n\natenção: x\nlevel=error msg=\"disk full\"\n10:00:00 | a | b | c | ERROR | x\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nlevel=error msg=\"disk full\"\n{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"filter","args":["\n\n\natenção: x\nlevel=error msg=\"disk full\"\n10:00:00 | a | b | c | ERROR | x\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nlevel=error msg=\"disk full\"\n{\"severity\":\"warn\",\"level\":\"error\"}",[],""]}
+{"fn":"filter","args":["\n\n\natenção: x\nlevel=error msg=\"disk full\"\n10:00:00 | a | b | c | ERROR | x\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nlevel=error msg=\"disk full\"\n{\"severity\":\"warn\",\"level\":\"error\"}",[7,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\r\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAIL\rlog_level=error path=/var/log\r\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAILED = 00\r{\"severity\":\"warn\",\"level\":\"error\"}\r|ERROR|\rvitest"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\r\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAIL\rlog_level=error path=/var/log\r\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAILED = 00\r{\"severity\":\"warn\",\"level\":\"error\"}\r|ERROR|\rvitest",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\r\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAIL\rlog_level=error path=/var/log\r\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAILED = 00\r{\"severity\":\"warn\",\"level\":\"error\"}\r|ERROR|\rvitest",[5,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[7,5],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\nFAIL\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\nFAIL\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\nFAIL\n    at com.example.App.run(App.java:10)",[9,7],""]}
+{"fn":"analyze","args":["level=error msg=\"😀\" a=1\r\n|ERROR|\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["level=error msg=\"😀\" a=1\r\n|ERROR|\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["level=error msg=\"😀\" a=1\r\n|ERROR|\r\n    at com.example.App.run(App.java:10)",[9,3],""]}
+{"fn":"analyze","args":["{\"severity\":\"warn\",\"level\":\"error\"}\r\rDebugging the failure took a day\rCRITICAL temperature\r    at com.example.App.run(App.java:10)\rlevel= severity=error a=1\rFAIL\r\r\r|ERROR|\r10:00:00 INFO ready\r\rlevel=error msg=\"😀\" a=1"]}
+{"fn":"filter","args":["{\"severity\":\"warn\",\"level\":\"error\"}\r\rDebugging the failure took a day\rCRITICAL temperature\r    at com.example.App.run(App.java:10)\rlevel= severity=error a=1\rFAIL\r\r\r|ERROR|\r10:00:00 INFO ready\r\rlevel=error msg=\"😀\" a=1",[],""]}
+{"fn":"filter","args":["{\"severity\":\"warn\",\"level\":\"error\"}\r\rDebugging the failure took a day\rCRITICAL temperature\r    at com.example.App.run(App.java:10)\rlevel= severity=error a=1\rFAIL\r\r\r|ERROR|\r10:00:00 INFO ready\r\rlevel=error msg=\"😀\" a=1",[5,9],""]}
+{"fn":"analyze","args":["\n{\"level\":3,\"msg\":\"x\"}\n{\"severity\":\"warn\",\"level\":\"error\"}"]}
+{"fn":"filter","args":["\n{\"level\":3,\"msg\":\"x\"}\n{\"severity\":\"warn\",\"level\":\"error\"}",[],""]}
+{"fn":"filter","args":["\n{\"level\":3,\"msg\":\"x\"}\n{\"severity\":\"warn\",\"level\":\"error\"}",[9,9],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\n\n2026-03-01 10:00:03 WARNING disk almost full\n\nlevel=error msg=\"disk full\"\n    at com.example.App.run(App.java:10)\nFAILED = 00\n    at com.example.App.run(App.java:10)\n{\"message\":\"next request\"}\n\n| ERROR | 3 |\n\n2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n\n2026-03-01 10:00:03 WARNING disk almost full\n\nlevel=error msg=\"disk full\"\n    at com.example.App.run(App.java:10)\nFAILED = 00\n    at com.example.App.run(App.java:10)\n{\"message\":\"next request\"}\n\n| ERROR | 3 |\n\n2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n\n2026-03-01 10:00:03 WARNING disk almost full\n\nlevel=error msg=\"disk full\"\n    at com.example.App.run(App.java:10)\nFAILED = 00\n    at com.example.App.run(App.java:10)\n{\"message\":\"next request\"}\n\n| ERROR | 3 |\n\n2026-03-01 10:00:03 WARNING disk almost full",[5,3],""]}
+{"fn":"analyze","args":["FAIL\r\n\r\n\r\n{\"message\":\"next request\"}\r\nFAIL\r\n10:00:00 | a | b | c | ERROR | x\r\nvitest\r\nlevel=error msg=\"disk full\"\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nDebugging the failure took a day\r\nrestores every line when no filter is set, and leaves the text alone"]}
+{"fn":"filter","args":["FAIL\r\n\r\n\r\n{\"message\":\"next request\"}\r\nFAIL\r\n10:00:00 | a | b | c | ERROR | x\r\nvitest\r\nlevel=error msg=\"disk full\"\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nDebugging the failure took a day\r\nrestores every line when no filter is set, and leaves the text alone",[],""]}
+{"fn":"filter","args":["FAIL\r\n\r\n\r\n{\"message\":\"next request\"}\r\nFAIL\r\n10:00:00 | a | b | c | ERROR | x\r\nvitest\r\nlevel=error msg=\"disk full\"\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nDebugging the failure took a day\r\nrestores every line when no filter is set, and leaves the text alone",[7,7],""]}
+{"fn":"analyze","args":["FAILED = 00\rpipe, key=value and JSON layouts\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r\r\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\rDebugging the failure took a day"]}
+{"fn":"filter","args":["FAILED = 00\rpipe, key=value and JSON layouts\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r\r\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\rDebugging the failure took a day",[],""]}
+{"fn":"filter","args":["FAILED = 00\rpipe, key=value and JSON layouts\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r\r\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\rDebugging the failure took a day",[5,3],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\r\n\r\nFAILED = 00\r\n10:00:00 | a | b | c | ERROR | x\r\nFAILED = 00"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\n\r\nFAILED = 00\r\n10:00:00 | a | b | c | ERROR | x\r\nFAILED = 00",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\n\r\nFAILED = 00\r\n10:00:00 | a | b | c | ERROR | x\r\nFAILED = 00",[3,1],""]}
+{"fn":"analyze","args":["vitest\rpipe, key=value and JSON layouts\r2026-03-01 10:00:03 WARNING disk almost full"]}
+{"fn":"filter","args":["vitest\rpipe, key=value and JSON layouts\r2026-03-01 10:00:03 WARNING disk almost full",[],""]}
+{"fn":"filter","args":["vitest\rpipe, key=value and JSON layouts\r2026-03-01 10:00:03 WARNING disk almost full",[1,5],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}",[5,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)",[1,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n|ERROR|\nvitest\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n|ERROR|\nvitest\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n|ERROR|\nvitest\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}",[5,7],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\n\nvitest\n10:00:00 | a | b | c | ERROR | x\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\n\n| ERROR | 3 |\n"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n\nvitest\n10:00:00 | a | b | c | ERROR | x\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\n\n| ERROR | 3 |\n",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n\nvitest\n10:00:00 | a | b | c | ERROR | x\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nlevel= severity=error a=1\n    at com.example.App.run(App.java:10)\n\n| ERROR | 3 |\n",[9,9],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}\r{\"message\":\"next request\"}\rvitest\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r| ERROR | 3 |\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r10:00:00 | a | b | c | ERROR | x\r    at com.example.App.run(App.java:10)\r\rlevel=error msg=\"disk full\"\r\rDebugging the failure took a day\r"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\r{\"message\":\"next request\"}\rvitest\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r| ERROR | 3 |\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r10:00:00 | a | b | c | ERROR | x\r    at com.example.App.run(App.java:10)\r\rlevel=error msg=\"disk full\"\r\rDebugging the failure took a day\r",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\r{\"message\":\"next request\"}\rvitest\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r| ERROR | 3 |\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r10:00:00 | a | b | c | ERROR | x\r    at com.example.App.run(App.java:10)\r\rlevel=error msg=\"disk full\"\r\rDebugging the failure took a day\r",[5,9],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\n{\"level\":3,\"msg\":\"x\"}\n10:00:00 | a | b | c | ERROR | x\n\n{\"level\":3,\"msg\":\"x\"}\n{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\n{\"level\":3,\"msg\":\"x\"}\n10:00:00 | a | b | c | ERROR | x\n\n{\"level\":3,\"msg\":\"x\"}\n{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\n{\"level\":3,\"msg\":\"x\"}\n10:00:00 | a | b | c | ERROR | x\n\n{\"level\":3,\"msg\":\"x\"}\n{\"level\":\"error\",}\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\n    at com.example.App.run(App.java:10)",[7,3],""]}
+{"fn":"analyze","args":["\r\nFAILED = 00\r\nCRITICAL temperature\r\n\r\n\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}"]}
+{"fn":"filter","args":["\r\nFAILED = 00\r\nCRITICAL temperature\r\n\r\n\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["\r\nFAILED = 00\r\nCRITICAL temperature\r\n\r\n\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}",[1,7],""]}
+{"fn":"analyze","args":["level=error msg=\"disk full\"\r\n{\"level\":3,\"msg\":\"x\"}\r\nrestores every line when no filter is set, and leaves the text alone\r\nlevel=error msg=\"😀\" a=1\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"filter","args":["level=error msg=\"disk full\"\r\n{\"level\":3,\"msg\":\"x\"}\r\nrestores every line when no filter is set, and leaves the text alone\r\nlevel=error msg=\"😀\" a=1\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n10:00:00 | a | b | c | ERROR | x",[],""]}
+{"fn":"filter","args":["level=error msg=\"disk full\"\r\n{\"level\":3,\"msg\":\"x\"}\r\nrestores every line when no filter is set, and leaves the text alone\r\nlevel=error msg=\"😀\" a=1\r\n\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\n10:00:00 | a | b | c | ERROR | x",[9,9],""]}
+{"fn":"analyze","args":["{\"severity\":\"warn\",\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rFAILED = 00\r    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\rrestores every line when no filter is set, and leaves the text alone\rlevel=error msg=\"😀\" a=1\r10:00:00 | a | b | c | ERROR | x\r| ERROR | 3 |\r\r    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["{\"severity\":\"warn\",\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rFAILED = 00\r    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\rrestores every line when no filter is set, and leaves the text alone\rlevel=error msg=\"😀\" a=1\r10:00:00 | a | b | c | ERROR | x\r| ERROR | 3 |\r\r    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["{\"severity\":\"warn\",\"level\":\"error\"}\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\rFAILED = 00\r    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\rrestores every line when no filter is set, and leaves the text alone\rlevel=error msg=\"😀\" a=1\r10:00:00 | a | b | c | ERROR | x\r| ERROR | 3 |\r\r    at com.example.App.run(App.java:10)",[7,3],""]}
+{"fn":"analyze","args":["\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n\r\n10:00:00 | a | b | c | ERROR | x\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\nDebugging the failure took a day\r\natenção: x\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n10:00:00 | a | b | c | ERROR | x\r\nDebugging the failure took a day\r\n"]}
+{"fn":"filter","args":["\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n\r\n10:00:00 | a | b | c | ERROR | x\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\nDebugging the failure took a day\r\natenção: x\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n10:00:00 | a | b | c | ERROR | x\r\nDebugging the failure took a day\r\n",[],""]}
+{"fn":"filter","args":["\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n\r\n\r\n10:00:00 | a | b | c | ERROR | x\r\n{\"severity\":\"WARNING\",\"message\":\"x\"}\r\nDebugging the failure took a day\r\natenção: x\r\n    at com.example.App.run(App.java:10)\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\n10:00:00 | a | b | c | ERROR | x\r\nDebugging the failure took a day\r\n",[1,1],""]}
+{"fn":"analyze","args":["FAIL\r\nlevel=error msg=\"disk full\"\r\n10:00:00 | a | b | c | ERROR | x"]}
+{"fn":"filter","args":["FAIL\r\nlevel=error msg=\"disk full\"\r\n10:00:00 | a | b | c | ERROR | x",[],""]}
+{"fn":"filter","args":["FAIL\r\nlevel=error msg=\"disk full\"\r\n10:00:00 | a | b | c | ERROR | x",[5,1],""]}
+{"fn":"analyze","args":["10:00:00 | a | b | c | ERROR | x\r    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\rvitest\r2026-03-01 10:00:03 WARNING disk almost full\rrestores every line when no filter is set, and leaves the text alone\rCRITICAL temperature\rFAILED = 00\r2026-03-01 10:00:03 WARNING disk almost full\r{\"level\":\"error\",}\rDebugging the failure took a day\r{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"filter","args":["10:00:00 | a | b | c | ERROR | x\r    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\rvitest\r2026-03-01 10:00:03 WARNING disk almost full\rrestores every line when no filter is set, and leaves the text alone\rCRITICAL temperature\rFAILED = 00\r2026-03-01 10:00:03 WARNING disk almost full\r{\"level\":\"error\",}\rDebugging the failure took a day\r{\"level\":3,\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["10:00:00 | a | b | c | ERROR | x\r    at com.example.App.run(App.java:10)\rrestores every line when no filter is set, and leaves the text alone\r    at com.example.App.run(App.java:10)\rvitest\r2026-03-01 10:00:03 WARNING disk almost full\rrestores every line when no filter is set, and leaves the text alone\rCRITICAL temperature\rFAILED = 00\r2026-03-01 10:00:03 WARNING disk almost full\r{\"level\":\"error\",}\rDebugging the failure took a day\r{\"level\":3,\"msg\":\"x\"}",[7,7],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rFAIL\r| ERROR | 3 |\r\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rFAIL\r| ERROR | 3 |\r\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rFAIL\r| ERROR | 3 |\r\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready",[7,9],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nFAIL\r\nFAIL\r\nCRITICAL temperature\r\n\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n10:00:00 | a | b | c | ERROR | x\r\n10:00:00 INFO ready\r\nvitest"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nFAIL\r\nFAIL\r\nCRITICAL temperature\r\n\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n10:00:00 | a | b | c | ERROR | x\r\n10:00:00 INFO ready\r\nvitest",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\r\n{\"severity\":\"warn\",\"level\":\"error\"}\r\nFAIL\r\nFAIL\r\nCRITICAL temperature\r\n\r\n    at com.example.App.run(App.java:10)\r\n| ERROR | 3 |\r\n10:00:00 | a | b | c | ERROR | x\r\n10:00:00 INFO ready\r\nvitest",[9,5],""]}
+{"fn":"analyze","args":["\r\natenção: x\r\n    at com.example.App.run(App.java:10)\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n{}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n10:00:00 INFO ready\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["\r\natenção: x\r\n    at com.example.App.run(App.java:10)\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n{}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n10:00:00 INFO ready\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["\r\natenção: x\r\n    at com.example.App.run(App.java:10)\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n{}\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n10:00:00 INFO ready\r\n    at com.example.App.run(App.java:10)",[5,3],""]}
+{"fn":"analyze","args":["\n|ERROR|\n10:00:00 | a | b | c | ERROR | x\n{\"level\":\"error\",}\n\n\nlog_level=error path=/var/log\n{\"level\":3,\"msg\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\nCRITICAL temperature"]}
+{"fn":"filter","args":["\n|ERROR|\n10:00:00 | a | b | c | ERROR | x\n{\"level\":\"error\",}\n\n\nlog_level=error path=/var/log\n{\"level\":3,\"msg\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\nCRITICAL temperature",[],""]}
+{"fn":"filter","args":["\n|ERROR|\n10:00:00 | a | b | c | ERROR | x\n{\"level\":\"error\",}\n\n\nlog_level=error path=/var/log\n{\"level\":3,\"msg\":\"x\"}\nlevel=error msg=\"😀\" a=1\n    at com.example.App.run(App.java:10)\nCRITICAL temperature",[7,5],""]}
+{"fn":"analyze","args":["|ERROR|\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["|ERROR|\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["|ERROR|\r\nlevel=error msg=\"😀\" a=1\r\n    at com.example.App.run(App.java:10)",[1,9],""]}
+{"fn":"analyze","args":["pipe, key=value and JSON layouts\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nDebugging the failure took a day"]}
+{"fn":"filter","args":["pipe, key=value and JSON layouts\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nDebugging the failure took a day",[],""]}
+{"fn":"filter","args":["pipe, key=value and JSON layouts\r\n2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\r\nDebugging the failure took a day",[1,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAIL\rCRITICAL temperature"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAIL\rCRITICAL temperature",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r2026-03-01T10:00:00Z {\"level\":\"PANIC\",\"msg\":\"x\"}\rFAIL\rCRITICAL temperature",[9,3],""]}
+{"fn":"analyze","args":["FAIL\nFAIL\n\n\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n{\"severity\":\"WARNING\",\"message\":\"x\"}\npipe, key=value and JSON layouts\nlog_level=error path=/var/log\nlog_level=error path=/var/log\n|ERROR|"]}
+{"fn":"filter","args":["FAIL\nFAIL\n\n\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n{\"severity\":\"WARNING\",\"message\":\"x\"}\npipe, key=value and JSON layouts\nlog_level=error path=/var/log\nlog_level=error path=/var/log\n|ERROR|",[],""]}
+{"fn":"filter","args":["FAIL\nFAIL\n\n\n    at com.example.App.run(App.java:10)\n2026-03-01 10:00:03 WARNING disk almost full\n{\"severity\":\"WARNING\",\"message\":\"x\"}\npipe, key=value and JSON layouts\nlog_level=error path=/var/log\nlog_level=error path=/var/log\n|ERROR|",[7,1],""]}
+{"fn":"analyze","args":["Debugging the failure took a day\n{\"severity\":\"warn\",\"level\":\"error\"}\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\n    at com.example.App.run(App.java:10)\n"]}
+{"fn":"filter","args":["Debugging the failure took a day\n{\"severity\":\"warn\",\"level\":\"error\"}\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\n    at com.example.App.run(App.java:10)\n",[],""]}
+{"fn":"filter","args":["Debugging the failure took a day\n{\"severity\":\"warn\",\"level\":\"error\"}\npipe, key=value and JSON layouts\n    at com.example.App.run(App.java:10)\nlog_level=error path=/var/log\n    at com.example.App.run(App.java:10)\n",[9,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\nrestores every line when no filter is set, and leaves the text alone\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\nrestores every line when no filter is set, and leaves the text alone\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\nrestores every line when no filter is set, and leaves the text alone\n    at com.example.App.run(App.java:10)\n\n    at com.example.App.run(App.java:10)",[9,1],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}",[1,7],""]}
+{"fn":"analyze","args":["log_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\nFAIL\n{\"level\":3,\"msg\":\"x\"}\n{\"severity\":\"warn\",\"level\":\"error\"}\n\nFAIL"]}
+{"fn":"filter","args":["log_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\nFAIL\n{\"level\":3,\"msg\":\"x\"}\n{\"severity\":\"warn\",\"level\":\"error\"}\n\nFAIL",[],""]}
+{"fn":"filter","args":["log_level=error path=/var/log\nrestores every line when no filter is set, and leaves the text alone\nFAIL\n{\"level\":3,\"msg\":\"x\"}\n{\"severity\":\"warn\",\"level\":\"error\"}\n\nFAIL",[9,7],""]}
+{"fn":"analyze","args":["{\"level\":3,\"msg\":\"x\"}\n\nlog_level=error path=/var/log\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n{\"severity\":\"warn\",\"level\":\"error\"}\n    at com.example.App.run(App.java:10)\nDebugging the failure took a day\n2026-03-01 10:00:03 WARNING disk almost full\nCRITICAL temperature\nCRITICAL temperature"]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\n\nlog_level=error path=/var/log\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n{\"severity\":\"warn\",\"level\":\"error\"}\n    at com.example.App.run(App.java:10)\nDebugging the failure took a day\n2026-03-01 10:00:03 WARNING disk almost full\nCRITICAL temperature\nCRITICAL temperature",[],""]}
+{"fn":"filter","args":["{\"level\":3,\"msg\":\"x\"}\n\nlog_level=error path=/var/log\n2026-03-01 10:00:03 WARNING disk almost full\n    at com.example.App.run(App.java:10)\n{\"severity\":\"warn\",\"level\":\"error\"}\n    at com.example.App.run(App.java:10)\nDebugging the failure took a day\n2026-03-01 10:00:03 WARNING disk almost full\nCRITICAL temperature\nCRITICAL temperature",[7,5],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nFAIL"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nFAIL",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\nFAIL",[7,7],""]}
+{"fn":"analyze","args":["\nFAIL\n\nDebugging the failure took a day\n{\"message\":\"next request\"}\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\npipe, key=value and JSON layouts\n\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}"]}
+{"fn":"filter","args":["\nFAIL\n\nDebugging the failure took a day\n{\"message\":\"next request\"}\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\npipe, key=value and JSON layouts\n\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}",[],""]}
+{"fn":"filter","args":["\nFAIL\n\nDebugging the failure took a day\n{\"message\":\"next request\"}\n    at com.example.App.run(App.java:10)\natenção: x\n    at com.example.App.run(App.java:10)\n    at com.example.App.run(App.java:10)\npipe, key=value and JSON layouts\n\n    at com.example.App.run(App.java:10)\n{\"level\":3,\"msg\":\"x\"}",[1,1],""]}
+{"fn":"analyze","args":[""]}
+{"fn":"filter","args":["",[],""]}
+{"fn":"filter","args":["",[9,7],""]}
+{"fn":"analyze","args":["\n"]}
+{"fn":"filter","args":["\n",[],""]}
+{"fn":"filter","args":["\n",[7,5],""]}
+{"fn":"analyze","args":["\n\n"]}
+{"fn":"filter","args":["\n\n",[],""]}
+{"fn":"filter","args":["\n\n",[9,7],""]}
+{"fn":"analyze","args":["a\r\r\nb"]}
+{"fn":"filter","args":["a\r\r\nb",[],""]}
+{"fn":"filter","args":["a\r\r\nb",[1,5],""]}
+{"fn":"analyze","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready\r\natenção: x\r\n\r\nlog_level=error path=/var/log\r\n\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)\n"]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready\r\natenção: x\r\n\r\nlog_level=error path=/var/log\r\n\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)\n",[],""]}
+{"fn":"filter","args":["\r\n\r\n    at com.example.App.run(App.java:10)\r\n\r\n{\"message\":\"next request\"}\r\n10:00:00 INFO ready\r\natenção: x\r\n\r\nlog_level=error path=/var/log\r\n\r\n\r\nFAILED = 00\r\n    at com.example.App.run(App.java:10)\n",[1,7],""]}
+{"fn":"analyze","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n\r\nlevel=error msg=\"😀\" a=1\n"]}
+{"fn":"filter","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n\r\nlevel=error msg=\"😀\" a=1\n",[],""]}
+{"fn":"filter","args":["2026-03-01 10:00:03 WARNING disk almost full\r\n    at com.example.App.run(App.java:10)\r\npipe, key=value and JSON layouts\r\n\r\nlevel=error msg=\"😀\" a=1\n",[3,3],""]}
+{"fn":"analyze","args":["    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n    at com.example.App.run(App.java:10)\n"]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n    at com.example.App.run(App.java:10)\n",[],""]}
+{"fn":"filter","args":["    at com.example.App.run(App.java:10)\r\nlevel=error msg=\"disk full\"\r\n2026-03-01 10:00:03 WARNING disk almost full\r\n\r\n    at com.example.App.run(App.java:10)\n",[5,3],""]}
+{"fn":"analyze","args":["atenção: x\r\r2026-03-01 10:00:03 WARNING disk almost full\n"]}
+{"fn":"filter","args":["atenção: x\r\r2026-03-01 10:00:03 WARNING disk almost full\n",[],""]}
+{"fn":"filter","args":["atenção: x\r\r2026-03-01 10:00:03 WARNING disk almost full\n",[1,7],""]}
+{"fn":"analyze","args":["{\"level\":\"error\",}\r\nlevel= severity=error a=1\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n\n"]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\nlevel= severity=error a=1\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n\n",[],""]}
+{"fn":"filter","args":["{\"level\":\"error\",}\r\nlevel= severity=error a=1\r\nlevel= severity=error a=1\r\n    at com.example.App.run(App.java:10)\r\n    at com.example.App.run(App.java:10)\r\n\r\n\n",[5,3],""]}
+{"fn":"analyze","args":["\r    at com.example.App.run(App.java:10)\r\r\r\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\n"]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\r\r\r\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\n",[],""]}
+{"fn":"filter","args":["\r    at com.example.App.run(App.java:10)\r\r\r\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\n",[1,1],""]}
+{"fn":"analyze","args":["\r2026-03-01 10:00:03 WARNING disk almost full\r\ratenção: x\r{\"severity\":\"warn\",\"level\":\"error\"}\n"]}
+{"fn":"filter","args":["\r2026-03-01 10:00:03 WARNING disk almost full\r\ratenção: x\r{\"severity\":\"warn\",\"level\":\"error\"}\n",[],""]}
+{"fn":"filter","args":["\r2026-03-01 10:00:03 WARNING disk almost full\r\ratenção: x\r{\"severity\":\"warn\",\"level\":\"error\"}\n",[1,9],""]}
+{"fn":"analyze","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rFAILED = 00\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\r    at com.example.App.run(App.java:10)\rFAIL\r\r\r{\"severity\":\"WARNING\",\"message\":\"x\"}\ratenção: x\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\n"]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rFAILED = 00\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\r    at com.example.App.run(App.java:10)\rFAIL\r\r\r{\"severity\":\"WARNING\",\"message\":\"x\"}\ratenção: x\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\n",[],""]}
+{"fn":"filter","args":["restores every line when no filter is set, and leaves the text alone\rFAIL\rFAILED = 00\r    at com.example.App.run(App.java:10)\rDebugging the failure took a day\r    at com.example.App.run(App.java:10)\rFAIL\r\r\r{\"severity\":\"WARNING\",\"message\":\"x\"}\ratenção: x\r{\"severity\":\"WARNING\",\"message\":\"x\"}\r    at com.example.App.run(App.java:10)\n",[5,5],""]}
+{"fn":"analyze","args":["| ERROR | 3 |\r\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\rvitest\r    at com.example.App.run(App.java:10)\n"]}
+{"fn":"filter","args":["| ERROR | 3 |\r\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\rvitest\r    at com.example.App.run(App.java:10)\n",[],""]}
+{"fn":"filter","args":["| ERROR | 3 |\r\r| ERROR | 3 |\r    at com.example.App.run(App.java:10)\rlevel=error msg=\"disk full\"\rlevel=error msg=\"😀\" a=1\r    at com.example.App.run(App.java:10)\r    at com.example.App.run(App.java:10)\r{\"level\":3,\"msg\":\"x\"}\rvitest\r    at com.example.App.run(App.java:10)\n",[7,9],""]}
+{"fn":"analyze","args":["10:00:00 INFO ready\r| ERROR | 3 |\rCRITICAL temperature\r\r|ERROR|\rvitest\r\r\r\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r\n"]}
+{"fn":"filter","args":["10:00:00 INFO ready\r| ERROR | 3 |\rCRITICAL temperature\r\r|ERROR|\rvitest\r\r\r\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r\n",[],""]}
+{"fn":"filter","args":["10:00:00 INFO ready\r| ERROR | 3 |\rCRITICAL temperature\r\r|ERROR|\rvitest\r\r\r\r10:00:00 INFO ready\r    at com.example.App.run(App.java:10)\rlog_level=error path=/var/log\r\n",[7,1],""]}

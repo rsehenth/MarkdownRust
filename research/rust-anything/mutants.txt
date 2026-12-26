@@ -1,0 +1,7 @@
+byte offsets | 868/868 cases match | 3372/3404 cases match
+Rust white space | 868/868 cases match | 3396/3404 cases match
+lowercase word accepted | 868/868 cases match | 3360/3404 cases match
+zero count ignored | 868/868 cases match | 3321/3404 cases match
+one more pipe field | 868/868 cases match | 3404/3404 cases match
+blank line joins record | 868/868 cases match | 3392/3404 cases match
+first duplicate key wins | 868/868 cases match | 3401/3404 cases match

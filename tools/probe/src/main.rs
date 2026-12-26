@@ -1,0 +1,220 @@
+//! Starts an application, reports when its window becomes visible, and measures the memory of
+//! its whole process tree on request. Same instrument for Electron and Tauri.
+//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+use std::collections::HashSet;
+use std::io::{BufRead, Write};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
+use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
+use windows_sys::Win32::System::Console::{GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE};
+use windows_sys::Win32::System::Environment::GetCommandLineW;
+use windows_sys::Win32::System::ProcessStatus::*;
+use windows_sys::Win32::System::StationsAndDesktops::CreateDesktopW;
+use windows_sys::Win32::System::Threading::*;
+use windows_sys::Win32::UI::WindowsAndMessaging::*;
+
+fn now_ms() -> f64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64() * 1000.0
+}
+
+/// (pid, parent, executable) for every process.
+fn processes() -> Vec<(u32, u32, String)> {
+    let mut list = Vec::new();
+    unsafe {
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        let mut entry: PROCESSENTRY32W = std::mem::zeroed();
+        entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut more = Process32FirstW(snapshot, &mut entry);
+        while more != 0 {
+            let end = entry.szExeFile.iter().position(|c| *c == 0).unwrap_or(0);
+            list.push((entry.th32ProcessID, entry.th32ParentProcessID, String::from_utf16_lossy(&entry.szExeFile[..end])));
+            more = Process32NextW(snapshot, &mut entry);
+        }
+        CloseHandle(snapshot);
+    }
+    list
+}
+
+/// The root and its descendants. Parents always start before children, so a few passes settle it.
+fn tree(root: u32) -> Vec<(u32, String)> {
+    let all = processes();
+    let mut ids = HashSet::from([root]);
+    while all.iter().filter(|(pid, parent, _)| ids.contains(parent) && ids.insert(*pid)).count() > 0 {}
+    all.into_iter().filter(|(pid, _, _)| ids.contains(pid)).map(|(pid, _, name)| (pid, name)).collect()
+}
+
+/// Private working set (never shared pages) and private commit, in bytes.
+fn memory(pid: u32) -> Option<(usize, usize)> {
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, 0, pid);
+        if handle.is_null() {
+            return None;
+        }
+        let mut counters: PROCESS_MEMORY_COUNTERS_EX2 = std::mem::zeroed();
+        let size = std::mem::size_of::<PROCESS_MEMORY_COUNTERS_EX2>() as u32;
+        counters.cb = size;
+        let ok = K32GetProcessMemoryInfo(handle, (&raw mut counters).cast(), size);
+        CloseHandle(handle);
+        (ok != 0).then_some((counters.PrivateWorkingSetSize, counters.PrivateUsage))
+    }
+}
+
+struct Search {
+    pid: u32,
+    found: HWND,
+}
+
+unsafe extern "system" fn visit(window: HWND, data: LPARAM) -> i32 {
+    let search = &mut *(data as *mut Search);
+    let mut owner = 0;
+    let mut rect: RECT = std::mem::zeroed();
+    GetWindowThreadProcessId(window, &mut owner);
+    GetWindowRect(window, &mut rect);
+    if owner == search.pid && IsWindowVisible(window) != 0 && rect.right - rect.left > 400 && rect.bottom - rect.top > 300 {
+        search.found = window;
+        return 0;
+    }
+    1
+}
+
+fn visible_window(pid: u32) -> Option<HWND> {
+    let mut search = Search { pid, found: std::ptr::null_mut() };
+    unsafe { EnumWindows(Some(visit), &raw mut search as LPARAM) };
+    (!search.found.is_null()).then_some(search.found)
+}
+
+/// Asks the window to draw itself into a 32-bit BMP. Nothing is read from the visible desktop.
+fn picture(window: HWND, path: &str) -> std::io::Result<()> {
+    use windows_sys::Win32::Graphics::Gdi::*;
+    use windows_sys::Win32::Storage::Xps::PrintWindow;
+    const PW_RENDERFULLCONTENT: u32 = 2;
+    unsafe {
+        let mut area = std::mem::zeroed();
+        GetWindowRect(window, &mut area);
+        let (width, height) = (area.right - area.left, area.bottom - area.top);
+        let screen = GetDC(std::ptr::null_mut());
+        let memory = CreateCompatibleDC(screen);
+        let bitmap = CreateCompatibleBitmap(screen, width, height);
+        let previous = SelectObject(memory, bitmap);
+        PrintWindow(window, memory, PW_RENDERFULLCONTENT);
+        SelectObject(memory, previous);
+        let mut info: BITMAPINFO = std::mem::zeroed();
+        info.bmiHeader = BITMAPINFOHEADER { biSize: 40, biWidth: width, biHeight: height, biPlanes: 1, biBitCount: 32, ..std::mem::zeroed() };
+        let mut pixels = vec![0u8; (width * height * 4) as usize];
+        GetDIBits(memory, bitmap, 0, height as u32, pixels.as_mut_ptr().cast(), &mut info, DIB_RGB_COLORS);
+        DeleteObject(bitmap);
+        DeleteDC(memory);
+        ReleaseDC(std::ptr::null_mut(), screen);
+        let mut file = b"BM".to_vec();
+        for value in [54 + pixels.len() as u32, 0, 54, 40, width as u32, height as u32, 1 | 32 << 16, 0, pixels.len() as u32, 0, 0, 0, 0] {
+            file.extend(value.to_le_bytes());
+        }
+        file.extend(pixels);
+        std::fs::write(path, file)
+    }
+}
+
+fn say(line: String) {
+    println!("{line}");
+    std::io::stdout().flush().unwrap();
+}
+
+fn kill(pid: u32) {
+    let handles: Vec<_> = tree(pid).into_iter()
+        .map(|(pid, _)| unsafe { OpenProcess(PROCESS_TERMINATE | PROCESS_SYNCHRONIZE, 0, pid) })
+        .filter(|handle| !handle.is_null())
+        .collect();
+    for handle in &handles { unsafe { TerminateProcess(*handle, 1) }; }
+    for handle in &handles { unsafe { WaitForSingleObject(*handle, 5000); CloseHandle(*handle) }; }
+}
+
+/// Runs this same command on a separate desktop, where windows cannot take the focus, receive the
+/// keyboard of the person at the computer, or cover their screen.
+fn relaunch_on_private_desktop() {
+    let name: Vec<u16> = "mc-poc\0".encode_utf16().collect();
+    unsafe {
+        const GENERIC_ALL: u32 = 0x1000_0000;
+        let desktop = CreateDesktopW(name.as_ptr(), std::ptr::null(), std::ptr::null(), 0, GENERIC_ALL, std::ptr::null());
+        assert!(!desktop.is_null(), "desktop");
+        std::env::set_var("MC_POC_ON_DESKTOP", "1");
+        let mut startup: STARTUPINFOW = std::mem::zeroed();
+        startup.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
+        startup.lpDesktop = name.as_ptr().cast_mut();
+        startup.dwFlags = STARTF_USESTDHANDLES;
+        startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+        startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+        startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+        let mut process: PROCESS_INFORMATION = std::mem::zeroed();
+        let ok = CreateProcessW(std::ptr::null(), GetCommandLineW().cast_mut(), std::ptr::null(), std::ptr::null(),
+            1, 0, std::ptr::null(), std::ptr::null(), &startup, &mut process);
+        assert!(ok != 0, "relaunch");
+        WaitForSingleObject(process.hProcess, INFINITE);
+    }
+}
+
+fn main() {
+    if std::env::var_os("MC_POC_ON_DESKTOP").is_none() {
+        return relaunch_on_private_desktop();
+    }
+    let mut args = std::env::args_os().skip(1);
+    let program = args.next().expect("program");
+    let started = now_ms();
+    let mut child = std::process::Command::new(program).args(args).spawn().expect("spawn");
+    let pid = child.id();
+    say(format!("{{\"event\":\"spawn\",\"at\":{started},\"pid\":{pid}}}"));
+    let deadline = Instant::now() + Duration::from_secs(60);
+    let window = loop {
+        if let Some(window) = visible_window(pid) {
+            break window;
+        }
+        if Instant::now() > deadline {
+            kill(pid);
+            panic!("no visible window");
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    };
+    say(format!("{{\"event\":\"visible\",\"at\":{}}}", now_ms()));
+
+    for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+        match line.as_str() {
+            "mem" => {
+                let list: Vec<String> = tree(pid).into_iter().map(|(pid, name)| match memory(pid) {
+                    Some((working, commit)) => format!("{{\"pid\":{pid},\"name\":\"{name}\",\"privateWorkingSet\":{working},\"privateBytes\":{commit}}}"),
+                    None => format!("{{\"pid\":{pid},\"name\":\"{name}\",\"error\":true}}"),
+                }).collect();
+                say(format!("{{\"event\":\"mem\",\"processes\":[{}]}}", list.join(",")));
+            }
+            line if line.starts_with("picture ") => {
+                let done = picture(window, &line[8..]).is_ok();
+                say(format!("{{\"event\":\"picture\",\"done\":{done}}}"));
+            }
+            "kill" => {
+                kill(pid);
+                say("{\"event\":\"killed\"}".into());
+                return;
+            }
+            "close" => {
+                let members = tree(pid);
+                unsafe { PostMessageW(window, WM_CLOSE, 0, 0) };
+                let begin = Instant::now();
+                let exited = loop {
+                    if child.try_wait().ok().flatten().is_some() { break true; }
+                    if begin.elapsed() > Duration::from_secs(15) { break false; }
+                    std::thread::sleep(Duration::from_millis(5));
+                };
+                let elapsed = begin.elapsed().as_millis();
+                // Helpers may outlive the root; the profile can only be reused once they are gone.
+                while begin.elapsed() < Duration::from_secs(20) {
+                    let alive = processes();
+                    if !members.iter().any(|(id, name)| alive.iter().any(|(p, _, n)| p == id && n == name)) { break; }
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                say(format!("{{\"event\":\"closed\",\"clean\":{exited},\"ms\":{elapsed}}}"));
+                return;
+            }
+            _ => {}
+        }
+    }
+    // The script ended early: leave nothing behind.
+    kill(pid);
+}

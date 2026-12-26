@@ -1,0 +1,14 @@
+[local diagnostic path omitted]
+  Cargo.toml
+  src/lib.rs
+  src/port.rs
+  index.cjs
+  .gitignore
+  README.md
+  rust-anything.json
+  build.rs
+  src/js.rs
+  src/wire.rs
+[local diagnostic path omitted]
+- Kind: napi, to port and measure in Node (record, diff, bench and gate run it there). The plan ships this unit as wasm-bindgen, which runs in browsers too: once gate passes, bridge it again with `--kind wasm --name facade-rs-wasm`, copy src/port.rs into that crate and run `refresh`; one port.rs serves both
+- Async TS functions are `async fn` in the port; the bindings return promises.
