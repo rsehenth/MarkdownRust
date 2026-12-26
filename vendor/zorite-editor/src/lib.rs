@@ -46,6 +46,7 @@ use gpui::{
 use unicode_segmentation::UnicodeSegmentation;
 
 mod a11y;
+mod blocks;
 mod markdown_syntax;
 pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 
@@ -78,6 +79,7 @@ actions!(
         SelectAll,
         Newline,
         SoftNewline,
+        InsertRowBelow,
         ExtendSelection,
         ShrinkSelection,
         Paste,
@@ -133,7 +135,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("shift-down", SelectDown, ctx),
         KeyBinding::new("enter", Newline, ctx),
         KeyBinding::new("shift-enter", SoftNewline, ctx),
-        KeyBinding::new("ctrl-enter", SoftNewline, ctx),
+        KeyBinding::new("ctrl-enter", InsertRowBelow, ctx),
         // IntelliJ's Extend / Shrink Selection keys (its macOS set; `ctrl-w`,
         // its Windows/Linux key, is the host's Close Tab).
         KeyBinding::new("alt-up", ExtendSelection, ctx),
@@ -968,6 +970,8 @@ pub struct EditorState {
     /// the wrong glyph widths and wrapped cells).
     paint_font: Option<Font>,
     is_selecting: bool,
+    /// Where Shift+Enter left the caret: what is typed there continues the same paragraph.
+    soft_break: Option<usize>,
     undo_stack: std::collections::VecDeque<Step>,
     redo_stack: Vec<Step>,
     last_edit: EditKind,
@@ -1247,6 +1251,7 @@ impl EditorState {
             font_size: px(16.),
             paint_font: None,
             is_selecting: false,
+            soft_break: None,
             undo_stack: Default::default(),
             redo_stack: Vec::new(),
             last_edit: EditKind::Other,
@@ -2413,6 +2418,9 @@ impl EditorState {
     }
 
     fn home_target(&self) -> usize {
+        if let Some(cell) = self.cell_at(self.cursor_offset()) {
+            return cell.start;
+        }
         let (row, col) = self.row_col(self.cursor_offset());
         let starts = self.line_starts();
         // Smart Home on a gutter line (list/task/quote): the marker is hidden
@@ -2445,15 +2453,19 @@ impl EditorState {
             .unwrap_or(0)
     }
 
+    fn end_target(&self) -> usize {
+        let offset = self.cursor_offset();
+        self.cell_at(offset)
+            .map_or_else(|| self.line_end(self.row_col(offset).0), |cell| cell.end)
+    }
+
     fn end(&mut self, _: &End, _: &mut Window, cx: &mut Context<Self>) {
-        let (row, _) = self.row_col(self.cursor_offset());
-        self.move_to(self.line_end(row), cx);
+        self.move_to(self.end_target(), cx);
     }
 
     fn select_end(&mut self, _: &SelectEnd, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
-        let (row, _) = self.row_col(self.cursor_offset());
-        self.select_to(self.line_end(row), cx);
+        self.select_to(self.end_target(), cx);
     }
 
     fn doc_start(&mut self, _: &DocStart, _: &mut Window, cx: &mut Context<Self>) {
@@ -2541,6 +2553,16 @@ impl EditorState {
                 cx.emit(EditorEvent::Changed);
                 return;
             }
+            if self.remove_marker(cx) {
+                return;
+            }
+            if col == 0
+                && let Some(gap) = self.paragraph_gap(off, false)
+            {
+                self.replace_range(gap, "", cx);
+                cx.emit(EditorEvent::Changed);
+                return;
+            }
             // Backspacing from the line below a property panel joins as
             // usual — but the caret would land inside the panel and reveal
             // its raw `key:: value` source. Seat the in-place form after the
@@ -2606,6 +2628,13 @@ impl EditorState {
                 cx.emit(EditorEvent::Changed);
                 return;
             }
+            if off == self.line_end(row)
+                && let Some(gap) = self.paragraph_gap(off, true)
+            {
+                self.replace_range(gap, "", cx);
+                cx.emit(EditorEvent::Changed);
+                return;
+            }
             // Mirroring backspace's property join: pulling the panel's first
             // line up would seat a raw caret in the block — open the form.
             let join_into_props = off == self.line_end(row)
@@ -2659,9 +2688,8 @@ impl EditorState {
             }
             let starts = self.line_starts();
             let end = starts.get(last + 1).map_or(self.content.len(), |&s| s - 1);
-            self.selected_range = end..end;
-            self.replace_text_in_range(None, "\n", window, cx);
-            return;
+            // Without an empty line, what is typed next would be one more row.
+            return self.change(end..end, "\n\n", 2, cx);
         }
         // Inside a property panel a raw newline would split a `key:: value`
         // line. Enter opens the panel's editor instead — the same route as a
@@ -2692,9 +2720,15 @@ impl EditorState {
                     (!empty).then(|| next_item_marker(line, indent, ordered, num, task.is_some()));
                 match cont {
                     // Empty item: clear the marker, leaving an empty line.
+                    // The text that follows must not continue the item above.
                     None => {
+                        let text = if line_start == 0 { "" } else { "\n" };
                         self.selected_range = line_start..line_end;
-                        self.replace_text_in_range(None, "", window, cx);
+                        self.replace_text_in_range(None, text, window, cx);
+                    }
+                    Some(text) if ordered => {
+                        let row = self.row_col(cursor).0;
+                        self.open_ordered_item(row, &text, num + 1, cx);
                     }
                     Some(text) => self.replace_text_in_range(None, &text, window, cx),
                 }
@@ -2717,7 +2751,7 @@ impl EditorState {
                 return;
             }
         }
-        self.replace_text_in_range(None, "\n", window, cx);
+        self.open_block(cx);
     }
 
     /// The list item a continuation line belongs to: walking up, the first
@@ -2786,6 +2820,9 @@ impl EditorState {
     /// Elsewhere it's a plain newline.
     fn soft_newline(&mut self, _: &SoftNewline, window: &mut Window, cx: &mut Context<Self>) {
         let start = self.selected_range.start;
+        if self.cell_at(start).is_some() {
+            return self.replace_text_in_range(None, "<br/>", window, cx);
+        }
         let line_start = self.content[..start].rfind('\n').map_or(0, |i| i + 1);
         let line_end = self.content[line_start..]
             .find('\n')
@@ -2799,6 +2836,7 @@ impl EditorState {
             None => line[..line.len() - line.trim_start_matches([' ', '\t']).len()].to_string(),
         };
         self.replace_text_in_range(None, &format!("\n{indent}"), window, cx);
+        self.soft_break = Some(self.cursor_offset());
     }
 
     /// Typing a pairing character over a one-line selection wraps it instead
@@ -2852,7 +2890,7 @@ impl EditorState {
     fn toggle_wrap_pair(&mut self, open: &str, close: &str, cx: &mut Context<Self>) {
         self.trim_dangling_tags();
         let sel = self.selected_range.clone();
-        if sel.start >= sel.end {
+        if sel.start >= sel.end || self.crosses_cells(&sel) {
             return;
         }
         let (ol, cl) = (open.len(), close.len());
@@ -5820,12 +5858,17 @@ impl EntityInputHandler for EditorState {
             .map(|r| self.range_from_utf16(r))
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
+        let fitted = self.fit_text(&range, new_text);
+        let (new_text, typed) = match &fitted {
+            Some((text, typed)) => (text.as_str(), typed.clone()),
+            None => (new_text, 0..new_text.len()),
+        };
         // Report what this edit replaced (see `last_replaced`) — the fact a
         // diff can't reconstruct when the selection starts with the typed char.
         self.last_replaced =
             (range.start < range.end).then(|| self.content[range.clone()].to_string());
         self.edit(&range, new_text);
-        let caret = range.start + new_text.len();
+        let caret = range.start + typed.end;
         self.selected_range = caret..caret;
         self.selection_reversed = false;
         self.marked_range = None;
@@ -5853,9 +5896,15 @@ impl EntityInputHandler for EditorState {
             .map(|r| self.range_from_utf16(r))
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
+        let fitted = self.fit_text(&range, new_text);
+        let (new_text, typed) = match &fitted {
+            Some((text, typed)) => (text.as_str(), typed.clone()),
+            None => (new_text, 0..new_text.len()),
+        };
         self.edit(&range, new_text);
+        let (start, composed) = (range.start + typed.start, &new_text[typed.clone()]);
         self.marked_range =
-            (!new_text.is_empty()).then(|| range.start..range.start + new_text.len());
+            (!composed.is_empty()).then(|| range.start + typed.start..range.start + typed.end);
         // The selection inside a composition counts UTF-16 units from the start
         // of `new_text`, not of the document (Windows sends the IME caret this
         // way; AppKit's `setMarkedText` defines it so too). Converting it
@@ -5865,11 +5914,10 @@ impl EntityInputHandler for EditorState {
         self.selected_range = new_selected_range_utf16
             .as_ref()
             .map(|r| {
-                range.start + utf16_to_byte(new_text, r.start)
-                    ..range.start + utf16_to_byte(new_text, r.end)
+                start + utf16_to_byte(composed, r.start)..start + utf16_to_byte(composed, r.end)
             })
             .unwrap_or_else(|| {
-                let caret = range.start + new_text.len();
+                let caret = range.start + typed.end;
                 caret..caret
             });
         self.remap_diagnostics(&range, new_text.len());
@@ -6010,6 +6058,13 @@ impl Render for EditorState {
             .on_action(cx.listener(Self::select_all))
             .on_action(cx.listener(Self::newline))
             .on_action(cx.listener(Self::soft_newline))
+            .on_action(cx.listener(|e, _: &InsertRowBelow, window, cx| {
+                if e.caret_in_table() {
+                    e.insert_table_row(true, cx);
+                } else {
+                    e.soft_newline(&SoftNewline, window, cx);
+                }
+            }))
             .on_action(cx.listener(Self::extend_selection))
             .on_action(cx.listener(Self::shrink_selection))
             .on_key_down(cx.listener(Self::surround_on_type))
@@ -7898,6 +7953,52 @@ mod tests {
                 }
             })
             .unwrap();
+    }
+
+    /// Text with `|` as the caret, or a selection between two of them.
+    fn after(
+        cx: &mut gpui::TestAppContext,
+        text: &str,
+        act: impl FnOnce(&mut EditorState, &mut gpui::Window, &mut gpui::Context<EditorState>) + 'static,
+    ) -> String {
+        let window = cx.add_window(EditorState::new);
+        let parts: Vec<String> = text.split('^').map(str::to_owned).collect();
+        let (start, end) = (parts[0].len(), parts[..parts.len() - 1].concat().len());
+        let text = parts.concat();
+        window
+            .update(cx, |e, window, cx| {
+                e.set_markdown_style(crate::markdown_syntax::tests::test_style(), cx);
+                e.set_text(text.clone(), cx);
+                e.selected_range = start..end;
+                act(e, window, cx);
+                let mut shown = e.content.clone();
+                shown.insert(e.selected_range.end, '^');
+                e.undo(&Undo, window, cx);
+                assert_eq!(e.content, text, "one undo brings the text back");
+                shown
+            })
+            .unwrap()
+    }
+
+    #[gpui::test]
+    fn typing_never_breaks_the_block_around_it(cx: &mut gpui::TestAppContext) {
+        let mut typed = |text: &str, new: &'static str| {
+            after(cx, text, move |e, window, cx| {
+                e.replace_text_in_range(None, new, window, cx)
+            })
+        };
+        assert_eq!(typed("one\n^\ntwo", "x"), "one\n\nx^\n\ntwo");
+        assert_eq!(typed("- a\n\n^", "x"), "- a\n\nx^");
+        assert_eq!(typed("```\na\n^\nb\n```", "x"), "```\na\nx^\nb\n```");
+        let table = "| A | B |\n| - | - |\n";
+        assert_eq!(typed(&format!("{table}| a^ | b |"), "|"), format!("{table}| a\\|^ | b |"));
+        assert_eq!(typed(&format!("{table}| a^ | b |"), "x\ny"), format!("{table}| ax y^ | b |"));
+        // A selection across cells keeps the borders.
+        assert_eq!(typed(&format!("{table}| a^a | b^b |"), "x"), format!("{table}| ax^ | b |"));
+        assert_eq!(
+            typed(&format!("{table}| a^a | b |\n| c | d^d |"), ""),
+            format!("{table}| a^ |  |\n|  | d |")
+        );
     }
 
     #[gpui::test]
