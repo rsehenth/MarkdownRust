@@ -39,7 +39,7 @@ impl EditorState {
         let sx = self.table_sx(
             table_header_row(t, row),
             total,
-            bounds.size.width - px(TABLE_GUTTER),
+            bounds.size.width - px(TABLE_INDENT),
         );
         table_left_x(bounds.origin.x, bounds.size.width, total, sx, t.rtl)
     }
@@ -103,7 +103,7 @@ impl EditorState {
             return;
         }
         let total: Pixels = t.col_widths.iter().copied().sum();
-        let avail = bounds.size.width - px(TABLE_GUTTER);
+        let avail = bounds.size.width - px(TABLE_INDENT);
         if total <= avail {
             if dbg {
                 eprintln!("wheel: fits total={total:?} avail={avail:?}");
@@ -126,7 +126,7 @@ impl EditorState {
         let bounds = self.last_bounds.as_ref()?;
         // Hover bands start at the left gutter and extend a header's band up into the
         // top gutter, so moving onto a delete handle keeps its cell "hovered".
-        let gutter_left = bounds.left();
+        let gutter_left = bounds.left() - px(TABLE_GUTTER);
         if pos.x < gutter_left {
             return None;
         }
@@ -202,7 +202,7 @@ impl EditorState {
         }
         let bounds = self.last_bounds.as_ref()?;
         let rel = point(
-            position.x - bounds.left() - px(TABLE_GUTTER),
+            position.x - bounds.left() - px(TABLE_INDENT),
             position.y - bounds.top(),
         );
         let mut row = self.wrapped.len() - 1;
@@ -245,10 +245,9 @@ impl EditorState {
         // A click in a spanned trailing column lands in the short row's last cell.
         let cell = cell.min(t.cells.len().saturating_sub(1));
         let cx = col_offset(&t.col_widths, t.cells.len(), cell, t.rtl);
-        let content = t.cells.get(cell)?;
         let cw = cell_span_width(&t.col_widths, t.cells.len(), cell);
-        let cf = cell_font(&font, t.is_header);
-        let full_w = measure_width(window, content, &cf, font_size);
+        let view = t.view(cell, &font, Hsla::default());
+        let full_w = shape_cell(window, &view, font_size, None).map_or(px(0.), |l| l.width());
         let avail = (cw - pad * 2.).max(px(8.));
         // Alignment shifts only unwrapped content (a wrapped cell fills its width).
         let align_off = if full_w > avail {
@@ -270,7 +269,7 @@ impl EditorState {
             (rel.x - cx - pad - align_off).max(px(0.)),
             rel.y - self.line_tops[row] - pad_y,
         );
-        let in_cell = cell_offset_for_point(content, target, avail, &cf, font_size, window);
+        let in_cell = cell_offset_for_point(&view, target, avail, font_size, window);
         Some(self.line_starts()[row] + t.cell_ranges.get(cell)?.start + in_cell)
     }
 
@@ -352,7 +351,7 @@ impl EditorState {
         let cell_end = starts[row] + t.cell_ranges[cell].end;
         if dir > 0 {
             if cur < cell_end {
-                return Some(self.next_boundary(cur).min(cell_end));
+                return Some(self.next_visible_boundary(cur).min(cell_end));
             }
             if cell + 1 < t.cell_ranges.len() {
                 return Some(starts[row] + t.cell_ranges[cell + 1].start);
@@ -370,7 +369,7 @@ impl EditorState {
             None
         } else {
             if cur > cell_start {
-                return Some(self.previous_boundary(cur).max(cell_start));
+                return Some(self.prev_visible_boundary(cur).max(cell_start));
             }
             if cell > 0 {
                 return Some(starts[row] + t.cell_ranges[cell - 1].end);
@@ -791,8 +790,9 @@ impl EditorState {
             window,
             &font,
             self.font_size,
-            Hsla::default(),
             None,
+            None,
+            self.markdown_style.as_ref(),
         );
         let Some(&w) = natural.get(col) else {
             return;
@@ -960,8 +960,9 @@ impl EditorState {
 }
 
 /// Content-fit column widths for a table region (W4c): each column sized to its
-/// widest cell (header measured bold) + padding, with a minimum. A table wider
-/// than the viewport is NOT scaled down — it scrolls horizontally in place.
+/// widest cell (header measured bold) + padding, with a minimum. In a table wider
+/// than `avail` the columns with long texts wrap, down to their longest word; past
+/// that it scrolls horizontally in place.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn table_column_widths(
     lines: &[&str],
@@ -969,8 +970,9 @@ pub(crate) fn table_column_widths(
     window: &mut Window,
     base_font: &Font,
     font_size: Pixels,
-    color: Hsla,
+    avail: Option<Pixels>,
     col_resize: Option<TableColResize>,
+    md: Option<&SyntaxStyle>,
 ) -> Vec<Pixels> {
     // Reader parity: a row with MORE cells than the header widens the grid —
     // extra columns render (the short rows' last cells span the remainder)
@@ -986,6 +988,7 @@ pub(crate) fn table_column_widths(
         .max(1);
     let pad = px(TABLE_CELL_PAD);
     let mut widths = vec![px(0.); cols];
+    let mut least = widths.clone();
     for li in region.lines.clone() {
         if li == region.lines.start + 1 {
             continue; // skip the |---| separator
@@ -999,32 +1002,28 @@ pub(crate) fn table_column_widths(
             if cell.is_empty() {
                 continue;
             }
-            let mut font = base_font.clone();
-            if header {
-                font.weight = gpui::FontWeight::BOLD;
-            }
-            let run = TextRun {
-                len: cell.len(),
-                font,
-                color,
-                background_color: None,
-                underline: None,
-                strikethrough: None,
+            let view = CellView::new(cell, base_font, Hsla::default(), header, None, md);
+            let Some(line) = shape_cell(window, &view, font_size, None) else {
+                continue;
             };
-            let w = window
-                .text_system()
-                .shape_line(
-                    SharedString::from(cell.to_string()),
-                    font_size,
-                    &[run],
-                    None,
-                )
-                .width();
-            widths[c] = widths[c].max(w + pad * 2.);
+            widths[c] = widths[c].max(line.width() + pad * 2.);
+            if avail.is_some() {
+                let mut from = 0;
+                for word in view.text.split(' ') {
+                    let x = |at| line.unwrapped_layout.x_for_index(at);
+                    let word_width = x(from + word.len()) - x(from);
+                    least[c] = least[c].max(word_width + pad * 2.);
+                    from += word.len() + 1;
+                }
+            }
         }
     }
-    for w in &mut widths {
+    for w in widths.iter_mut().chain(&mut least) {
         *w = (*w).max(px(48.));
+    }
+    // One pixel more than the text, so that rounding never wraps the longest word.
+    if let Some(avail) = avail.filter(|_| region.col_widths_attr.is_none()) {
+        fit_columns(&mut widths, &least, avail - px(1.));
     }
     // Explicit widths — the marker's `cols=` list (drag-to-resize persisted),
     // then the live drag — override the measurement (floored so a column can't
@@ -1039,60 +1038,134 @@ pub(crate) fn table_column_widths(
     {
         widths[r.col] = px(r.width.max(24.));
     }
-    // No scale-to-fit: a table wider than the viewport keeps its natural
-    // columns and scrolls horizontally in place (Cditor-style) — see
-    // `EditorState::table_scroll_x`.
     widths
+}
+
+/// Narrows the widest columns first, none below its `least`, until all fit in `avail`.
+pub(crate) fn fit_columns(widths: &mut [Pixels], least: &[Pixels], avail: Pixels) {
+    let total: Pixels = widths.iter().copied().sum();
+    if total <= avail {
+        return;
+    }
+    if least.iter().copied().sum::<Pixels>() >= avail {
+        widths.copy_from_slice(least);
+        return;
+    }
+    // The width that no column passes: found by halving, since each column answers differently.
+    let at = |limit: Pixels| {
+        let columns = widths.iter().zip(least);
+        columns
+            .map(|(w, l)| (*w).min(limit).max(*l))
+            .collect::<Vec<_>>()
+    };
+    let (mut low, mut high) = (px(0.), total);
+    for _ in 0..24 {
+        let middle = (low + high) / 2.;
+        if at(middle).iter().copied().sum::<Pixels>() <= avail {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    let fitted = at(low);
+    widths.copy_from_slice(&fitted);
 }
 
 /// Horizontal inset (px) of a table cell's text from its column's left edge.
 pub(crate) const TABLE_CELL_PAD: f32 = 10.;
-/// Left indent for tables, so per-row delete "−" handles sit in a gutter beside the
-/// grid instead of over the first cell (issue #16).
-pub(crate) const TABLE_GUTTER: f32 = 22.;
+/// Space above and below a table, where the handles of its columns appear.
+pub(crate) const TABLE_GUTTER: f32 = 12.;
+/// Left indent for tables: none, so that they line up with the text. The row handles
+/// appear in the margin of the page.
+pub(crate) const TABLE_INDENT: f32 = 0.;
 
-/// The font a table cell is rendered with — bold in the header row.
-fn cell_font(font: &Font, is_header: bool) -> Font {
-    let mut f = font.clone();
-    if is_header {
-        f.weight = gpui::FontWeight::BOLD;
-    }
-    f
+/// A cell as it is shown: its text without the hidden markers, and where each byte
+/// of it is in the source.
+pub(crate) struct CellView {
+    pub(crate) text: SharedString,
+    runs: Vec<TextRun>,
+    map: Vec<usize>,
 }
 
-/// Shape a table cell's `content` into a single (unwrapped) line, for exact
-/// caret / hit-test geometry that matches the kerned glyphs `paint_table_row`
-/// renders (measuring prefixes in isolation drifts by their kerning).
+impl CellView {
+    pub(crate) fn new(
+        source: &str,
+        font: &Font,
+        color: Hsla,
+        header: bool,
+        caret: Option<usize>,
+        md: Option<&SyntaxStyle>,
+    ) -> Self {
+        let mut font = font.clone();
+        if header {
+            font.weight = gpui::FontWeight::BOLD;
+        }
+        if let Some(md) = md {
+            let (text, runs, map) = markdown_syntax::cell_runs(source, &font, color, caret, md);
+            return Self {
+                text: text.into(),
+                runs,
+                map,
+            };
+        }
+        let run = TextRun {
+            len: source.len(),
+            font,
+            color,
+            background_color: None,
+            underline: None,
+            strikethrough: None,
+        };
+        let runs = if source.is_empty() {
+            Vec::new()
+        } else {
+            vec![run]
+        };
+        Self {
+            text: source.to_owned().into(),
+            runs,
+            map: (0..=source.len()).collect(),
+        }
+    }
+
+    fn shown(&self, source: usize) -> usize {
+        self.map
+            .partition_point(|&at| at < source)
+            .min(self.text.len())
+    }
+}
+
+impl TableRow {
+    pub(crate) fn view(&self, cell: usize, font: &Font, color: Hsla) -> CellView {
+        let source = self.cells.get(cell).map_or("", |cell| cell.as_ref());
+        let range = self.cell_ranges.get(cell);
+        let caret = self
+            .caret
+            .zip(range)
+            .filter(|(at, range)| range.start <= *at && *at <= range.end);
+        let caret = caret.map(|(at, range)| at - range.start);
+        CellView::new(
+            source,
+            font,
+            color,
+            self.is_header,
+            caret,
+            self.md.as_deref(),
+        )
+    }
+}
+
+/// Shape a table cell into a line, for exact caret / hit-test geometry that matches the
+/// kerned glyphs `paint_table_row` renders (measuring prefixes in isolation drifts by
+/// their kerning).
 fn shape_cell(
     window: &mut Window,
-    content: &str,
-    font: &Font,
+    view: &CellView,
     font_size: Pixels,
     wrap: Option<Pixels>,
-    color: Hsla,
 ) -> Option<WrappedLine> {
-    let run = TextRun {
-        len: content.len(),
-        font: font.clone(),
-        color,
-        background_color: None,
-        underline: None,
-        strikethrough: None,
-    };
-    let runs: &[TextRun] = if content.is_empty() {
-        &[]
-    } else {
-        std::slice::from_ref(&run)
-    };
-    window
-        .text_system()
-        .shape_text(
-            SharedString::from(content.to_string()),
-            font_size,
-            runs,
-            wrap,
-            None,
-        )
+    let text = window.text_system().clone();
+    text.shape_text(view.text.clone(), font_size, &view.runs, wrap, None)
         .ok()?
         .into_iter()
         .next()
@@ -1115,11 +1188,11 @@ pub(crate) struct TableThumb {
 /// The table content's LEFT x, given the note column's `origin`/`width`, the
 /// table's `total` width and its already-clamped horizontal scroll `sx`.
 ///
-/// LTR sits `TABLE_GUTTER` in from the left edge (the row handles live in that
+/// LTR sits `TABLE_INDENT` in from the left edge (the row handles live in that
 /// gutter) and scrolls leftward. An RTL table mirrors it (#66): the grid hugs
 /// the RIGHT edge with the gutter on the other side — the reader's
 /// `.mr(22).ml_auto()` — and its scroll reveals content to the left. Either
-/// way the visible band is `TABLE_GUTTER` narrower than the note column, so
+/// way the visible band is `TABLE_INDENT` narrower than the note column, so
 /// [`EditorState::table_sx`]'s clamp is direction-agnostic.
 ///
 /// The single source for every x on a table: paint, hit-tests, the caret,
@@ -1133,9 +1206,9 @@ pub(crate) fn table_left_x(
     rtl: bool,
 ) -> Pixels {
     if rtl {
-        origin + width - px(TABLE_GUTTER) - total + sx
+        origin + width - px(TABLE_INDENT) - total + sx
     } else {
-        origin + px(TABLE_GUTTER) - sx
+        origin + px(TABLE_INDENT) - sx
     }
 }
 
@@ -1144,9 +1217,9 @@ pub(crate) fn table_left_x(
 /// wide table's selection highlight.
 pub(crate) fn table_visible_band(origin: Pixels, width: Pixels, rtl: bool) -> (Pixels, Pixels) {
     if rtl {
-        (origin, origin + width - px(TABLE_GUTTER))
+        (origin, origin + width - px(TABLE_INDENT))
     } else {
-        (origin + px(TABLE_GUTTER), origin + width)
+        (origin + px(TABLE_INDENT), origin + width)
     }
 }
 
@@ -1188,25 +1261,27 @@ pub(crate) fn cell_span_width(col_widths: &[Pixels], cells_len: usize, c: usize)
 
 pub(crate) fn table_row_wrap_rows(
     window: &mut Window,
-    cells: &[SharedString],
-    col_widths: &[Pixels],
-    is_header: bool,
+    t: &TableRow,
     font: &Font,
     font_size: Pixels,
 ) -> usize {
     let pad = px(TABLE_CELL_PAD);
-    let cf = cell_font(font, is_header);
     let mut rows = 1;
-    for (c, cell) in cells.iter().enumerate() {
+    for (c, cell) in t.cells.iter().enumerate() {
         if cell.is_empty() {
             continue;
         }
-        let cw = cell_span_width(col_widths, cells.len(), c);
+        let cw = cell_span_width(&t.col_widths, t.cells.len(), c);
         if cw == px(0.) {
             continue;
         }
         let avail = (cw - pad * 2.).max(px(8.));
-        if let Some(wl) = shape_cell(window, cell, &cf, font_size, Some(avail), Hsla::default()) {
+        if let Some(wl) = shape_cell(
+            window,
+            &t.view(c, font, Hsla::default()),
+            font_size,
+            Some(avail),
+        ) {
             rows = rows.max(wl.wrap_boundaries().len() + 1);
         }
     }
@@ -1243,30 +1318,23 @@ pub(crate) fn table_caret_pos(
     let in_cell = col.saturating_sub(range.start).min(content.len());
     let cell_x = left + col_offset(&t.col_widths, t.cell_ranges.len(), cell, t.rtl);
     let cw = cell_span_width(&t.col_widths, t.cell_ranges.len(), cell);
-    // The header is bold, so shape with the bold font or the caret lands left of
-    // the (wider) bold glyphs; position_for_index gives the exact kerned x — and,
-    // shaped at the cell's width, the wrap row's y for drag-narrowed columns.
-    let cf = cell_font(font, t.is_header);
+    // Shaped as painted: position_for_index gives the exact kerned x and the wrap
+    // row's y.
+    let view = t.view(cell, font, Hsla::default());
+    let shown = view.shown(in_cell);
     let line_h = font_size * LINE_HEIGHT_RATIO;
     let avail = (cw - pad * 2.).max(px(8.));
-    let wl = shape_cell(
-        window,
-        content,
-        &cf,
-        font_size,
-        Some(avail),
-        Hsla::default(),
-    )?;
-    let mut pos = wl.position_for_index(in_cell, line_h).unwrap_or_default();
+    let wl = shape_cell(window, &view, font_size, Some(avail))?;
+    let mut pos = wl.position_for_index(shown, line_h).unwrap_or_default();
     let wrapped = !wl.wrap_boundaries().is_empty();
     // A cell holding right-to-left text needs the same index↔x map the rest of
     // the editor uses: gpui's `position_for_index` collapses every offset in an
     // RTL run onto one x, which is a caret that won't move through the word.
     // Only an unwrapped cell can use it — a map's x's run along the single
     // pre-wrap line (same limit as elsewhere).
-    if !wrapped && zorite_markdown::syntax::contains_rtl(content) {
-        let map = gpui_bidi::shaped::map_of_wrapped(&wl, content.len());
-        pos.x = px(map.x_for_index(in_cell));
+    if !wrapped && zorite_markdown::syntax::contains_rtl(&view.text) {
+        let map = gpui_bidi::shaped::map_of_wrapped(&wl, view.text.len());
+        pos.x = px(map.x_for_index(shown));
     }
     let full_w = wl.width();
     // Alignment shifts only unwrapped content (a wrapped cell fills its width).
@@ -1282,32 +1350,25 @@ pub(crate) fn table_caret_pos(
     Some((cell_x + pad + align_off + pos.x, pos.y, cell, in_cell))
 }
 
-/// The byte offset within `content` whose rendered x (from the text's left edge)
+/// The byte offset within the cell's source whose rendered x (from the text's left edge)
 /// is closest to `target` — hit-tests a click inside a table cell, using the
 /// shaped line so it matches the kerned glyphs.
 fn cell_offset_for_point(
-    content: &str,
+    view: &CellView,
     target: Point<Pixels>,
     wrap: Pixels,
-    font: &Font,
     font_size: Pixels,
     window: &mut Window,
 ) -> usize {
     let line_h = font_size * LINE_HEIGHT_RATIO;
-    let Some(wl) = shape_cell(
-        window,
-        content,
-        font,
-        font_size,
-        Some(wrap),
-        Hsla::default(),
-    ) else {
+    let Some(wl) = shape_cell(window, view, font_size, Some(wrap)) else {
         return 0;
     };
-    if wl.wrap_boundaries().is_empty() && zorite_markdown::syntax::contains_rtl(content) {
+    let source = |shown: usize| view.map.get(shown).copied().unwrap_or(0);
+    if wl.wrap_boundaries().is_empty() && zorite_markdown::syntax::contains_rtl(&view.text) {
         // Same reason as the caret above, in reverse.
-        let map = gpui_bidi::shaped::map_of_wrapped(&wl, content.len());
-        return map.index_for_x(f32::from(target.x));
+        let map = gpui_bidi::shaped::map_of_wrapped(&wl, view.text.len());
+        return source(map.index_for_x(f32::from(target.x)));
     }
     match wl.closest_index_for_position(
         point(
@@ -1316,7 +1377,7 @@ fn cell_offset_for_point(
         ),
         line_h,
     ) {
-        Ok(i) | Err(i) => i,
+        Ok(i) | Err(i) => source(i),
     }
 }
 
@@ -1370,10 +1431,6 @@ pub(crate) fn paint_table_row(
         window.paint_quad(fill(Bounds::new(origin, size(table_w, thick)), t.border));
     }
     let pad = px(TABLE_CELL_PAD);
-    let mut cell_font = font.clone();
-    if t.is_header {
-        cell_font.weight = gpui::FontWeight::BOLD;
-    }
     for (c, &cw) in t.col_widths.iter().enumerate() {
         let x = origin.x + col_offset(&t.col_widths, t.cells.len(), c, t.rtl);
         // Inner cell separator at the left of every cell except the first (Grid
@@ -1388,16 +1445,15 @@ pub(crate) fn paint_table_row(
                 t.border,
             ));
         }
-        if let Some(cell) = t.cells.get(c).filter(|s| !s.is_empty()) {
+        if t.cells.get(c).is_some_and(|s| !s.is_empty()) {
             // Shaped at the cell's width so a drag-narrowed column word-wraps
             // (the row height already reserves the wrap rows). Top-anchored at
             // the single-line pad, not centered — wraps grow downward. A short
             // row's last cell spans the remaining columns.
             let cw = cell_span_width(&t.col_widths, t.cells.len(), c);
             let avail = (cw - pad * 2.).max(px(8.));
-            if let Some(shaped) =
-                shape_cell(window, cell, &cell_font, font_size, Some(avail), color)
-            {
+            let view = t.view(c, font, color);
+            if let Some(shaped) = shape_cell(window, &view, font_size, Some(avail)) {
                 let align = match t.aligns.get(c) {
                     Some(markdown_syntax::Align::Center) => gpui::TextAlign::Center,
                     Some(markdown_syntax::Align::Right) => gpui::TextAlign::Right,
@@ -1406,6 +1462,17 @@ pub(crate) fn paint_table_row(
                     _ if t.rtl => gpui::TextAlign::Right,
                     _ => gpui::TextAlign::Left,
                 };
+                let _ = shaped.paint_background(
+                    point(x + pad, origin.y + px(6.)),
+                    line_h,
+                    align,
+                    Some(Bounds::new(
+                        point(x + pad, origin.y + px(6.)),
+                        size(avail, (row_h - px(12.)).max(line_h)),
+                    )),
+                    window,
+                    cx,
+                );
                 let _ = shaped.paint(
                     point(x + pad, origin.y + px(6.)),
                     line_h,

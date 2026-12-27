@@ -67,17 +67,42 @@ fn hash(value: impl Hash) -> u64 {
 }
 
 /// Describes a line that is not under the caret; `caret` shows the markers around it, as on screen.
-fn describe(line: &str, kind: Kind, number: (u32, usize), caret: Option<usize>, editor: &EditorState) -> Line {
+fn describe(
+    line: &str,
+    kind: Kind,
+    number: (u32, usize),
+    caret: Option<usize>,
+    editor: &EditorState,
+) -> Line {
     let whole = |text: &str, from: usize| (text.to_owned(), (from..=from + text.len()).collect());
-    let Some(style) = editor.markdown_style.as_ref().filter(|_| kind != Kind::Code) else {
-        return Line { kind, parts: vec![whole(line, 0)] };
+    let Some(style) = editor
+        .markdown_style
+        .as_ref()
+        .filter(|_| kind != Kind::Code)
+    else {
+        return Line {
+            kind,
+            parts: vec![whole(line, 0)],
+        };
     };
     if matches!(kind, Kind::Cell { .. }) {
         let cells = syntax::table_cell_ranges(line);
-        return Line { kind, parts: cells.into_iter().map(|cell| whole(&line[cell.clone()], cell.start)).collect() };
+        return Line {
+            kind,
+            parts: cells
+                .into_iter()
+                .map(|cell| whole(&line[cell.clone()], cell.start))
+                .collect(),
+        };
     }
     let (prefix, kind) = if let Some((length, _, checked)) = syntax::task_prefix(line) {
-        (Some((length, if checked { "\u{2611} " } else { "\u{2610} " }.to_owned())), Kind::Item)
+        (
+            Some((
+                length,
+                if checked { "\u{2611} " } else { "\u{2610} " }.to_owned(),
+            )),
+            Kind::Item,
+        )
     } else if let Some((length, _, ordered, _)) = syntax::list_prefix(line) {
         let marker = if ordered {
             zorite_markdown::syntax::ordered_marker(number.1, number.0)
@@ -93,7 +118,11 @@ fn describe(line: &str, kind: Kind, number: (u32, usize), caret: Option<usize>, 
     // With the caret inside the prefix the screen shows the source marker.
     let prefix = prefix.filter(|(length, _)| caret.is_none_or(|caret| caret >= *length));
     let hidden = prefix.as_ref().map_or(0, |(length, _)| *length);
-    let revealed = if prefix.is_none() { caret.map_or(0, |_| line.len()) } else { 0 };
+    let revealed = if prefix.is_none() {
+        caret.map_or(0, |_| line.len())
+    } else {
+        0
+    };
     let (body, _, map) = syntax::hidden_runs(
         line,
         &Font::default(),
@@ -102,7 +131,11 @@ fn describe(line: &str, kind: Kind, number: (u32, usize), caret: Option<usize>, 
         &editor.diagnostic_style,
         None,
         caret,
-        if syntax::line_heading_level(line).is_some() { 0 } else { revealed },
+        if syntax::line_heading_level(line).is_some() {
+            0
+        } else {
+            revealed
+        },
         hidden,
         false,
         style,
@@ -124,9 +157,15 @@ fn describe(line: &str, kind: Kind, number: (u32, usize), caret: Option<usize>, 
         let mut offsets = vec![0; label.len()];
         offsets.extend(open + 2..=close);
         *offsets.last_mut().unwrap() = line.len();
-        return Line { kind, parts: vec![(label + &line[open + 2..close], offsets)] };
+        return Line {
+            kind,
+            parts: vec![(label + &line[open + 2..close], offsets)],
+        };
     }
-    Line { kind, parts: vec![(text, offsets)] }
+    Line {
+        kind,
+        parts: vec![(text, offsets)],
+    }
 }
 
 /// The kind of each line, or `None` for a line that is not displayed at all.
@@ -140,7 +179,8 @@ fn kinds(editor: &EditorState, lines: &[&str]) -> Vec<Option<Kind>> {
             Some(if fence || scan.fence_odd.get(row) == Some(&true) {
                 Kind::Code
             } else {
-                syntax::line_heading_level(line).map_or(Kind::Text, |(level, _)| Kind::Heading(level))
+                syntax::line_heading_level(line)
+                    .map_or(Kind::Text, |(level, _)| Kind::Heading(level))
             })
         })
         .collect();
@@ -155,7 +195,10 @@ fn kinds(editor: &EditorState, lines: &[&str]) -> Vec<Option<Kind>> {
     for table in &scan.tables {
         let rows = table.lines.clone();
         set(rows.clone(), Some(Kind::Cell { header: false }));
-        set(rows.start..rows.start + 1, Some(Kind::Cell { header: true }));
+        set(
+            rows.start..rows.start + 1,
+            Some(Kind::Cell { header: true }),
+        );
         set(rows.start + 1..rows.start + 2, None);
     }
     for section in syntax::heading_fold_regions(&editor.content, &editor.folded_headings) {
@@ -186,7 +229,11 @@ pub(crate) fn capture(
     // Lines before and after the edited ones keep their description.
     let old = std::mem::take(&mut state.lines);
     let keys: Vec<u64> = (0..lines.len()).map(key).collect();
-    let same = keys.iter().zip(&old).take_while(|(key, old)| **key == old.0).count();
+    let same = keys
+        .iter()
+        .zip(&old)
+        .take_while(|(key, old)| **key == old.0)
+        .count();
     let tail = keys[same..].iter().rev().zip(old[same..].iter().rev());
     let same_end = tail.take_while(|(key, old)| **key == old.0).count();
     let shift = old.len() as isize - lines.len() as isize;
@@ -200,7 +247,8 @@ pub(crate) fn capture(
                 old[(row as isize + shift) as usize].1.clone()
             } else {
                 let caret = caret.filter(|(at, _)| *at == row).map(|(_, column)| column);
-                kinds[row].map(|kind| Rc::new(describe(lines[row], kind, number(row), caret, editor)))
+                kinds[row]
+                    .map(|kind| Rc::new(describe(lines[row], kind, number(row), caret, editor)))
             };
             (key, line)
         })
@@ -211,7 +259,17 @@ pub(crate) fn capture(
     for (row, line) in lines.iter().enumerate() {
         if let Some(described) = state.lines[row].1.clone() {
             let last_row = row + 1 == lines.len();
-            push_line(&mut runs, row, start, line.len(), &described, last_row, layout, bounds, scale);
+            push_line(
+                &mut runs,
+                row,
+                start,
+                line.len(),
+                &described,
+                last_row,
+                layout,
+                bounds,
+                scale,
+            );
         }
         start += line.len() + 1;
     }
@@ -245,7 +303,9 @@ fn push_line(
     let inset = row_inset(
         layout.backgrounds.get(row).copied().flatten(),
         layout.marks.get(row).copied().flatten(),
-    ) + bidi.and_then(|bidi| bidi.shifts.first().copied()).unwrap_or_default();
+    ) + bidi
+        .and_then(|bidi| bidi.shifts.first().copied())
+        .unwrap_or_default();
     let count = line.parts.len();
     for (part, (text, map)) in line.parts.iter().enumerate() {
         let last_part = part + 1 == count;
@@ -258,8 +318,15 @@ fn push_line(
             body.and_then(|wrapped| line_pos(wrapped, bidi, byte.saturating_sub(prefix), height))
         };
         let (cell_left, cell_width) = table.map_or((px(0.), bounds.size.width), |table| {
-            let left = table.col_widths.iter().take(part).fold(px(0.), |sum, width| sum + *width);
-            (left, table.col_widths.get(part).copied().unwrap_or_default())
+            let left = table
+                .col_widths
+                .iter()
+                .take(part)
+                .fold(px(0.), |sum, width| sum + *width);
+            (
+                left,
+                table.col_widths.get(part).copied().unwrap_or_default(),
+            )
         });
         let mut characters: Vec<(&str, usize)> = text
             .grapheme_indices(true)
@@ -267,7 +334,8 @@ fn push_line(
             .flat_map(|(at, grapheme)| {
                 let split = grapheme.len() > RUN_CHARACTERS;
                 let characters = grapheme.char_indices().filter(move |_| split);
-                let characters = characters.map(move |(i, c)| (&grapheme[i..i + c.len_utf8()], at + i));
+                let characters =
+                    characters.map(move |(i, c)| (&grapheme[i..i + c.len_utf8()], at + i));
                 characters.chain((!split).then_some((grapheme, at)))
             })
             .collect();
@@ -289,7 +357,13 @@ fn push_line(
                 x0: pixels(bounds.left() + inset + cell_left),
                 x1: pixels(bounds.left() + inset + cell_left + cell_width),
                 y0: pixels(top + height * visual_row),
-                y1: pixels(top + if body.is_some() { height * (visual_row + 1) } else { height * rows }),
+                y1: pixels(
+                    top + if body.is_some() {
+                        height * (visual_row + 1)
+                    } else {
+                        height * rows
+                    },
+                ),
             },
             continues: false,
         };
@@ -323,7 +397,9 @@ fn push_line(
             }
             space = blank;
             if let Some((lefts, widths)) = &mut run.geometry {
-                let right = next.filter(|_| character_row == visual_row).map_or(left, |next| next.x);
+                let right = next
+                    .filter(|_| character_row == visual_row)
+                    .map_or(left, |next| next.x);
                 lefts.push(f32::from(left) * scale);
                 widths.push(f32::from((right - left).max(px(0.))) * scale);
             }
@@ -332,7 +408,8 @@ fn push_line(
             run.text.push_str(character);
         }
         run.continues = !last_part;
-        run.offsets.push(start + if last_part { length } else { map[text.len()] });
+        run.offsets
+            .push(start + if last_part { length } else { map[text.len()] });
         runs.push(run);
     }
 }
@@ -344,7 +421,10 @@ impl Accessibility {
         let index = after.saturating_sub(1);
         // A list marker or a cell can start at the same offset as the previous run ends.
         let run = &self.runs[index];
-        (index, run.offsets[..run.lengths.len()].partition_point(|at| *at < offset))
+        (
+            index,
+            run.offsets[..run.lengths.len()].partition_point(|at| *at < offset),
+        )
     }
 
     fn offset(&self, position: &TextPosition) -> Option<usize> {
@@ -354,7 +434,10 @@ impl Accessibility {
 
     /// The (anchor, focus) document offsets of a selection asked by assistive technology.
     pub(crate) fn requested(&self, selection: &TextSelection) -> Option<(usize, usize)> {
-        Some((self.offset(&selection.anchor)?, self.offset(&selection.focus)?))
+        Some((
+            self.offset(&selection.anchor)?,
+            self.offset(&selection.focus)?,
+        ))
     }
 
     pub(crate) fn push(&mut self, builder: &mut A11ySubtreeBuilder) {
@@ -365,7 +448,11 @@ impl Accessibility {
             let mut piece = 0;
             let mut previous = (usize::MAX, 0);
             let runs = self.runs.iter().map(|run| {
-                piece = if previous == (run.row, run.part) { piece + 1 } else { 0 };
+                piece = if previous == (run.row, run.part) {
+                    piece + 1
+                } else {
+                    0
+                };
                 previous = (run.row, run.part);
                 builder.synthetic_node_id(("run", run.row, run.part, piece))
             });
@@ -378,8 +465,15 @@ impl Accessibility {
         let mut index = 0;
         while index < self.runs.len() {
             let row = self.runs[index].row;
-            let end = index + self.runs[index..].iter().take_while(|run| run.row == row).count();
-            let kind = self.lines[row].1.as_ref().map_or(Kind::Text, |line| line.kind);
+            let end = index
+                + self.runs[index..]
+                    .iter()
+                    .take_while(|run| run.row == row)
+                    .count();
+            let kind = self.lines[row]
+                .1
+                .as_ref()
+                .map_or(Kind::Text, |line| line.kind);
             let mut bounds = self.runs[index].bounds;
             for at in index..end {
                 let run = &self.runs[at];
@@ -428,7 +522,11 @@ impl Accessibility {
                     children.push(id);
                 }
                 Kind::Item | Kind::Quote => {
-                    let role = if kind == Kind::Item { Role::ListItem } else { Role::Blockquote };
+                    let role = if kind == Kind::Item {
+                        Role::ListItem
+                    } else {
+                        Role::Blockquote
+                    };
                     let node = group(role, &ids[index..end]);
                     builder.push_child(id, node);
                     children.push(id);
@@ -438,8 +536,16 @@ impl Accessibility {
                     let mut at = index;
                     while at < end {
                         let part = self.runs[at].part;
-                        let next = at + self.runs[at..end].iter().take_while(|run| run.part == part).count();
-                        let role = if header { Role::ColumnHeader } else { Role::Cell };
+                        let next = at
+                            + self.runs[at..end]
+                                .iter()
+                                .take_while(|run| run.part == part)
+                                .count();
+                        let role = if header {
+                            Role::ColumnHeader
+                        } else {
+                            Role::Cell
+                        };
                         let mut cell = group(role, &ids[at..next]);
                         cell.set_bounds(self.runs[at].bounds);
                         let id = builder.synthetic_node_id(("cell", row, part));
@@ -467,9 +573,15 @@ impl Accessibility {
         let selection = self.selection.map(|(anchor, focus)| {
             let position = |offset| {
                 let (run, character_index) = self.position(offset);
-                TextPosition { node: ids[run], character_index }
+                TextPosition {
+                    node: ids[run],
+                    character_index,
+                }
             };
-            TextSelection { anchor: position(anchor), focus: position(focus) }
+            TextSelection {
+                anchor: position(anchor),
+                focus: position(focus),
+            }
         });
         let editor = builder.parent_node();
         editor.set_children(children);

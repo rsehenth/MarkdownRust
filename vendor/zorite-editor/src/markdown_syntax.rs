@@ -83,6 +83,18 @@ pub struct SyntaxStyle {
     /// in the property panel. Host-provided (asset path through the host's
     /// `AssetSource`) so the crate stays asset-agnostic; `None` = no icons.
     pub property_icon: Option<PropertyIconFn>,
+    /// Heading colors, `#` to `######`.
+    pub headings: [Hsla; 6],
+    pub strong: Hsla,
+    pub emphasis: Hsla,
+    /// The bar beside a blockquote.
+    pub quote_bar: Hsla,
+    /// Row height as a multiple of the text size. Large headings stay tighter.
+    pub line_height: f32,
+    /// Height, in multiples of the text size, of the empty line between two blocks.
+    pub block_gap: f32,
+    /// A thin rule under every row of text.
+    pub line_guides: Option<Hsla>,
 }
 
 impl Style {
@@ -343,7 +355,74 @@ pub(crate) fn hidden_runs(
     reveal_inline: bool,
     md: &SyntaxStyle,
 ) -> (String, Vec<TextRun>, Vec<usize>) {
-    let mut spans = scan(line, md);
+    render_spans(
+        line,
+        scan(line, md),
+        base_font,
+        base_color,
+        diagnostics,
+        diag,
+        hover,
+        caret_col,
+        reveal_prefix,
+        hide_prefix,
+        reveal_inline,
+        md,
+    )
+}
+
+/// [`hidden_runs`] for the text of a table cell: inline formatting only, since a
+/// cell starting with `#` or `-` is neither a heading nor a list.
+pub(crate) fn cell_runs(
+    cell: &str,
+    font: &Font,
+    color: Hsla,
+    caret_col: Option<usize>,
+    md: &SyntaxStyle,
+) -> (String, Vec<TextRun>, Vec<usize>) {
+    let mut spans = Vec::new();
+    scan_inline(
+        cell,
+        0,
+        cell.len(),
+        md,
+        &mut spans,
+        &Style::default(),
+        0,
+        &mut 1,
+    );
+    let diag = DiagnosticStyle::default();
+    render_spans(
+        cell,
+        spans,
+        font,
+        color,
+        &[],
+        &diag,
+        None,
+        caret_col,
+        0,
+        0,
+        false,
+        md,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_spans(
+    line: &str,
+    mut spans: Vec<Span>,
+    base_font: &Font,
+    base_color: Hsla,
+    diagnostics: &[Diagnostic],
+    diag: &DiagnosticStyle,
+    hover: Option<(Range<usize>, &LinkHoverStyle)>,
+    caret_col: Option<usize>,
+    reveal_prefix: usize,
+    hide_prefix: usize,
+    reveal_inline: bool,
+    md: &SyntaxStyle,
+) -> (String, Vec<TextRun>, Vec<usize>) {
     spans.sort_by_key(|s| s.range.start);
 
     // The construct (a maximal run of adjacent spans: its markers + body) the
@@ -498,6 +577,48 @@ pub(crate) fn fmt_marker_pairs(line: &str, st: &SyntaxStyle) -> Vec<(Range<usize
     pairs
 }
 
+/// The inline formats around one place of the text, for a toolbar.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Formats {
+    pub bold: bool,
+    pub italic: bool,
+    pub strike: bool,
+    pub underline: bool,
+    pub code: bool,
+    pub highlight: bool,
+    pub link: bool,
+}
+
+pub(crate) fn formats_at(line: &str, column: usize, st: &SyntaxStyle) -> Formats {
+    let mut formats = Formats::default();
+    if heading_level(line).is_none() {
+        let spans = scan(line, st);
+        let inside = |s: &&Span| s.range.start <= column && column <= s.range.end && !s.style.hide;
+        for Span { style, .. } in spans.iter().filter(inside) {
+            formats.bold |= style.bold;
+            formats.italic |= style.italic;
+            formats.strike |= style.strike;
+            formats.underline |= style.underline;
+        }
+    }
+    // Colors cannot tell these apart from one theme to the next; the markers around the place can.
+    let around = |open: &str, close: &str| {
+        let before = line[..column].matches(open).count();
+        let after = line[column..].contains(close);
+        if open == close {
+            before % 2 == 1 && after
+        } else {
+            after
+                && line[..column].rfind(open) > line[..column].rfind(close).or(None)
+                && line[..column].contains(open)
+        }
+    };
+    formats.code = around("`", "`");
+    formats.highlight = around("==", "==") || around("<mark", "</mark>");
+    formats.link = matches!(link_at(line, column), Some(LinkHit::Url(_)));
+    formats
+}
+
 fn marker(out: &mut Vec<Span>, range: Range<usize>, color: Hsla) {
     out.push(Span {
         range,
@@ -601,6 +722,7 @@ fn apply_heading(
     marker(out, from..marker_end, st.marker);
     let bold = Style {
         bold: true,
+        color: Some(st.headings[level as usize - 1]),
         ..Default::default()
     };
     let body_end = marker_end + heading_attributes_start(&text[marker_end..end]);
@@ -775,6 +897,7 @@ fn scan_inline(
                     out,
                     i + n..close,
                     Style {
+                        mono: true,
                         color: Some(st.code),
                         bg: Some(st.code_bg),
                         ..Default::default()
@@ -810,6 +933,7 @@ fn scan_inline(
                 out,
                 Style {
                     bold: true,
+                    color: Some(st.strong),
                     ..Default::default()
                 }
                 .over(base),
@@ -837,6 +961,7 @@ fn scan_inline(
                 out,
                 Style {
                     italic: true,
+                    color: base.color.or(Some(st.emphasis)),
                     ..Default::default()
                 }
                 .over(base),
@@ -872,6 +997,7 @@ fn scan_inline(
                     out,
                     Style {
                         bold: true,
+                        color: Some(st.strong),
                         ..Default::default()
                     }
                     .over(base),
@@ -898,6 +1024,7 @@ fn scan_inline(
                     out,
                     Style {
                         italic: true,
+                        color: base.color.or(Some(st.emphasis)),
                         ..Default::default()
                     }
                     .over(base),
@@ -3030,6 +3157,13 @@ pub(crate) mod tests {
             popover_danger: c,
             mono: gpui::font("monospace"),
             property_icon: None,
+            headings: [hsla(0.3, 0.5, 0.5, 1.); 6],
+            strong: c,
+            emphasis: c,
+            quote_bar: c,
+            line_height: 1.45,
+            block_gap: 1.45,
+            line_guides: None,
         }
     }
 

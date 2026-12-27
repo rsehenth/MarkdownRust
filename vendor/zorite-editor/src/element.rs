@@ -135,7 +135,7 @@ impl Element for EditorElement {
         style.size.width = relative(1.).into();
         let id = window.request_measured_layout(style, move |known, available, window, cx| {
             let editor = editor.read(cx);
-            let base_lh = font_size * LINE_HEIGHT_RATIO;
+            let base_lh = text_row_height(font_size, font_size, editor.markdown_style.as_ref());
             let wrap_width = match available.width {
                 AvailableSpace::Definite(w) => Some(w),
                 _ => known.width,
@@ -162,7 +162,7 @@ impl Element for EditorElement {
             } else {
                 // Sum of per-line (variable) heights × each line's wrap rows.
                 // Reveal-on-caret applies only while focused (matches prepaint).
-                let focused = editor.focus_handle.is_focused(window);
+                let focused = editor.reveals(window);
                 let caret_row = focused.then(|| editor.row_col(editor.cursor_offset()).0);
                 let selection = if focused {
                     (editor.selected_range.start, editor.selected_range.end)
@@ -333,14 +333,14 @@ impl Element for EditorElement {
         // applies only while the editor is focused. An unfocused editor — always
         // shown in WYSIWYG mode but not being edited — renders fully, like a
         // reading view. `caret_row = None` + a no-match selection do that.
-        let focused = editor.focus_handle.is_focused(window);
+        let focused = editor.reveals(window);
         // The active image-resize drag (if any), so a dragged image's grip hitbox
         // tracks its live preview size (copied out — `editor` stays borrowed below).
         let image_resize = editor.image_resize;
         let style = window.text_style();
         let font = style.font();
         let font_size = style.font_size.to_pixels(window.rem_size());
-        let base_lh = font_size * LINE_HEIGHT_RATIO;
+        let base_lh = text_row_height(font_size, font_size, editor.markdown_style.as_ref());
         let wrap_width = Some(bounds.size.width);
         let text_color = style.color;
 
@@ -768,6 +768,7 @@ impl Element for EditorElement {
         )> = Vec::new();
         let mut inline_image_grips = Vec::new();
         if editor.markdown_style.is_some() && !editor.content.is_empty() {
+            let visible = window.content_mask().bounds;
             let starts = editor.line_starts();
             for (i, line_shaped) in wrapped.iter().enumerate() {
                 if widgets.get(i).and_then(Option::as_ref).is_some()
@@ -779,6 +780,12 @@ impl Element for EditorElement {
                 let (Some(&start), Some(lh)) = (starts.get(i), line_heights.get(i)) else {
                     continue;
                 };
+                // Links that cannot be seen need no place for the pointer.
+                let top = bounds.origin.y + line_tops[i];
+                let rows = wrap_rows.get(i).copied().unwrap_or(1);
+                if top > visible.bottom() || top + *lh * rows as f32 <= visible.top() {
+                    continue;
+                }
                 let line = &editor.content[start..editor.line_end(i)];
                 let inset = row_x(i);
                 // The reference-count badge over a hidden ` ^id` anchor is
@@ -958,7 +965,7 @@ impl Element for EditorElement {
                 // The scroll thumb under a wide table: geometry + a
                 // hand-cursor hitbox here; paint draws it and mouse-down
                 // drags it (see `on_mouse_down`).
-                let avail = bounds.size.width - px(TABLE_GUTTER);
+                let avail = bounds.size.width - px(TABLE_INDENT);
                 if width > avail {
                     let th_w = (avail / f32::from(width) * f32::from(avail)).max(px(24.));
                     let range = f32::from(width - avail);
@@ -995,7 +1002,8 @@ impl Element for EditorElement {
                 }
 
                 // The caret's cell (this table only), outlined like Cditor's.
-                if let Some((crow, ccell, _)) = caret_pos
+                if !editor.read_only
+                    && let Some((crow, ccell, _)) = caret_pos
                     && crow >= tbl_header
                     && crow <= i
                     && let Some(rt) = tables.get(crow).and_then(Option::as_ref)
@@ -1398,7 +1406,10 @@ impl Element for EditorElement {
                 // Top pad + the wrap row's y (0 for unwrapped cells).
                 let y = bounds.top() + top + px(6.) + y_off;
                 let c = fill(
-                    Bounds::new(point(x, y), size(px(CARET_WIDTH), base_lh)),
+                    Bounds::new(
+                        point(x, y),
+                        size(px(CARET_WIDTH), font_size * LINE_HEIGHT_RATIO),
+                    ),
                     text_color,
                 );
                 (Some(c), Vec::new())
@@ -1416,7 +1427,8 @@ impl Element for EditorElement {
                 let text_lh = wrapped
                     .get(row)
                     .map_or(base_lh, |l| {
-                        l.unwrapped_layout.font_size * LINE_HEIGHT_RATIO
+                        let fs = l.unwrapped_layout.font_size;
+                        text_row_height(fs, font_size, editor.markdown_style.as_ref())
                     })
                     .min(lh);
                 let c = fill(
@@ -1492,6 +1504,7 @@ impl Element for EditorElement {
             marked,
         };
         if window.is_a11y_active() || cfg!(test) {
+            let focused = editor.focus_handle.is_focused(window);
             crate::a11y::capture(editor, &state, bounds, sf, focused);
         }
         state
@@ -1508,11 +1521,13 @@ impl Element for EditorElement {
         cx: &mut App,
     ) {
         let focus = self.editor.read(cx).focus_handle.clone();
-        window.handle_input(
-            &focus,
-            ElementInputHandler::new(bounds, self.editor.clone()),
-            cx,
-        );
+        if !self.editor.read(cx).read_only {
+            window.handle_input(
+                &focus,
+                ElementInputHandler::new(bounds, self.editor.clone()),
+                cx,
+            );
+        }
 
         for quad in prepaint.search.drain(..) {
             window.paint_quad(quad);
@@ -1528,7 +1543,15 @@ impl Element for EditorElement {
         let font = style.font();
         let text_color = style.color;
         let font_size = style.font_size.to_pixels(window.rem_size());
-        let base_lh = font_size * LINE_HEIGHT_RATIO;
+        let (base_lh, guides, read_only) = {
+            let editor = self.editor.read(cx);
+            let style = editor.markdown_style.as_ref();
+            (
+                text_row_height(font_size, font_size, style),
+                style.and_then(|s| s.line_guides),
+                editor.read_only,
+            )
+        };
         // Inline-image resize: the accent color for the corner grips, and the
         // active drag (if any) so the dragged image paints at its live width.
         let grip_color = self
@@ -1660,6 +1683,18 @@ impl Element for EditorElement {
             let advance = *lh * prepaint.wrap_rows.get(i).copied().unwrap_or(1) as f32;
             if origin.y + advance + px(64.) < px(0.) || origin.y - px(64.) > viewport_h {
                 continue;
+            }
+            if let Some(color) = guides
+                && !line.text.is_empty()
+                && prepaint.widgets.get(i).is_none_or(Option::is_none)
+                && prepaint.tables.get(i).is_none_or(Option::is_none)
+                && line.unwrapped_layout.font_size < font_size * 1.4
+            {
+                for row in 1..=prepaint.wrap_rows.get(i).copied().unwrap_or(1) {
+                    let y = origin.y + *lh * row as f32 - px(1.);
+                    let rule = Bounds::new(point(origin.x, y), size(content_w, px(1.)));
+                    window.paint_quad(fill(rule, color));
+                }
             }
             // Fenced code block: one rounded, content-fit box (sized to the
             // widest line, like a table). The first line rounds + pads the top, the
@@ -1940,7 +1975,7 @@ impl Element for EditorElement {
                 // A wide table keeps natural columns, scrolled by sx and
                 // clipped to the viewport — rows paint shifted under a mask.
                 let table_w: Pixels = t.col_widths.iter().copied().sum();
-                let avail = bounds.size.width - px(TABLE_GUTTER);
+                let avail = bounds.size.width - px(TABLE_INDENT);
                 // The clip band, on the side this table's gutter ISN'T (#66).
                 let (tleft, _) = table_visible_band(origin.x, bounds.size.width, t.rtl);
                 let content_left = self.editor.read(cx).table_left(t, i, &bounds);
@@ -2165,7 +2200,8 @@ impl Element for EditorElement {
             }
         }
 
-        if focus.is_focused(window)
+        if !read_only
+            && focus.is_focused(window)
             && let Some(cursor) = prepaint.cursor.take()
         {
             window.paint_quad(cursor);
@@ -3011,6 +3047,7 @@ fn shape_document(
             // attr — no need to rehash the table text per frame.
             scan.generation.hash(&mut h);
             f32::from(base_font_size).to_bits().hash(&mut h);
+            wrap_width.map(|w| f32::from(w).to_bits()).hash(&mut h);
             run_epoch.hash(&mut h);
             if let Some(r) = col_resize {
                 r.header_row.hash(&mut h);
@@ -3038,8 +3075,9 @@ fn shape_document(
                                 window,
                                 base_font,
                                 base_font_size,
-                                base_color,
+                                wrap_width.map(|width| width - px(TABLE_INDENT)),
                                 col_resize,
+                                md,
                             )
                         })
                         .collect(),
@@ -3050,12 +3088,17 @@ fn shape_document(
         }
     };
     let table_row_h = base_font_size * LINE_HEIGHT_RATIO + px(12.);
+    let table_md = md
+        .filter(|_| !regions.is_empty())
+        .cloned()
+        .map(std::rc::Rc::new);
     // Fenced-code-block tracking: collect a block's line indices (so its box can
     // be sized to its widest line + the first/last line marked for rounding) and
     // the running max line width.
     // Direction of the last line that had a strong character, so blank lines
     // between paragraphs inherit it (#66).
     let mut last_strong_rtl = false;
+    let mut blank_run = 0;
     let mut code_block: Vec<usize> = Vec::new();
     let mut code_w = px(0.);
     // Token colors per code line (line index → in-line ranges), from the host
@@ -3353,6 +3396,14 @@ fn shape_document(
             None
         };
 
+        // A line shows full source while a non-empty selection touches it (so the
+        // markers are visible to select) or styling is off. Otherwise its markers
+        // are hidden — except, on the caret's own line, the single construct the
+        // caret sits in is revealed (per-construct reveal, #5: finer than the old
+        // whole-line reveal, so the rest of the line stays rendered).
+        let sel_empty = selection.0 == selection.1;
+        let caret_col = (sel_empty && selection.0 >= line_start && selection.0 <= line_end)
+            .then(|| selection.0 - line_start);
         // Table row (W4c + cell editing): renders as a grid row; the caret on a
         // header/body row edits in place (caret rendered inside the cell). Only the
         // caret on the `|---|` separator drops the whole table to raw source (to
@@ -3380,17 +3431,11 @@ fn shape_document(
                     border: md.map_or(base_color, |m| m.marker),
                     shade: md.map_or(hsla(0., 0., 0., 0.), |m| m.code_bg),
                     rtl: r.rtl,
+                    md: table_md.clone(),
+                    caret: caret_col,
                 }
             });
 
-        // A line shows full source while a non-empty selection touches it (so the
-        // markers are visible to select) or styling is off. Otherwise its markers
-        // are hidden — except, on the caret's own line, the single construct the
-        // caret sits in is revealed (per-construct reveal, #5: finer than the old
-        // whole-line reveal, so the rest of the line stays rendered).
-        let sel_empty = selection.0 == selection.1;
-        let caret_col = (sel_empty && selection.0 >= line_start && selection.0 <= line_end)
-            .then(|| selection.0 - line_start);
         // An `![](src)` chip line shows full raw source while the caret is on it,
         // so editing reveals the whole `![](src)` rather than the per-construct
         // view. Image rows are exempt — they keep rendering the picture with the
@@ -3476,7 +3521,7 @@ fn shape_document(
                     // normal body text; plain quotes are muted throughout.
                     let (bar, text) = match alert_line {
                         Some((c, _)) => (c, None),
-                        None => (st.quote, Some(st.quote)),
+                        None => (st.quote_bar, Some(st.quote)),
                     };
                     Some((plen, LineMark::Quote { bar, text }))
                 }
@@ -3577,6 +3622,14 @@ fn shape_document(
             None
         };
         let caret_here = caret_col.is_some();
+        // The first of every two empty lines in a row separates blocks; the second is an empty
+        // paragraph. So the text around does not move when that paragraph gets its first letter.
+        blank_run = if line.trim().is_empty() && !is_code {
+            blank_run + 1
+        } else {
+            0
+        };
+        let separator = blank_run % 2 == 1;
         // A thematic break (`---`) renders as a full-width divider, but only while
         // the caret is off it; on the line it reads as the raw `---` (editable).
         let is_rule = !is_code
@@ -3776,6 +3829,7 @@ fn shape_document(
                     let mut h = std::collections::hash_map::DefaultHasher::new();
                     key.hash(&mut h);
                     f32::from(fs).to_bits().hash(&mut h);
+                    separator.hash(&mut h);
                     line_wrap_plain
                         .map(f32::from)
                         .unwrap_or(-1.)
@@ -3972,6 +4026,7 @@ fn shape_document(
                                 f32::from(*w).to_bits().hash(&mut h);
                             }
                             t.is_header.hash(&mut h);
+                            t.caret.hash(&mut h);
                             run_epoch.hash(&mut h);
                             h.finish()
                         };
@@ -3979,14 +4034,7 @@ fn shape_document(
                         let rows = match hit {
                             Some(r) => r,
                             None => {
-                                let r = table_row_wrap_rows(
-                                    window,
-                                    &t.cells,
-                                    &t.col_widths,
-                                    t.is_header,
-                                    base_font,
-                                    base_font_size,
-                                );
+                                let r = table_row_wrap_rows(window, t, base_font, base_font_size);
                                 caches.cell_rows.borrow_mut().insert(row_key, r);
                                 r
                             }
@@ -4006,8 +4054,11 @@ fn shape_document(
                                 .map(|im| im.height)
                                 .max()
                                 .unwrap_or(px(0.));
-                            let mut h =
-                                (fs * LINE_HEIGHT_RATIO).max(math_h + px(INLINE_MATH_ROW_PAD));
+                            let mut h = text_row_height(fs, base_font_size, md)
+                                .max(math_h + px(INLINE_MATH_ROW_PAD));
+                            if let Some(st) = md.filter(|_| separator) {
+                                h = base_font_size * st.block_gap;
+                            }
                             // List items breathe like the reader's (LIST_ROW_GAP).
                             if md.is_some() && markdown_syntax::list_prefix(line).is_some() {
                                 h += px(LIST_ROW_GAP);

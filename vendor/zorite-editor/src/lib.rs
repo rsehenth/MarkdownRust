@@ -40,15 +40,15 @@ use gpui::{
     InspectorElementId, InteractiveElement, IntoElement, KeyBinding, KeyDownEvent, LayoutId,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad, ParentElement,
     PathBuilder, Pixels, Point, Render, RenderImage, ScrollHandle, SharedString,
-    StatefulInteractiveElement, Style, Styled, prelude::FluentBuilder as _, TextRun, UTF16Selection, Window, WrappedLine,
-    actions, div, fill, hsla, point, px, relative, rgb, rgba, size,
+    StatefulInteractiveElement, Style, Styled, TextRun, UTF16Selection, Window, WrappedLine,
+    actions, div, fill, hsla, point, prelude::FluentBuilder as _, px, relative, rgb, rgba, size,
 };
 use unicode_segmentation::UnicodeSegmentation;
 
 mod a11y;
 mod blocks;
 mod markdown_syntax;
-pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
+pub use markdown_syntax::{AlertIcons, Formats, MathAlign, PropertyIconFn, SyntaxStyle};
 
 mod tables;
 use tables::*;
@@ -246,6 +246,16 @@ const UNDO_BYTES: usize = 32 * 1024 * 1024;
 /// math (e.g. Zorite's click-to-edit caret prediction) can mirror row heights.
 pub const LINE_HEIGHT_RATIO: f32 = 1.45;
 
+/// The height of one row of text at `size`, where the document uses `base`.
+fn text_row_height(size: Pixels, base: Pixels, style: Option<&SyntaxStyle>) -> Pixels {
+    let ratio = style.map_or(LINE_HEIGHT_RATIO, |style| style.line_height);
+    size * if size > base {
+        ratio.min(LINE_HEIGHT_RATIO)
+    } else {
+        ratio
+    }
+}
+
 /// Extra height under each list/task row in WYSIWYG, matching the reader's
 /// roomier item gap (its list column uses a 4px inter-item gap) — the one
 /// place the reader's look wins over the editor's (see AGENTS.md "Parity
@@ -436,12 +446,15 @@ struct DiagMenu {
 /// A block kind the right-click "Turn into" menu converts between —
 /// flat-markdown natural: each conversion is a line-prefix rewrite (fenced
 /// kinds wrap/unwrap the block's lines).
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum TurnKind {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TurnKind {
     Text,
     H1,
     H2,
     H3,
+    H4,
+    H5,
+    H6,
     Bullet,
     Numbered,
     Todo,
@@ -452,11 +465,14 @@ enum TurnKind {
 }
 
 impl TurnKind {
-    const ALL: [TurnKind; 11] = [
+    const ALL: [TurnKind; 14] = [
         TurnKind::Text,
         TurnKind::H1,
         TurnKind::H2,
         TurnKind::H3,
+        TurnKind::H4,
+        TurnKind::H5,
+        TurnKind::H6,
         TurnKind::Bullet,
         TurnKind::Numbered,
         TurnKind::Todo,
@@ -472,6 +488,9 @@ impl TurnKind {
             TurnKind::H1 => labels.heading_1.clone(),
             TurnKind::H2 => labels.heading_2.clone(),
             TurnKind::H3 => labels.heading_3.clone(),
+            TurnKind::H4 => labels.heading_4.clone(),
+            TurnKind::H5 => labels.heading_5.clone(),
+            TurnKind::H6 => labels.heading_6.clone(),
             TurnKind::Bullet => labels.bulleted_list.clone(),
             TurnKind::Numbered => labels.numbered_list.clone(),
             TurnKind::Todo => labels.todo.clone(),
@@ -480,22 +499,6 @@ impl TurnKind {
             TurnKind::Code => labels.code_block.clone(),
             TurnKind::Math => labels.math_block.clone(),
         }
-    }
-}
-
-/// Canonicalize freshly loaded content: words-attached `$$` forms (mixed
-/// lines, words-on-fence-lines) normalize onto their own lines — in memory,
-/// persisted on the first edit — so STORED documents render display math
-/// exactly like fresh typing and the reader's pre-parse normalization.
-/// Unpaired `$$` prose/code is untouched. Both load paths (`with_text`,
-/// `set_text`) route through here.
-fn normalize_loaded(content: String) -> String {
-    if !content.contains("$$") {
-        return content;
-    }
-    match zorite_markdown::syntax::normalize_math_fences(&content) {
-        std::borrow::Cow::Owned(n) => n,
-        std::borrow::Cow::Borrowed(_) => content,
     }
 }
 
@@ -555,9 +558,16 @@ fn strip_block_prefix(line: &str) -> &str {
 /// Join `body` lines each carrying the prefix `p(index)` produces — the
 /// assembly half of a "Turn into" conversion.
 fn prefix_lines(body: &[String], p: impl Fn(usize) -> String) -> String {
+    let mut written = 0;
     body.iter()
-        .enumerate()
-        .map(|(i, l)| format!("{}{l}", p(i)))
+        .map(|l| {
+            // An empty line between two paragraphs stays empty, except inside a quote.
+            if l.is_empty() && body.len() > 1 && !p(0).starts_with('>') {
+                return String::new();
+            }
+            written += 1;
+            format!("{}{l}", p(written - 1))
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -815,6 +825,9 @@ pub struct Labels {
     pub heading_1: SharedString,
     pub heading_2: SharedString,
     pub heading_3: SharedString,
+    pub heading_4: SharedString,
+    pub heading_5: SharedString,
+    pub heading_6: SharedString,
     pub bulleted_list: SharedString,
     pub numbered_list: SharedString,
     pub todo: SharedString,
@@ -861,6 +874,9 @@ impl Default for Labels {
             heading_1: "Heading 1".into(),
             heading_2: "Heading 2".into(),
             heading_3: "Heading 3".into(),
+            heading_4: "Heading 4".into(),
+            heading_5: "Heading 5".into(),
+            heading_6: "Heading 6".into(),
             bulleted_list: "Bulleted list".into(),
             numbered_list: "Numbered list".into(),
             todo: "To-do".into(),
@@ -1128,6 +1144,7 @@ pub struct EditorState {
     /// Extra left offset for the drag grip — the host sets its line-number
     /// gutter's width here so the grip sits beside the numbers, not on them.
     grip_inset: Pixels,
+    read_only: bool,
     /// `content_gen` as of the last paint — a measure with the SAME generation
     /// but different heights means an async (non-edit) height change, the
     /// scroll-anchoring trigger.
@@ -1308,6 +1325,7 @@ impl EditorState {
             table_thumbs: Vec::new(),
             table_thumb_drag: None,
             grip_inset: px(0.),
+            read_only: false,
             content_gen: 0,
             utf16_anchor: std::cell::Cell::new((0, 0, 0)),
             editing_block: None,
@@ -1330,7 +1348,7 @@ impl EditorState {
     /// Builder: start with the given text (caret at the start).
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
         self.content_gen += 1;
-        self.content = normalize_loaded(text.into());
+        self.content = text.into();
         let caret = caret_off_marker_line(&self.content, 0);
         self.selected_range = caret..caret;
         self
@@ -1378,7 +1396,7 @@ impl EditorState {
     /// Replace the whole document; resets the caret to the start.
     pub fn set_text(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         self.content_gen += 1;
-        self.content = normalize_loaded(text.into());
+        self.content = text.into();
         // Never park the loaded caret on a collapsed marker line (`<!-- table/
         // math:… -->`): the first focus would reveal it raw mid-interaction.
         // This is the ONE passive parking path — every other caret write is a
@@ -2887,11 +2905,14 @@ impl EditorState {
     /// around the selection. No-op on an empty selection. Unwraps when the
     /// selection is already wrapped (markers just inside or just outside it),
     /// otherwise wraps — keeping the same text selected so presses toggle.
-    fn toggle_wrap_pair(&mut self, open: &str, close: &str, cx: &mut Context<Self>) {
+    pub fn toggle_wrap_pair(&mut self, open: &str, close: &str, cx: &mut Context<Self>) {
         self.trim_dangling_tags();
         let sel = self.selected_range.clone();
-        if sel.start >= sel.end || self.crosses_cells(&sel) {
+        if self.crosses_cells(&sel) {
             return;
+        }
+        if sel.is_empty() {
+            return self.toggle_wrap_at_caret(open, close, cx);
         }
         let (ol, cl) = (open.len(), close.len());
         let sel_text = &self.content[sel.clone()];
@@ -2919,6 +2940,49 @@ impl EditorState {
                 )
             };
         self.splice(range, new, new_sel);
+        cx.emit(EditorEvent::Changed);
+        cx.notify();
+    }
+
+    /// Without a selection: ends the format around the caret, or formats the word there, or opens
+    /// an empty pair to type in.
+    fn toggle_wrap_at_caret(&mut self, open: &str, close: &str, cx: &mut Context<Self>) {
+        let caret = self.selected_range.start;
+        let row = self.row_col(caret).0;
+        let start = self.line_starts()[row];
+        let line = &self.content[start..self.line_end(row)];
+        let column = caret - start;
+        let pairs = self
+            .markdown_style
+            .as_ref()
+            .map(|style| markdown_syntax::fmt_marker_pairs(line, style))
+            .unwrap_or_default();
+        let around = pairs.into_iter().find(|(first, last)| {
+            line[first.clone()] == *open
+                && line[last.clone()] == *close
+                && first.end <= column
+                && column <= last.start
+        });
+        let empty = line[..column].ends_with(open) && line[column..].starts_with(close);
+        let (range, new, caret) = if let Some((first, last)) = around {
+            let inner = line[first.end..last.start].to_owned();
+            (
+                start + first.start..start + last.end,
+                inner,
+                caret - open.len(),
+            )
+        } else if empty {
+            (
+                caret - open.len()..caret + close.len(),
+                String::new(),
+                caret - open.len(),
+            )
+        } else {
+            let word = self.word_range_at(caret).unwrap_or(caret..caret);
+            let new = format!("{open}{}{close}", &self.content[word.clone()]);
+            (word, new, caret + open.len())
+        };
+        self.splice(range, new, caret..caret);
         cx.emit(EditorEvent::Changed);
         cx.notify();
     }
@@ -3820,6 +3884,9 @@ impl EditorState {
         if self.layout_is_stale() {
             return;
         }
+        if self.read_only {
+            return self.read_only_press(event, window, cx);
+        }
         // A press on an image's corner grip starts a resize drag — this takes
         // precedence over placing the caret on the image row (which the press
         // would otherwise do). The image keeps its bounds; the drag previews a new
@@ -4327,6 +4394,17 @@ impl EditorState {
             self.select_to(offset, cx);
             return;
         }
+        if self.read_only {
+            let card = self
+                .code_card_rects
+                .iter()
+                .find_map(|(row, b)| b.contains(&event.position).then_some(*row));
+            if card != self.code_chip_hover {
+                self.code_chip_hover = card;
+                cx.notify();
+            }
+            return;
+        }
         // While the right-click menu is open it owns the pointer — don't let the
         // table hover (highlight/handles) track the mouse behind it.
         if self.table_menu.is_some() {
@@ -4471,7 +4549,7 @@ impl EditorState {
     ) {
         // Same as the left press: no hit-testing against a paint that predates
         // the text.
-        if self.layout_is_stale() {
+        if self.read_only || self.layout_is_stale() {
             return;
         }
         // Right-click on an inline image: Word-style object menu (Delete) — the
@@ -4725,6 +4803,9 @@ impl EditorState {
             Some(1) => return TurnKind::H1,
             Some(2) => return TurnKind::H2,
             Some(3) => return TurnKind::H3,
+            Some(4) => return TurnKind::H4,
+            Some(5) => return TurnKind::H5,
+            Some(6) => return TurnKind::H6,
             _ => {}
         }
         if let Some((_, _, ordered, _)) = markdown_syntax::list_prefix(line) {
@@ -4750,10 +4831,96 @@ impl EditorState {
         TurnKind::Text
     }
 
+    /// The kind of the block with the caret and the inline formats around it.
+    pub fn formats(&self) -> (TurnKind, Formats) {
+        let (row, column) = self.row_col(self.selected_range.start);
+        let kind = self.block_kind_at(row);
+        let line = &self.content[self.line_starts()[row]..self.line_end(row)];
+        let formats = match &self.markdown_style {
+            Some(style) if !matches!(kind, TurnKind::Code | TurnKind::Math) => {
+                markdown_syntax::formats_at(line, column, style)
+            }
+            _ => Formats::default(),
+        };
+        (kind, formats)
+    }
+
+    /// Reading: the text can be selected and copied, links open, and nothing can change it.
+    pub fn set_read_only(&mut self, read_only: bool, cx: &mut Context<Self>) {
+        self.read_only = read_only;
+        self.menu = None;
+        self.table_menu = None;
+        self.image_menu = None;
+        self.prop_menu = None;
+        self.table_hover_region = None;
+        self.table_hover_cell = None;
+        cx.notify();
+    }
+
+    /// Whether the Markdown around the caret shows instead of its rendering.
+    fn reveals(&self, window: &Window) -> bool {
+        !self.read_only && self.focus_handle.is_focused(window)
+    }
+
+    /// The whole selection, or nothing.
+    pub fn selection(&self) -> Range<usize> {
+        self.selected_range.clone()
+    }
+
+    pub fn select(&mut self, range: Range<usize>, cx: &mut Context<Self>) {
+        self.move_to(range.start, cx);
+        self.select_to(range.end, cx);
+    }
+
+    /// A press while reading. The presses that change the document are not here.
+    fn read_only_press(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let position = event.position;
+        if let Some((true, fence_row)) = self.code_chip_at(position) {
+            if let Some((_, body)) = self.code_block_at(fence_row) {
+                self.write_clipboard(self.content[body].to_string(), cx);
+            }
+            return;
+        }
+        if let Some((source, wiki)) = self.chip_at(position) {
+            cx.emit(if wiki {
+                EditorEvent::OpenWikiLink(source)
+            } else {
+                EditorEvent::OpenLink(source)
+            });
+            return;
+        }
+        let offset = self
+            .table_offset_at(position, window)
+            .unwrap_or_else(|| self.index_for_mouse_position(position));
+        let row = self.row_col(offset).0;
+        let line = self.line_starts()[row]..self.line_end(row);
+        let link = markdown_syntax::link_at(&self.content[line.clone()], offset - line.start);
+        if event.click_count == 1
+            && !event.modifiers.shift
+            && let Some(markdown_syntax::LinkHit::Url(url)) = link
+        {
+            cx.emit(EditorEvent::OpenLink(url.into()));
+            return;
+        }
+        match event.click_count {
+            1 if event.modifiers.shift => self.select_to(offset, cx),
+            1 => self.move_to(offset, cx),
+            2 => self.selected_range = self.word_range_at(offset).unwrap_or(offset..offset),
+            _ => self.selected_range = line,
+        }
+        self.is_selecting = event.click_count == 1;
+        cx.notify();
+    }
+
     /// Convert the caret's block to `kind` — the "Turn into" menu action.
     /// One undoable edit rewriting the block's lines; fenced kinds (code,
     /// math) and quote runs convert as whole blocks.
-    fn turn_into(&mut self, kind: TurnKind, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn turn_into(&mut self, kind: TurnKind, window: &mut Window, cx: &mut Context<Self>) {
         let row = self.row_col(self.selected_range.start).0;
         let cur = self.block_kind_at(row);
         if cur == kind {
@@ -4799,11 +4966,16 @@ impl EditorState {
                     .collect();
                 (first, last, body)
             }
-            _ => (
-                row,
-                row,
-                vec![strip_block_prefix(&line_at(row)).to_string()],
-            ),
+            // Every selected line, unless the selection reaches into a fenced block.
+            _ => {
+                let end = self.row_col(self.selected_range.end).0;
+                let fenced = |r| matches!(self.block_kind_at(r), TurnKind::Code | TurnKind::Math);
+                let last = if (row..=end).any(fenced) { row } else { end };
+                let body = (row..=last)
+                    .map(|r| strip_block_prefix(&line_at(r)).to_string())
+                    .collect();
+                (row, last, body)
+            }
         };
         if body.is_empty() {
             body.push(String::new());
@@ -4813,6 +4985,9 @@ impl EditorState {
             TurnKind::H1 => prefix_lines(&body, |_| "# ".into()),
             TurnKind::H2 => prefix_lines(&body, |_| "## ".into()),
             TurnKind::H3 => prefix_lines(&body, |_| "### ".into()),
+            TurnKind::H4 => prefix_lines(&body, |_| "#### ".into()),
+            TurnKind::H5 => prefix_lines(&body, |_| "##### ".into()),
+            TurnKind::H6 => prefix_lines(&body, |_| "###### ".into()),
             TurnKind::Bullet => prefix_lines(&body, |_| "- ".into()),
             TurnKind::Numbered => prefix_lines(&body, |i| format!("{}. ", i + 1)),
             TurnKind::Todo => prefix_lines(&body, |_| "- [ ] ".into()),
@@ -6026,67 +6201,67 @@ impl Render for EditorState {
             })
             .on_a11y_action(gpui::AccessibleAction::SetTextSelection, {
                 let editor = cx.entity();
-                move |data, _, cx| {
-                    editor.update(cx, |editor, cx| editor.select_as_asked(data, cx))
-                }
+                move |data, _, cx| editor.update(cx, |editor, cx| editor.select_as_asked(data, cx))
             })
             .cursor(CursorStyle::IBeam)
-            .on_action(cx.listener(Self::backspace))
-            .on_action(cx.listener(Self::delete))
-            .on_action(cx.listener(Self::left))
-            .on_action(cx.listener(Self::right))
-            .on_action(cx.listener(Self::up))
-            .on_action(cx.listener(Self::down))
-            .on_action(cx.listener(Self::home))
-            .on_action(cx.listener(Self::end))
-            .on_action(cx.listener(Self::select_left))
-            .on_action(cx.listener(Self::select_right))
-            .on_action(cx.listener(Self::select_up))
-            .on_action(cx.listener(Self::select_down))
-            .on_action(cx.listener(Self::word_left))
-            .on_action(cx.listener(Self::word_right))
-            .on_action(cx.listener(Self::select_word_left))
-            .on_action(cx.listener(Self::select_word_right))
-            .on_action(cx.listener(Self::delete_word_left))
-            .on_action(cx.listener(Self::delete_word_right))
-            .on_action(cx.listener(Self::select_home))
-            .on_action(cx.listener(Self::select_end))
-            .on_action(cx.listener(Self::doc_start))
-            .on_action(cx.listener(Self::doc_end))
-            .on_action(cx.listener(Self::select_doc_start))
-            .on_action(cx.listener(Self::select_doc_end))
             .on_action(cx.listener(Self::select_all))
-            .on_action(cx.listener(Self::newline))
-            .on_action(cx.listener(Self::soft_newline))
-            .on_action(cx.listener(|e, _: &InsertRowBelow, window, cx| {
-                if e.caret_in_table() {
-                    e.insert_table_row(true, cx);
-                } else {
-                    e.soft_newline(&SoftNewline, window, cx);
-                }
-            }))
-            .on_action(cx.listener(Self::extend_selection))
-            .on_action(cx.listener(Self::shrink_selection))
-            .on_key_down(cx.listener(Self::surround_on_type))
-            .on_action(cx.listener(Self::bold))
-            .on_action(cx.listener(Self::italic))
-            .on_action(cx.listener(Self::underline))
-            .on_action(cx.listener(Self::strike))
-            .on_action(cx.listener(Self::highlight))
-            .on_action(cx.listener(Self::code))
-            .on_action(cx.listener(Self::indent))
-            .on_action(cx.listener(Self::duplicate))
-            .on_action(cx.listener(Self::duplicate_lines))
-            .on_action(cx.listener(|e, _: &MoveLinesUp, _, cx| e.move_lines(false, cx)))
-            .on_action(cx.listener(|e, _: &MoveLinesDown, _, cx| e.move_lines(true, cx)))
-            .on_action(cx.listener(Self::outdent))
-            .on_action(cx.listener(Self::paste))
             .on_action(cx.listener(Self::copy))
-            .on_action(cx.listener(Self::cut))
-            .on_action(cx.listener(Self::show_character_palette))
-            .on_action(cx.listener(Self::undo))
-            .on_action(cx.listener(Self::redo))
             .on_action(cx.listener(Self::dismiss))
+            .when(!self.read_only, |this| {
+                this.on_action(cx.listener(Self::backspace))
+                    .on_action(cx.listener(Self::delete))
+                    .on_action(cx.listener(Self::left))
+                    .on_action(cx.listener(Self::right))
+                    .on_action(cx.listener(Self::up))
+                    .on_action(cx.listener(Self::down))
+                    .on_action(cx.listener(Self::home))
+                    .on_action(cx.listener(Self::end))
+                    .on_action(cx.listener(Self::select_left))
+                    .on_action(cx.listener(Self::select_right))
+                    .on_action(cx.listener(Self::select_up))
+                    .on_action(cx.listener(Self::select_down))
+                    .on_action(cx.listener(Self::word_left))
+                    .on_action(cx.listener(Self::word_right))
+                    .on_action(cx.listener(Self::select_word_left))
+                    .on_action(cx.listener(Self::select_word_right))
+                    .on_action(cx.listener(Self::delete_word_left))
+                    .on_action(cx.listener(Self::delete_word_right))
+                    .on_action(cx.listener(Self::select_home))
+                    .on_action(cx.listener(Self::select_end))
+                    .on_action(cx.listener(Self::doc_start))
+                    .on_action(cx.listener(Self::doc_end))
+                    .on_action(cx.listener(Self::select_doc_start))
+                    .on_action(cx.listener(Self::select_doc_end))
+                    .on_action(cx.listener(Self::newline))
+                    .on_action(cx.listener(Self::soft_newline))
+                    .on_action(cx.listener(|e, _: &InsertRowBelow, window, cx| {
+                        if e.caret_in_table() {
+                            e.insert_table_row(true, cx);
+                        } else {
+                            e.soft_newline(&SoftNewline, window, cx);
+                        }
+                    }))
+                    .on_action(cx.listener(Self::extend_selection))
+                    .on_action(cx.listener(Self::shrink_selection))
+                    .on_key_down(cx.listener(Self::surround_on_type))
+                    .on_action(cx.listener(Self::bold))
+                    .on_action(cx.listener(Self::italic))
+                    .on_action(cx.listener(Self::underline))
+                    .on_action(cx.listener(Self::strike))
+                    .on_action(cx.listener(Self::highlight))
+                    .on_action(cx.listener(Self::code))
+                    .on_action(cx.listener(Self::indent))
+                    .on_action(cx.listener(Self::duplicate))
+                    .on_action(cx.listener(Self::duplicate_lines))
+                    .on_action(cx.listener(|e, _: &MoveLinesUp, _, cx| e.move_lines(false, cx)))
+                    .on_action(cx.listener(|e, _: &MoveLinesDown, _, cx| e.move_lines(true, cx)))
+                    .on_action(cx.listener(Self::outdent))
+                    .on_action(cx.listener(Self::paste))
+                    .on_action(cx.listener(Self::cut))
+                    .on_action(cx.listener(Self::show_character_palette))
+                    .on_action(cx.listener(Self::undo))
+                    .on_action(cx.listener(Self::redo))
+            })
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_right_mouse_down))
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
@@ -7184,6 +7359,10 @@ struct TableRow {
     /// The table reads right-to-left (#66) — from its region's
     /// [`markdown_syntax::TableRegion::rtl`], so every row of one table agrees.
     rtl: bool,
+    /// For the inline formatting of the cells.
+    md: Option<std::rc::Rc<SyntaxStyle>>,
+    /// The caret, when it is in this line and nothing is selected.
+    caret: Option<usize>,
 }
 
 /// A per-line "gutter" decoration: a left-margin treatment that hides its source
@@ -7932,14 +8111,24 @@ mod tests {
                 let mut states = vec![e.content.clone()];
                 let mut seed = 7usize;
                 for _ in 0..400 {
-                    seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                    seed = seed
+                        .wrapping_mul(6364136223846793005)
+                        .wrapping_add(1442695040888963407);
                     let mut at = (seed >> 33) % (e.content.len() + 1);
                     let mut end = (at + (seed >> 40) % 5).min(e.content.len());
-                    while !e.content.is_char_boundary(at) { at -= 1 }
-                    while !e.content.is_char_boundary(end) { end += 1 }
+                    while !e.content.is_char_boundary(at) {
+                        at -= 1
+                    }
+                    while !e.content.is_char_boundary(end) {
+                        end += 1
+                    }
                     // Always a new step, so each state must come back.
                     e.last_edit = EditKind::Other;
-                    e.replace_range(at..end, ["", "ç", "longer\ntext", "本"][(seed >> 50) % 4], cx);
+                    e.replace_range(
+                        at..end,
+                        ["", "ç", "longer\ntext", "本"][(seed >> 50) % 4],
+                        cx,
+                    );
                     states.push(e.content.clone());
                 }
                 let last = states.len() - 1;
@@ -7991,14 +8180,99 @@ mod tests {
         assert_eq!(typed("- a\n\n^", "x"), "- a\n\nx^");
         assert_eq!(typed("```\na\n^\nb\n```", "x"), "```\na\nx^\nb\n```");
         let table = "| A | B |\n| - | - |\n";
-        assert_eq!(typed(&format!("{table}| a^ | b |"), "|"), format!("{table}| a\\|^ | b |"));
-        assert_eq!(typed(&format!("{table}| a^ | b |"), "x\ny"), format!("{table}| ax y^ | b |"));
+        assert_eq!(
+            typed(&format!("{table}| a^ | b |"), "|"),
+            format!("{table}| a\\|^ | b |")
+        );
+        assert_eq!(
+            typed(&format!("{table}| a^ | b |"), "x\ny"),
+            format!("{table}| ax y^ | b |")
+        );
         // A selection across cells keeps the borders.
-        assert_eq!(typed(&format!("{table}| a^a | b^b |"), "x"), format!("{table}| ax^ | b |"));
+        assert_eq!(
+            typed(&format!("{table}| a^a | b^b |"), "x"),
+            format!("{table}| ax^ | b |")
+        );
         assert_eq!(
             typed(&format!("{table}| a^a | b |\n| c | d^d |"), ""),
             format!("{table}| a^ |  |\n|  | d |")
         );
+    }
+
+    #[gpui::test]
+    fn formats_without_a_selection(cx: &mut gpui::TestAppContext) {
+        for (text, expected) in [
+            ("one t^wo", "one **t^wo**"),
+            ("one **t^wo**", "one t^wo"),
+            ("a ^", "a **^**"),
+            ("a **^**", "a ^"),
+        ] {
+            let shown = after(cx, text, |e, window, cx| e.bold(&crate::Bold, window, cx));
+            assert_eq!(shown, expected, "{text}");
+        }
+    }
+
+    #[gpui::test]
+    fn turns_every_selected_line(cx: &mut gpui::TestAppContext) {
+        let turn = |kind| {
+            move |e: &mut EditorState,
+                  window: &mut gpui::Window,
+                  cx: &mut gpui::Context<EditorState>| { e.turn_into(kind, window, cx) }
+        };
+        assert_eq!(
+            after(cx, "^a\n\nb^", turn(crate::TurnKind::Numbered)),
+            "1. a\n\n2. b^"
+        );
+        assert_eq!(
+            after(cx, "^- a\n- b^", turn(crate::TurnKind::Text)),
+            "a\nb^"
+        );
+        assert_eq!(after(cx, "a^", turn(crate::TurnKind::H5)), "##### a^");
+    }
+
+    #[gpui::test]
+    fn reading_never_changes_the_text(cx: &mut gpui::TestAppContext) {
+        cx.update(crate::bind_keys);
+        let window = cx.add_window(EditorState::new);
+        let text = "- [ ] one\n\n$$x$$ two\n";
+        window
+            .update(cx, |e, window, cx| {
+                e.set_text(text, cx);
+                assert_eq!(e.text(), text, "loading keeps the text as it is");
+                e.set_read_only(true, cx);
+                e.focus(window, cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+        for keys in [
+            "x",
+            "enter",
+            "backspace",
+            "delete",
+            "tab",
+            "ctrl-b",
+            "ctrl-z",
+            "ctrl-shift-d",
+        ] {
+            cx.simulate_keystrokes(window.into(), keys);
+        }
+        window
+            .update(cx, |e, _, _| assert_eq!(e.text(), text))
+            .unwrap();
+    }
+
+    #[test]
+    fn reports_the_formats_around_the_caret() {
+        let style = crate::markdown_syntax::tests::test_style();
+        let at = |column| {
+            crate::markdown_syntax::formats_at("a **b _c_** `d` ==e== [f](g)", column, &style)
+        };
+        assert_eq!(at(0), crate::Formats::default());
+        assert!(at(4).bold && !at(4).italic);
+        assert!(at(7).bold && at(7).italic);
+        assert!(at(13).code && !at(13).highlight);
+        assert!(at(18).highlight && !at(18).code);
+        assert!(at(23).link);
     }
 
     #[gpui::test]
@@ -8861,16 +9135,15 @@ mod tests {
 
     // --- RTL table placement (#66) ------------------------------------------
 
-    use super::tables::{TABLE_GUTTER, table_left_x, table_visible_band};
+    use super::tables::{TABLE_INDENT, table_left_x, table_visible_band};
 
-    /// The note column used throughout: origin 100, width 500 → the LTR band
-    /// is 122..600 and the RTL band 100..578, both `TABLE_GUTTER` wide.
+    /// The note column used throughout: origin 100, width 500.
     const O: f32 = 100.;
     const W: f32 = 500.;
 
     #[test]
     fn an_rtl_table_hugs_the_right_edge_with_the_gutter_mirrored() {
-        let g = TABLE_GUTTER;
+        let g = TABLE_INDENT;
         // A table narrower than the column: LTR starts a gutter in from the
         // left, RTL *ends* a gutter in from the right.
         let ltr = table_left_x(px(O), px(W), px(300.), px(0.), false);
@@ -8896,7 +9169,7 @@ mod tests {
 
     #[test]
     fn a_wide_table_scrolls_to_its_own_far_edge_either_way() {
-        let g = TABLE_GUTTER;
+        let g = TABLE_INDENT;
         let total = px(900.);
         let avail = px(W - g); // what `table_sx` clamps against
         let max = total - avail;
@@ -8921,6 +9194,51 @@ mod tests {
             table_left_x(px(O), px(W), total, step, true)
                 > table_left_x(px(O), px(W), total, px(0.), true)
         );
+    }
+
+    #[test]
+    fn a_table_too_wide_for_the_page_wraps_its_longest_columns() {
+        let fit = |widths: [f32; 3], least: [f32; 3], avail: f32| {
+            let mut widths = widths.map(px);
+            super::tables::fit_columns(&mut widths, &least.map(px), px(avail));
+            widths.map(|width| f32::from(width).round())
+        };
+        // It fits: nothing changes.
+        assert_eq!(fit([100., 200., 50.], [50.; 3], 400.), [100., 200., 50.]);
+        // The short column keeps its width, the long ones share the rest.
+        assert_eq!(fit([60., 900., 700.], [50.; 3], 460.), [60., 200., 200.]);
+        // No column gets narrower than its longest word, even past the page.
+        assert_eq!(
+            fit([300., 900., 60.], [250., 80., 60.], 450.),
+            [250., 140., 60.]
+        );
+        assert_eq!(
+            fit([300., 900., 60.], [250., 180., 60.], 450.),
+            [250., 180., 60.]
+        );
+    }
+
+    #[test]
+    fn a_cell_shows_its_formatting_and_still_knows_the_source() {
+        let style = crate::markdown_syntax::tests::test_style();
+        let shown = |cell: &str, caret| {
+            let font = gpui::font("Arial");
+            let color = gpui::black();
+            let (text, _, map) =
+                crate::markdown_syntax::cell_runs(cell, &font, color, caret, &style);
+            (text, map)
+        };
+        let (text, map) = shown("a **b** `c`", None);
+        assert_eq!(
+            (text.as_str(), &map[..]),
+            ("a b c", &[0, 1, 4, 7, 9, 11][..])
+        );
+        // Not a heading and not a list: a cell only has inline formatting.
+        assert_eq!(shown("# x", None).0, "# x");
+        assert_eq!(shown("- x", None).0, "- x");
+        // The address of a link shows while the caret is in it.
+        assert_eq!(shown("[a](b)", None).0, "a");
+        assert_eq!(shown("[a](b)", Some(2)).0, "[a](b)");
     }
 
     #[test]
@@ -8953,7 +9271,7 @@ mod tests {
 
     #[test]
     fn the_visible_band_is_the_column_less_its_gutter() {
-        let g = TABLE_GUTTER;
+        let g = TABLE_INDENT;
         assert_eq!(
             table_visible_band(px(O), px(W), false),
             (px(O + g), px(O + W))

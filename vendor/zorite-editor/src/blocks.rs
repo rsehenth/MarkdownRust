@@ -16,7 +16,13 @@ impl EditorState {
     }
 
     /// One change that leaves the caret `caret` bytes after the start of the new text.
-    pub(crate) fn change(&mut self, range: Range<usize>, text: &str, caret: usize, cx: &mut Context<Self>) {
+    pub(crate) fn change(
+        &mut self,
+        range: Range<usize>,
+        text: &str,
+        caret: usize,
+        cx: &mut Context<Self>,
+    ) {
         let start = range.start;
         self.replace_range(range, text, cx);
         self.selected_range = start + caret..start + caret;
@@ -32,13 +38,17 @@ impl EditorState {
         };
         let start = self.line_starts()[row];
         let cells = syntax::table_cell_ranges(line).into_iter();
-        cells.map(|cell| start + cell.start..start + cell.end).collect()
+        cells
+            .map(|cell| start + cell.start..start + cell.end)
+            .collect()
     }
 
     /// The table cell that holds `offset`.
     pub(crate) fn cell_at(&self, offset: usize) -> Option<Range<usize>> {
         let cells = self.cells(self.row_col(offset).0);
-        cells.into_iter().find(|cell| cell.start <= offset && offset <= cell.end)
+        cells
+            .into_iter()
+            .find(|cell| cell.start <= offset && offset <= cell.end)
     }
 
     /// Whether a range starts in one table cell and ends outside it.
@@ -49,22 +59,40 @@ impl EditorState {
 
     /// What to write over `range` instead of `text`, and where the text itself is inside it, when the
     /// text alone would break the block around it.
-    pub(crate) fn fit_text(&self, range: &Range<usize>, text: &str) -> Option<(String, Range<usize>)> {
+    pub(crate) fn fit_text(
+        &self,
+        range: &Range<usize>,
+        text: &str,
+    ) -> Option<(String, Range<usize>)> {
         if let Some((text, typed)) = self.text_for_table(range, text) {
             return Some((text, 0..typed));
         }
         // On the empty line between two blocks, a new paragraph needs its own empty lines.
         let (row, _) = self.row_col(range.start);
-        let empty = range.is_empty() && self.line(row) == Some("") && self.soft_break != Some(range.start);
-        if !empty || text.trim().is_empty() || text.starts_with('\n') || self.markdown_style.is_none() {
+        let empty =
+            range.is_empty() && self.line(row) == Some("") && self.soft_break != Some(range.start);
+        if !empty
+            || text.trim().is_empty()
+            || text.starts_with('\n')
+            || self.markdown_style.is_none()
+        {
             return None;
         }
         let scan = self.scan_data();
-        if scan.fence_odd.get(row) == Some(&true) || scan.math.iter().any(|math| math.range.contains(&row)) {
+        if scan.fence_odd.get(row) == Some(&true)
+            || scan.math.iter().any(|math| math.range.contains(&row))
+        {
             return None;
         }
-        let touches = |row: Option<usize>| row.and_then(|row| self.line(row)).is_some_and(|line| !line.trim().is_empty());
-        let before = if touches(row.checked_sub(1)) { "\n" } else { "" };
+        let touches = |row: Option<usize>| {
+            row.and_then(|row| self.line(row))
+                .is_some_and(|line| !line.trim().is_empty())
+        };
+        let before = if touches(row.checked_sub(1)) {
+            "\n"
+        } else {
+            ""
+        };
         let after = if touches(Some(row + 1)) { "\n" } else { "" };
         let start = before.len();
         Some((format!("{before}{text}{after}"), start..start + text.len()))
@@ -78,7 +106,9 @@ impl EditorState {
         let mut safe = String::with_capacity(text.len());
         for character in text.trim_end_matches(['\r', '\n']).chars() {
             match character {
-                '|' if safe.ends_with('\\') || self.content[..range.start].ends_with('\\') => safe.push('|'),
+                '|' if safe.ends_with('\\') || self.content[..range.start].ends_with('\\') => {
+                    safe.push('|')
+                }
                 '|' => safe.push_str("\\|"),
                 '\n' => safe.push(' '),
                 '\r' => {}
@@ -88,12 +118,19 @@ impl EditorState {
         let typed = safe.len();
         if range.end > first.end {
             let (from, to) = (self.row_col(range.start).0, self.row_col(range.end).0);
-            let same_table = self.scan_data().tables.iter().any(|t| t.lines.contains(&from) && t.lines.contains(&to));
+            let same_table = self
+                .scan_data()
+                .tables
+                .iter()
+                .any(|t| t.lines.contains(&from) && t.lines.contains(&to));
             if !same_table {
                 return None;
             }
             let mut kept = first.end;
-            for cell in (from..=to).flat_map(|row| self.cells(row)).filter(|cell| cell.start >= first.end) {
+            for cell in (from..=to)
+                .flat_map(|row| self.cells(row))
+                .filter(|cell| cell.start >= first.end)
+            {
                 if cell.start >= range.end {
                     break;
                 }
@@ -120,8 +157,14 @@ impl EditorState {
         if in_code || is_fence(&line) {
             let indent = &line[..line.len() - line.trim_start().len()];
             // An opening fence without its pair gets one, so the text below stays out of the code.
-            let open = !in_code && col == line.len() && lines().skip(row + 1).filter(|line| is_fence(line)).count() % 2 == 0;
-            let text = if open { format!("\n{indent}\n{indent}```") } else { format!("\n{}", &indent[..indent.len().min(col)]) };
+            let open = !in_code
+                && col == line.len()
+                && lines().skip(row + 1).filter(|line| is_fence(line)).count() % 2 == 0;
+            let text = if open {
+                format!("\n{indent}\n{indent}```")
+            } else {
+                format!("\n{}", &indent[..indent.len().min(col)])
+            };
             let caret = 1 + indent.len().min(col);
             return self.change(range, &text, caret, cx);
         }
@@ -129,7 +172,11 @@ impl EditorState {
         if dollars(&line) && col == line.len() {
             let before = lines().take(row).filter(|line| dollars(line)).count();
             let after = lines().skip(row + 1).filter(|line| dollars(line)).count();
-            let text = if before % 2 == 0 && after % 2 == 0 { "\n\n$$" } else { "\n" };
+            let text = if before % 2 == 0 && after % 2 == 0 {
+                "\n\n$$"
+            } else {
+                "\n"
+            };
             return self.change(range, text, 1, cx);
         }
         if scan.math.iter().any(|math| math.range.contains(&row)) || syntax::html_block(&line) {
@@ -142,21 +189,36 @@ impl EditorState {
                 return self.change(range, &text, text.len(), cx);
             }
             // An empty line of the quote leaves it, together with the empty one that opened it.
-            let above = row.checked_sub(1).filter(|row| self.line(*row).is_some_and(|line| line.trim() == ">"));
+            let above = row
+                .checked_sub(1)
+                .filter(|row| self.line(*row).is_some_and(|line| line.trim() == ">"));
             let start = starts[above.unwrap_or(row)];
             let text = if start == 0 { "" } else { "\n" };
             return self.change(start..self.line_end(row), text, text.len(), cx);
         }
         // One line break would keep the text in the same paragraph.
-        let text = if line[..col].trim().is_empty() && line.trim().is_empty() { "\n" } else { "\n\n" };
+        let text = if line[..col].trim().is_empty() && line.trim().is_empty() {
+            "\n"
+        } else {
+            "\n\n"
+        };
         self.change(range, text, text.len(), cx);
     }
 
     /// A new item after `row` in an ordered list, with the numbers below it corrected.
     /// `marker` starts with the line break.
-    pub(crate) fn open_ordered_item(&mut self, row: usize, marker: &str, number: u32, cx: &mut Context<Self>) {
+    pub(crate) fn open_ordered_item(
+        &mut self,
+        row: usize,
+        marker: &str,
+        number: u32,
+        cx: &mut Context<Self>,
+    ) {
         let start = self.cursor_offset();
-        let indent = self.line(row).and_then(syntax::list_prefix).map_or(0, |(_, indent, ..)| indent);
+        let indent = self
+            .line(row)
+            .and_then(syntax::list_prefix)
+            .map_or(0, |(_, indent, ..)| indent);
         let mut end = self.line_end(row);
         let mut text = format!("{marker}{}", &self.content[start..end]);
         let mut next = number + 1;
@@ -189,17 +251,25 @@ impl EditorState {
     /// Returns false when the caret is elsewhere.
     pub(crate) fn remove_marker(&mut self, cx: &mut Context<Self>) -> bool {
         let (row, col) = self.row_col(self.cursor_offset());
-        let Some(line) = self.line(row) else { return false };
+        let Some(line) = self.line(row) else {
+            return false;
+        };
         let prefix = self.hidden_prefix_len(row);
         if prefix == 0 || col != prefix || self.scan_data().fence_odd.get(row) == Some(&true) {
             return false;
         }
-        let marked = |line: Option<&str>| line.is_some_and(|line| syntax::list_prefix(line).is_some() || syntax::blockquote_prefix(line).is_some());
+        let marked = |line: Option<&str>| {
+            line.is_some_and(|line| {
+                syntax::list_prefix(line).is_some() || syntax::blockquote_prefix(line).is_some()
+            })
+        };
         let above = row.checked_sub(1).and_then(|row| self.line(row));
         let item = syntax::list_prefix(line);
         // After an item, the text becomes a second paragraph of that item, as in 1.3.0.
         let text = match (above, item) {
-            (Some(above), Some((width, ..))) if marked(Some(above)) => format!("\n{}", " ".repeat(width)),
+            (Some(above), Some((width, ..))) if marked(Some(above)) => {
+                format!("\n{}", " ".repeat(width))
+            }
             (Some(above), None) if marked(Some(above)) => "\n".to_owned(),
             _ => String::new(),
         };
@@ -207,7 +277,11 @@ impl EditorState {
         let end = self.line_end(row);
         let separate = marked(self.line(row + 1));
         let caret = text.len();
-        let text = format!("{text}{}{}", &line[prefix..], if separate { "\n" } else { "" });
+        let text = format!(
+            "{text}{}{}",
+            &line[prefix..],
+            if separate { "\n" } else { "" }
+        );
         self.change(start..end, &text, caret, cx);
         true
     }
@@ -219,7 +293,12 @@ impl EditorState {
         let before = self.content[..offset].trim_end_matches('\n');
         let after = self.content[offset..].trim_start_matches('\n');
         let (start, end) = (before.len(), self.content.len() - after.len());
-        if (if forward { start != offset } else { end != offset && !after.is_empty() }) || start == 0 {
+        if (if forward {
+            start != offset
+        } else {
+            end != offset && !after.is_empty()
+        }) || start == 0
+        {
             return None;
         }
         let (above, below) = (self.row_col(start).0, self.row_col(end).0);
