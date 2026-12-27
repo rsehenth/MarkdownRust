@@ -1,8 +1,43 @@
+# Build
 target/
+*.pdb
+*.node
+
+# Tools, caches, results and disposable profiles of this computer
 .tools/
+node_modules/
+__pycache__/
 /results/
 /homologation/
+/perfil/
+/profile/
 /research/rust-anything/.home/
 /research/rust-anything/bin/
 /research/rust-anything/mutants/
-*.node
+
+# Temporary files
+*.tmp
+*.bak
+*.dmp
+*.profraw
+*.rs.bk
+
+# Personal settings
+.env
+.env.*
+!.env.example
+.idea/
+.vs/
+.vscode/
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+
+# Keys and secrets
+*.key
+*.pem
+*.p12
+*.pfx
+*.snk
+*.minisign
+/secrets/
