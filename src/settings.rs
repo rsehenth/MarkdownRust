@@ -108,6 +108,10 @@ pub struct Settings {
     pub auto_save_delay: u32,
     /// Open `.log` files directly in Log Analysis mode.
     pub auto_log_analysis: bool,
+    /// Automatically close brackets and quotes when typing in visual Editing mode.
+    pub auto_pairs: bool,
+    /// Offer `/` and `@` quick-insert menus while typing in visual Editing mode.
+    pub quick_insert: bool,
     pub recent: Vec<PathBuf>,
 }
 
@@ -133,6 +137,8 @@ impl Default for Settings {
             auto_save: false,
             auto_save_delay: 5,
             auto_log_analysis: true,
+            auto_pairs: true,
+            quick_insert: true,
             recent: Vec::new(),
         }
     }

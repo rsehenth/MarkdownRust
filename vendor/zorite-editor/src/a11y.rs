@@ -6,7 +6,9 @@
 //! Lines out of view have no geometry beyond their rectangle, and one run each.
 use crate::element::{PrepaintState, row_inset};
 use crate::{EditorState, line_pos, markdown_syntax as syntax};
-use gpui::accesskit::{self, Node, NodeId, Role, TextDirection, TextPosition, TextSelection};
+use gpui::accesskit::{
+    self, Node, NodeId, Role, TextDirection, TextPosition, TextSelection, Toggled,
+};
 use gpui::{A11ySubtreeBuilder, Bounds, Font, Hsla, Pixels, px};
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -22,6 +24,7 @@ enum Kind {
     Text,
     Heading(u8),
     Item,
+    Task(bool),
     Quote,
     Code,
     Cell { header: bool },
@@ -101,7 +104,7 @@ fn describe(
                 length,
                 if checked { "\u{2611} " } else { "\u{2610} " }.to_owned(),
             )),
-            Kind::Item,
+            Kind::Task(checked),
         )
     } else if let Some((length, _, ordered, _)) = syntax::list_prefix(line) {
         let marker = if ordered {
@@ -254,10 +257,44 @@ pub(crate) fn capture(
         })
         .collect();
 
+    // For large documents, emit full accessibility runs only near the viewport and caret
+    // so typing stays fast with a screen reader connected.
+    const FULL_TREE_LIMIT: usize = 400;
+    const BUFFER_ROWS: usize = 20;
+    let caret_row = focused.then(|| editor.row_col(editor.cursor_offset()).0);
+    let visible_rows: Range<usize> = if lines.len() <= FULL_TREE_LIMIT {
+        0..lines.len()
+    } else if let Some((y_lo, y_hi)) = editor.shape_band.get() {
+        let lo = layout
+            .line_tops
+            .partition_point(|&top| f32::from(top) < y_lo)
+            .saturating_sub(BUFFER_ROWS);
+        let hi = (layout
+            .line_tops
+            .partition_point(|&top| f32::from(top) <= y_hi)
+            + BUFFER_ROWS)
+            .min(lines.len());
+        let (lo, hi) = if let Some(cr) = caret_row {
+            (
+                lo.min(cr.saturating_sub(BUFFER_ROWS)),
+                hi.max((cr + BUFFER_ROWS + 1).min(lines.len())),
+            )
+        } else {
+            (lo, hi)
+        };
+        lo..hi.max(lo)
+    } else if let Some(cr) = caret_row {
+        cr.saturating_sub(80)..(cr + 80).min(lines.len())
+    } else {
+        0..120.min(lines.len())
+    };
+
     let mut runs: Vec<Run> = Vec::new();
     let mut start = 0;
     for (row, line) in lines.iter().enumerate() {
-        if let Some(described) = state.lines[row].1.clone() {
+        if visible_rows.contains(&row)
+            && let Some(described) = state.lines[row].1.clone()
+        {
             let last_row = row + 1 == lines.len();
             push_line(
                 &mut runs,
@@ -461,7 +498,7 @@ impl Accessibility {
         self.nodes = ids.iter().copied().zip(0..).collect();
         // Other children of the editor, such as an open menu.
         let mut children = builder.parent_node().children().to_vec();
-        let mut table: Option<(usize, NodeId, Node, usize)> = None;
+        let mut table: Option<(usize, NodeId, Node, usize, usize)> = None;
         let mut index = 0;
         while index < self.runs.len() {
             let row = self.runs[index].row;
@@ -504,21 +541,60 @@ impl Accessibility {
                 node
             };
             // Rows of one table are consecutive, except for the hidden line under the header.
-            if let Some((_, table_id, mut node, _)) = table.take_if(|(last, _, _, rows)| {
+            if let Some((_, table_id, mut node, rows, cols)) = table.take_if(|(last, _, _, rows, _)| {
                 let gap = if *rows == 1 { 2 } else { 1 };
                 !matches!(kind, Kind::Cell { header: false }) || row > *last + gap
             }) {
                 node.set_role(Role::Table);
+                node.set_row_count(rows);
+                node.set_column_count(cols);
                 builder.push_child(table_id, node);
             }
             match kind {
-                Kind::Text | Kind::Code => children.extend(&ids[index..end]),
+                Kind::Text | Kind::Code => {
+                    // Expose bare/inline HTTP URLs inside a paragraph as real Link nodes.
+                    let mut text_children = Vec::new();
+                    for at in index..end {
+                        let url = self.runs[at]
+                            .text
+                            .split_whitespace()
+                            .find(|w| w.starts_with("https://") || w.starts_with("http://"));
+                        if let Some(url) = url {
+                            let link_id = builder.synthetic_node_id(("link", row, at));
+                            let mut link = Node::new(Role::Link);
+                            link.set_url(url);
+                            link.set_children(vec![ids[at]]);
+                            link.set_bounds(self.runs[at].bounds);
+                            builder.push_child(link_id, link);
+                            text_children.push(link_id);
+                        } else {
+                            text_children.push(ids[at]);
+                        }
+                    }
+                    children.extend(text_children);
+                }
                 Kind::Heading(level) => {
                     let mut node = group(Role::Heading, &ids[index..end]);
                     // Counted from zero. The weight makes the heading a separate stretch of format.
                     node.set_level(level as usize - 1);
                     node.set_font_weight(700.);
                     builder.push_child(id, node);
+                    children.push(id);
+                }
+                Kind::Task(checked) => {
+                    let mut cb = Node::new(Role::CheckBox);
+                    cb.set_toggled(if checked {
+                        Toggled::True
+                    } else {
+                        Toggled::False
+                    });
+                    cb.set_children(&ids[index..end]);
+                    cb.set_bounds(bounds);
+                    let cb_id = builder.synthetic_node_id(("task", row));
+                    builder.push_child(cb_id, cb);
+                    let mut item = group(Role::ListItem, &[cb_id]);
+                    item.set_bounds(bounds);
+                    builder.push_child(id, item);
                     children.push(id);
                 }
                 Kind::Item | Kind::Quote => {
@@ -534,6 +610,8 @@ impl Accessibility {
                 Kind::Cell { header } => {
                     let mut cells = Vec::new();
                     let mut at = index;
+                    let mut col_idx = 0usize;
+                    let row_idx = table.as_ref().map_or(0, |(_, _, _, rows, _)| *rows);
                     while at < end {
                         let part = self.runs[at].part;
                         let next = at
@@ -548,26 +626,33 @@ impl Accessibility {
                         };
                         let mut cell = group(role, &ids[at..next]);
                         cell.set_bounds(self.runs[at].bounds);
+                        cell.set_row_index(row_idx);
+                        cell.set_column_index(col_idx);
                         let id = builder.synthetic_node_id(("cell", row, part));
                         builder.push_child(id, cell);
                         cells.push(id);
+                        col_idx += 1;
                         at = next;
                     }
-                    let node = group(Role::Row, &cells);
+                    let mut node = group(Role::Row, &cells);
+                    node.set_row_index(row_idx);
                     builder.push_child(id, node);
-                    let (last, _, node, rows) = table.get_or_insert_with(|| {
+                    let (last, _, node, rows, cols) = table.get_or_insert_with(|| {
                         let id = builder.synthetic_node_id(("table", row));
                         children.push(id);
-                        (row, id, Node::new(Role::Table), 0)
+                        (row, id, Node::new(Role::Table), 0, 0)
                     });
                     *last = row;
                     *rows += 1;
+                    *cols = (*cols).max(col_idx);
                     node.push_child(id);
                 }
             }
             index = end;
         }
-        if let Some((_, id, node, _)) = table {
+        if let Some((_, id, mut node, rows, cols)) = table {
+            node.set_row_count(rows);
+            node.set_column_count(cols);
             builder.push_child(id, node);
         }
         let selection = self.selection.map(|(anchor, focus)| {

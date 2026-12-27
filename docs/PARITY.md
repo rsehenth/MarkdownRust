@@ -18,8 +18,8 @@ One row for each feature of the reference. The state changes in the same commit 
 | Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu | Done | Approved |
 | Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
 | Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
-| Command palette, quick insert (`/`, `@`) | Find a command by name | `src/modals.rs` (`Ctrl+Shift+P` / `F1`), searchable with keyboard navigation; quick insert (`/`, `@`) not added yet | Partial, stage 4 | Waiting |
-| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 6 working categories (General, Editor, Appearance, Log Analysis, Saving and Safety, Shortcuts read-only) | Done | Waiting |
+| Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs` (`/` and `@` with live filtering and keyboard nav) | Done | Waiting |
+| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 6 working categories (General, Editor including auto-pairs and quick insert, Appearance, Log Analysis, Saving and Safety, Shortcuts read-only) | Done | Approved |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
 
@@ -29,9 +29,9 @@ One row for each feature of the reference. The state changes in the same commit 
 | --- | --- | --- | --- | --- |
 | Reading | The page without editing | The visual editor, locked | Done | Approved |
 | Visual editing | Write on the page | `vendor/zorite-editor`, a changed copy | Partial: see "Markdown" | Approved |
-| Source | Raw text with colors, line numbers, wrapping | The code editor of `gpui-component`. Undo/redo history preserved across Editing <-> Source switches | Done | Waiting |
-| Log Analysis | Levels, filters, search, export | `src/logs.rs`: 10 levels, JSON/pairs/pipe/timestamps, multiline stack traces, combined search, original line numbers, copy and export | Done | Waiting |
-| Light and dark, follow Windows | - | `src/theme.rs` with WCAG AA (4.5:1) contrast enforcement across all 33 complete themes | Done | Waiting |
+| Source | Raw text with colors, line numbers, wrapping | The code editor of `gpui-component`. Undo/redo history preserved across Editing <-> Source switches | Done | Approved |
+| Log Analysis | Levels, filters, search, export | `src/logs.rs`: 10 levels, JSON/pairs/pipe/timestamps, multiline stack traces, combined search, original line numbers, copy and export | Done | Approved |
+| Light and dark, follow Windows | - | `src/theme.rs` with WCAG AA (4.5:1) contrast enforcement across all 33 complete themes | Done | Approved |
 | Separate themes for interface, document and code | - | 33 themes for interface and document, 35 for code, converted from the style sheets of 1.3.0 to `assets/themes.json` | Done | Approved |
 | Reading presets | Comfortable, Compact, Extended, Technical, Custom | `src/settings.rs` | Done | Approved |
 | Font, sizes, line and paragraph spacing, width, margin | - | Panel, applied at once | Done | Waiting |
@@ -53,23 +53,23 @@ One row for each feature of the reference. The state changes in the same commit 
 | Remote images | Off unless allowed | Never loaded | Open, stage 4 | - |
 | Formulas | Inline and block | RaTeX | Partial: not compared with KaTeX | Waiting |
 | Mermaid | All types | `merman` | Partial: not compared type by type | Waiting |
-| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | Source is shown | Open, stage 4 | - |
-| Raw HTML | A safe subset drawn | Source is shown | Open, stage 4 | - |
-| Front matter, superscript, subscript, emoji names | - | Source is shown | Open, stage 4 | - |
-| Code colors | By language | `syntect` grammars + native zero-dependency tokenizers for PowerShell and Visual Basic; auto language detection (`src/code.rs`) | Done | Waiting |
-| Colors in logs and reports | Levels, dates, addresses, results | `src/logs.rs` semantic level and timestamp highlighting with WCAG AA contrast | Done | Waiting |
-| Automatic pairs | Brackets, quotes | - | Open, stage 4 | - |
+| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | `src/diagrams.rs`: pure-Rust SVG rendering for `flowchart.js`, `js-sequence`, and inline `Vega-Lite` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`). Remote URLs refused. PlantUML and complex Vega specs remain open | Partial | Waiting |
+| Raw HTML | A safe subset drawn | `vendor/zorite-editor`: inline `<b>`/`<strong>`, `<i>`/`<em>`, `<s>`/`<del>`, `<code>`, `<kbd>`, `<u>`, `<mark>`, `<span>`, `<sup>`, `<sub>`, `<br>`/`<br/>`, `<details>`, `<summary>`, HTML comments. Arbitrary layouts/collapsible details remain open | Partial | Waiting |
+| Front matter, superscript, subscript, emoji names | - | `^sup^`/`~sub~` and `<sup>`/`<sub>` styled inline (without vertical glyph shift yet); front matter and emoji names still literal | Partial | Waiting |
+| Code colors | By language | `syntect` grammars + native zero-dependency tokenizers for PowerShell and Visual Basic; auto language detection (`src/code.rs`) | Done | Approved |
+| Colors in logs and reports | Levels, dates, addresses, results | `src/logs.rs` semantic level and timestamp highlighting with WCAG AA contrast | Done | Approved |
+| Automatic pairs | Brackets, quotes | `vendor/zorite-editor`: opt-in pairing (`auto_pairs`, on by default), closer skip-over, selection wrap, empty-pair backspace, skips contractions | Done | Waiting |
 
 ## Finding and moving
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| Find and replace | Count, next, previous, case, whole word, regex | `src/find.rs`: Unicode case-insensitive, whole word and regex in Visual, Source and Log Analysis | Done | Waiting |
+| Find and replace | Count, next, previous, case, whole word, regex | `src/find.rs`: Unicode case-insensitive, whole word and regex in Visual, Source and Log Analysis | Done | Approved |
 | Go to line | - | `src/find.rs` | Done | Approved |
-| Search in open documents | - | `src/modals.rs` (`Ctrl+Shift+F`) | Done | Waiting |
-| Bookmarks, back and forward | - | `src/modals.rs`, `src/session.rs`, `src/workspace.rs` (`Ctrl+Alt+B`, `Ctrl+Shift+B`, `Ctrl+Alt+Left/Right`) | Done | Waiting |
-| Reading position | A document reopens where it was | `src/session.rs`: character offset + heading and text anchor fallback (`resolve_place_offset`) | Done | Waiting |
-| Copy or fold a section | - | `src/panels.rs` context menu (copy section Markdown, collapse/expand section) | Done | Waiting |
+| Search in open documents | - | `src/modals.rs` (`Ctrl+Shift+F`) | Done | Approved |
+| Bookmarks, back and forward | - | `src/modals.rs`, `src/session.rs`, `src/workspace.rs` (`Ctrl+Alt+B`, `Ctrl+Shift+B`, `Ctrl+Alt+Left/Right`) | Done | Approved |
+| Reading position | A document reopens where it was | `src/session.rs`: character offset + heading and text anchor fallback (`resolve_place_offset`) | Done | Approved |
+| Copy or fold a section | - | `src/panels.rs` context menu (copy section Markdown, collapse/expand section) | Done | Approved |
 | Folders, search in files | - | - | Open, stage 5 | - |
 
 ## Documents and safety
@@ -80,7 +80,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Session | Tabs, active tab, window | Written whenever the open files change and at the end | Done | Approved |
 | Recovery of unsaved text | Returns after a crash | `src/session.rs`, checked by ending the program by force | Done | Approved |
 | Changed by another program | Never overwritten; reload or keep | Compared at saving and when the window becomes active | Partial, stage 5: no permanent watching or comparison view | Approved |
-| Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Waiting |
+| Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Approved |
 | Recent files, drag and drop | - | Menu, empty window, drop | Done | Waiting |
 | Welcome Board and demo | - | Two real documents in each language, Help menu | Done | Waiting |
 | Import of 1.x data | Copy, never move | - | Open, stage 6 | - |
@@ -93,7 +93,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | PDF | Tags, outline, links | Typst | Partial, stage 5: margins, header, footer, theme, contents | Approved, stage 1 |
 | HTML, Pandoc | - | - | Open, stage 5 | - |
 | Spelling | - | - | Open, stage 5 | - |
-| Screen readers | - | NVDA reads and follows the page | Partial, stage 4: links, tasks, table commands | Approved, stage 1 |
+| Screen readers | - | NVDA reads and follows the page; Stage 4 adds viewport-only tree (>400 lines), `Role::Link`, `Role::CheckBox` tasks, and table row/column indices | Partial, stage 4/5: live NVDA/Narrator check pending | Waiting |
 | Program icon | - | The official icon of 1.3.0 | Done | Waiting |
 | Icons and association of file types | - | - | Open, stage 6 | - |
 | Installer, portable | - | One executable | Open, stage 6 | - |

@@ -7,8 +7,8 @@ Reference: Markdown Core 1.3.0. The state of every feature is in the [parity mat
 | 0. Proof | Open, edit and save in a native window | Approved 2026-12-26 |
 | 1. Native architecture | Screen readers, printing and PDF, editor compared with Muya | Approved 2026-12-26: [results](docs/STAGE-01.md) |
 | 2. The application | Complete window, modes, tabs, panels, themes, presets, layouts, three languages, find and replace, encodings, session and recovery | Approved 2026-12-26: [results](docs/STAGE-02.md) |
-| **3. Logs, search and navigation** | Log Analysis with filters, search and export of the result; colors for logs and reports; whole word and regular expression; search in open documents; bookmarks, back and forward; copy and fold sections; language detection; command palette; preferences window; automatic saving; undo history across mode switch; WCAG AA contrast; PowerShell and VB colors | **Done, waiting for the owner**: [results](docs/STAGE-03.md) |
-| 4. Editor parity | Raw HTML subset, front matter, superscript, remaining diagrams, picture tools, paste as Markdown, automatic pairs, typewriter mode, the 7 differences from Muya; layout and parsing only near the screen; links, tasks and tables for screen readers | Waiting |
+| 3. Logs, search and navigation | Log Analysis with filters, search and export of the result; colors for logs and reports; whole word and regular expression; search in open documents; bookmarks, back and forward; copy and fold sections; language detection; command palette; preferences window; automatic saving; undo history across mode switch; WCAG AA contrast; PowerShell and VB colors | Approved 2026-12-26: [results](docs/STAGE-03.md) |
+| **4. Editor parity** | Automatic pairs; quick insert (`/` and `@`); native SVG rendering for `flowchart.js`, `js-sequence` and inline `Vega-Lite` subset; safe inline HTML subset (`<kbd>`, `<sub>`, `<sup>`, `<b>`, `<i>`, `<s>`, `<del>`, `<code>`, `<mark>`, `<br/>`, `<details>`, `<summary>`, comments); `^sup^`/`~sub~`; viewport-only screen-reader tree with real Link/CheckBox roles and table row/col indices | **Done, waiting for the owner**: [results](docs/STAGE-04.md) |
 | 5. Output and folders | PDF and print options, HTML, Pandoc, spelling, folders, watching, search in files, theme import | Waiting |
 | 6. Windows package | Installer, portable, associations and icons, import of 1.x data, several windows, own signed updater | Waiting |
 | 7. Preview | Use beside 1.3.0 and corrections | Waiting |
@@ -27,12 +27,11 @@ Stage 3 completed the priority items carried over from stage 2 alongside the sta
 
 | Feature | Today | Missing | Stage |
 | ------- | ----- | ------- | ----- |
-| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Source; the PDF adds a notice | Drawing | 4 |
-| Raw HTML, including `<br/>` in cells | Source | A safe subset | 4 |
-| Automatic pairs (`()`, `[]`, quotes) | Not added yet | Auto-pairing in visual editor | 4 |
-| Links and task state for screen readers | Read as text | Real elements | 4 |
-| Large documents with a screen reader | Slow: 51 ms a key at 919 KB | Report only what is near the screen | 4 |
-| Table navigation for screen readers | Cells are read in order | UI Automation table patterns | 4 |
+| Vega / Vega-Lite | Inline `data.values` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`) rendered natively to SVG | Complex transforms, layers, facets, expressions, full Vega grammar | 4/5 |
+| PlantUML | Source; the PDF adds a notice | Offline renderer or opt-in server integration | 5 |
+| Raw HTML | Safe inline subset (`<b>`, `<i>`, `<s>`, `<code>`, `<kbd>`, `<u>`, `<mark>`, `<span>`, `<sup>`, `<sub>`, `<br/>`, `<details>`, `<summary>`, comments) | Arbitrary block layouts, collapsible `<details>` state, remote `<img>` | 4/5 |
+| Front matter, emoji names, picture tools, paste as Markdown, typewriter mode | Front matter shown as text | Rich YAML header card, picture viewer/paste-to-folder/GIF, typewriter mode | 4/5 |
+| Links and task state for screen readers | Real `Role::Link` / `Role::CheckBox` / table indices; viewport-only tree over 400 lines | Live NVDA/Narrator verification, full UIA table patterns, vertical sup/sub offset | 4/5 |
 | PDF and print options | A4 or the paper of the printer, one style | Margins, headers, footers, themes, table of contents | 5 |
 | Changed files | Never overwritten; checked when the window becomes active | Permanent watching, comparison | 5 |
 | User CSS themes | Not supported | Evaluate an import tool | 5 |

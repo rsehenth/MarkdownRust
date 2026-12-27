@@ -1329,6 +1329,114 @@ fn scan_inline(
             i = close + close_len;
             continue;
         }
+        // Safe raw HTML subset: <b>/<strong>, <i>/<em>, <s>/<del>, <code>, <kbd>,
+        // <sub>, <sup>, <br>/<br/>, and HTML comments <!-- ... -->.
+        if c == b'<' {
+            // HTML comment: dim the entire comment.
+            if text[i..end].starts_with("<!--")
+                && let Some(rel) = text[i + 4..end].find("-->")
+            {
+                let stop = i + 4 + rel + 3;
+                marker(out, i..stop, st.marker);
+                i = stop;
+                continue;
+            }
+            // <br> / <br/> (common in Markdown tables): dim the tag.
+            if let Some(gt) = text[i..end].find('>') {
+                let raw_tag = text[i + 1..i + gt].trim().to_ascii_lowercase();
+                if matches!(raw_tag.as_str(), "br" | "br/" | "br /") {
+                    // Keep the literal tag dimmed so adjacent words never collide ("Line 1Line 2").
+                    push(
+                        out,
+                        i..i + gt + 1,
+                        Style {
+                            color: Some(st.marker),
+                            mono: true,
+                            ..Default::default()
+                        }
+                        .over(base),
+                    );
+                    i += gt + 1;
+                    continue;
+                }
+                if matches!(raw_tag.as_str(), "details" | "/details") {
+                    marker(out, i..i + gt + 1, st.marker);
+                    i += gt + 1;
+                    continue;
+                }
+                let matched_pair: Option<(&str, Style)> = match raw_tag.as_str() {
+                    "b" => Some(("</b>", Style { bold: true, ..Default::default() })),
+                    "strong" => Some(("</strong>", Style { bold: true, ..Default::default() })),
+                    "i" => Some(("</i>", Style { italic: true, ..Default::default() })),
+                    "em" => Some(("</em>", Style { italic: true, ..Default::default() })),
+                    "s" => Some(("</s>", Style { strike: true, ..Default::default() })),
+                    "del" => Some(("</del>", Style { strike: true, ..Default::default() })),
+                    "code" => Some(("</code>", Style { mono: true, color: Some(st.code), bg: Some(st.code_bg), ..Default::default() })),
+                    "kbd" => Some(("</kbd>", Style { mono: true, color: Some(st.code), bg: Some(st.code_bg), ..Default::default() })),
+                    "sup" => Some(("</sup>", Style { color: Some(st.link), ..Default::default() })),
+                    "sub" => Some(("</sub>", Style { color: Some(st.quote), ..Default::default() })),
+                    "summary" => Some(("</summary>", Style { bold: true, ..Default::default() })),
+                    _ => None,
+                };
+                if let Some((close_tag, style)) = matched_pair {
+                    let body = i + gt + 1;
+                    if let Some(rel) = text[body..end]
+                        .to_ascii_lowercase()
+                        .find(close_tag)
+                    {
+                        let close = body + rel;
+                        let id = *next_id;
+                        *next_id += 1;
+                        fmt_marker(out, i..body, st.marker, id);
+                        scan_styled_body(
+                            text,
+                            body,
+                            close,
+                            st,
+                            out,
+                            style.over(base),
+                            depth,
+                            next_id,
+                        );
+                        fmt_marker(out, close..close + close_tag.len(), st.marker, id);
+                        i = close + close_tag.len();
+                        continue;
+                    }
+                }
+            }
+        }
+        // Superscript ^text^ and subscript ~text~ (single tilde; ~~strike~~ and escaped \~ stay literal).
+        if (c == b'^'
+            || (c == b'~'
+                && (i == start || b[i - 1] != b'~')
+                && b.get(i + 1) != Some(&b'~')))
+            && i + 2 < end
+            && !b[i + 1].is_ascii_whitespace()
+            && let Some(rel) = b[i + 1..end].iter().position(|&ch| ch == c)
+            && rel > 0
+            && !b[i + rel].is_ascii_whitespace()
+            && b[i + rel] != b'\\'
+            && b.get(i + 1 + rel + 1) != Some(&c)
+            && !b[i + 1..i + 1 + rel].contains(&b' ')
+        {
+            let close = i + 1 + rel;
+            let id = *next_id;
+            *next_id += 1;
+            let color = if c == b'^' { st.link } else { st.quote };
+            fmt_marker(out, i..i + 1, st.marker, id);
+            push(
+                out,
+                i + 1..close,
+                Style {
+                    color: Some(color),
+                    ..Default::default()
+                }
+                .over(base),
+            );
+            fmt_marker(out, close..close + 1, st.marker, id);
+            i = close + 1;
+            continue;
+        }
         // Any other HTML tag is literal text — its attributes hold no links
         // (a CSS `#hex` isn't a `#tag`; matches the `links()` hit-tests).
         if let Some(gt) = zorite_markdown::syntax::html_tag_end(&text[..end], i) {
@@ -1875,22 +1983,46 @@ pub(crate) fn line_scale(line: &str) -> f32 {
     }
 }
 
-/// Fenced ` ```mermaid ` blocks: each entry is `(line_range, source)` — the line
-/// range covering both fences (so it can collapse), and the diagram source (the
-/// lines between the fences, joined). Used to render the block as a diagram.
+/// Extra fenced languages rendered as diagrams via the host's `block_mermaid` provider.
+pub(crate) fn diagram_kind(info: &str) -> Option<&'static str> {
+    let tag = info
+        .split([' ', ',', '{'])
+        .next()
+        .unwrap_or(info)
+        .trim()
+        .to_lowercase();
+    match tag.as_str() {
+        "mermaid" => Some("mermaid"),
+        "flow" | "flowchart" => Some("flow"),
+        "sequence" | "seq" => Some("sequence"),
+        "vega" => Some("vega"),
+        "vega-lite" => Some("vega-lite"),
+        _ => None,
+    }
+}
+
+/// Fenced diagram blocks (`mermaid`, `flowchart.js`, `js-sequence`, `vega`, `vega-lite`).
+/// Non-Mermaid sources are prefixed with `\0<kind>\n` so the host dispatches them cleanly.
 pub(crate) fn mermaid_blocks(content: &str) -> Vec<(Range<usize>, String)> {
     let lines: Vec<&str> = content.split('\n').collect();
     let mut out = Vec::new();
     let mut i = 0;
     while i < lines.len() {
         let t = lines[i].trim_start();
-        if t.starts_with("```") && t[3..].trim() == "mermaid" {
+        if let Some(info) = t.strip_prefix("```")
+            && let Some(kind) = diagram_kind(info)
+        {
             let start = i;
             let mut j = i + 1;
             while j < lines.len() && !lines[j].trim_start().starts_with("```") {
                 j += 1;
             }
-            let source = lines[start + 1..j].join("\n");
+            let body = lines[start + 1..j].join("\n");
+            let source = if kind == "mermaid" {
+                body
+            } else {
+                format!("\0{kind}\n{body}")
+            };
             let end = (j + 1).min(lines.len()); // include the closing fence
             out.push((start..end, source));
             i = end;

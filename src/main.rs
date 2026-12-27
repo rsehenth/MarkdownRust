@@ -3,6 +3,7 @@
 mod chrome;
 mod code;
 mod commands;
+mod diagrams;
 mod document;
 mod drive;
 mod find;
@@ -14,6 +15,7 @@ mod modals;
 mod panels;
 mod pdf;
 mod print;
+mod quick_insert;
 mod session;
 mod settings;
 mod text;

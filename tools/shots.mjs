@@ -34,6 +34,10 @@ const SCENES = {
   'prefs-dark': { files: typical, settings: dark, keys: 'ctrl-,' },
   searchopen: { files: typical, settings: light, keys: 'ctrl-shift-f type:Markdown' },
   bookmarks: { files: typical, settings: light, keys: 'ctrl-alt-b ctrl-shift-b' },
+  stage4: { files: [fixture('stage4.md')], settings: { ...light, outline: false } },
+  'stage4-dark': { files: [fixture('stage4.md')], settings: { ...dark, outline: false } },
+  'stage4-charts': { files: [fixture('stage4.md')], settings: { ...light, outline: false }, keys: 'pagedown' },
+  quick: { files: [guide('en.md')], settings: { ...light, outline: false }, keys: 'ctrl-end enter type:/fl' },
 }
 
 // Places are pixels of a 1280 by 840 window at 100 %.

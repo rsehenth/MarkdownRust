@@ -493,5 +493,55 @@
   "en": "Seconds to wait after the last edit before saving safely.",
   "pt": "Segundos de espera após a última edição antes de salvar com segurança.",
   "es": "Segundos de espera tras la última edición antes de guardar de forma segura."
+ },
+ "prefs.autoPairs": {
+  "en": "Automatic pairs",
+  "pt": "Pares automáticos",
+  "es": "Pares automáticos"
+ },
+ "prefs.autoPairsDesc": {
+  "en": "Closes brackets and quotes automatically and skips over matching closing characters.",
+  "pt": "Fecha colchetes, parênteses e aspas automaticamente e pula caracteres de fechamento.",
+  "es": "Cierra corchetes, paréntesis y comillas automáticamente y omite los caracteres de cierre."
+ },
+ "prefs.quickInsert": {
+  "en": "Quick insert (/ and @)",
+  "pt": "Inserção rápida (/ e @)",
+  "es": "Inserción rápida (/ y @)"
+ },
+ "prefs.quickInsertDesc": {
+  "en": "Shows block and diagram commands on / and document links on @ while editing.",
+  "pt": "Mostra blocos e diagramas com / e links do documento com @ durante a edição.",
+  "es": "Muestra bloques y diagramas con / y enlaces del documento con @ al editar."
+ },
+ "quick.slashTitle": {
+  "en": "Quick insert",
+  "pt": "Inserção rápida",
+  "es": "Inserción rápida"
+ },
+ "quick.atTitle": {
+  "en": "Link heading or bookmark",
+  "pt": "Vincular título ou marcador",
+  "es": "Vincular encabezado o marcador"
+ },
+ "quick.mermaid": {
+  "en": "Mermaid diagram",
+  "pt": "Diagrama Mermaid",
+  "es": "Diagrama Mermaid"
+ },
+ "quick.flowchart": {
+  "en": "Flowchart (flowchart.js)",
+  "pt": "Fluxograma (flowchart.js)",
+  "es": "Diagrama de flujo (flowchart.js)"
+ },
+ "quick.sequence": {
+  "en": "Sequence diagram (js-sequence)",
+  "pt": "Diagrama de sequência (js-sequence)",
+  "es": "Diagrama de secuencia (js-sequence)"
+ },
+ "quick.vegaLite": {
+  "en": "Chart (Vega-Lite)",
+  "pt": "Gráfico (Vega-Lite)",
+  "es": "Gráfico (Vega-Lite)"
  }
 }

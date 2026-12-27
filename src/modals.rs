@@ -917,6 +917,30 @@ impl Workspace {
                             }))
                             .into_any_element(),
                     ))
+                    .child(row(
+                        t("app.prefs.autoPairs"),
+                        Some(t("app.prefs.autoPairsDesc")),
+                        Switch::new("pref-autopairs")
+                            .small()
+                            .checked(settings.auto_pairs)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.auto_pairs = on);
+                            }))
+                            .into_any_element(),
+                    ))
+                    .child(row(
+                        t("app.prefs.quickInsert"),
+                        Some(t("app.prefs.quickInsertDesc")),
+                        Switch::new("pref-quick")
+                            .small()
+                            .checked(settings.quick_insert)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.quick_insert = on);
+                            }))
+                            .into_any_element(),
+                    ))
                     .into_any_element()
             }
             PrefsTab::Theme => {

@@ -138,11 +138,18 @@ fn from_svg(svg: &str, renderer: SvgRenderer) -> Picture {
     Some((image, logical(size.width), logical(size.height)))
 }
 
-pub fn mermaid(source: &str, renderer: SvgRenderer) -> Picture {
-    from_svg(
-        merman::Renderer::new().render_svg(source).ok()?.svg(),
-        renderer,
-    )
+pub fn mermaid(source: &str, renderer: SvgRenderer, dark: bool) -> Picture {
+    let (kind, body) = crate::diagrams::dispatch(source);
+    let svg = if kind == "mermaid" {
+        merman::Renderer::new()
+            .render_svg(body)
+            .ok()?
+            .svg()
+            .to_owned()
+    } else {
+        crate::diagrams::render_extra_svg(kind, body, dark)?
+    };
+    from_svg(&svg, renderer)
 }
 
 pub fn formula(latex: &str, color: Hsla) -> Picture {
@@ -218,6 +225,7 @@ pub fn install(
     editor: &mut EditorState,
     folder: &Path,
     ink: Hsla,
+    dark: bool,
     cx: &mut gpui::Context<EditorState>,
 ) {
     let cache = || {
@@ -239,7 +247,7 @@ pub fn install(
     });
     editor.set_block_mermaid_provider(move |source| {
         let (text, renderer) = (source.to_owned(), renderer.clone());
-        diagrams.get(source, move || mermaid(&text, renderer))
+        diagrams.get(source, move || mermaid(&text, renderer, dark))
     });
     editor.set_block_math_em(FORMULA_EM);
     editor.set_block_math_provider(move |source| {

@@ -1,6 +1,6 @@
 # Stage 3: Logs, search and navigation
 
-Done on 2026-12-26. Waits for the owner. Reference: the published Markdown Core 1.3.0. The state of every feature is in the [parity matrix](PARITY.md).
+Done on 2026-12-26. Approved by the owner on 2026-12-26. Reference: the published Markdown Core 1.3.0. The state of every feature is in the [parity matrix](PARITY.md).
 
 ![Log Analysis dark theme](images/logs.png)
 

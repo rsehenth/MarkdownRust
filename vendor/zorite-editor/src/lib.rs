@@ -1056,6 +1056,8 @@ pub struct EditorState {
     /// backspace — the only edits auto-pairing should react to, so programmatic /
     /// structural edits (table ops, etc.) don't trip it.
     last_edit_keystroke: bool,
+    /// Whether typing an opening bracket/quote inserts its closing mate and skips over closers.
+    auto_pairs: bool,
     /// Spaces inserted per Tab / one list-nesting level (`Indent`/`Outdent`); set
     /// by the host via [`Self::set_tab_indent`] to match its list-indent setting.
     tab_indent: usize,
@@ -1334,6 +1336,7 @@ impl EditorState {
             redo_stack: Vec::new(),
             last_edit: EditKind::Other,
             last_edit_keystroke: false,
+            auto_pairs: false,
             tab_indent: 4,
             goal_x: None,
             expand_history: Vec::new(),
@@ -2633,6 +2636,27 @@ impl EditorState {
                 return;
             }
             if self.remove_marker(cx) {
+                return;
+            }
+            if self.auto_pairs
+                && off > 0
+                && off < self.content.len()
+                && let (Some(prev), Some(next)) = (
+                    self.content.as_bytes().get(off - 1).copied(),
+                    self.content.as_bytes().get(off).copied(),
+                )
+                && matches!(
+                    (prev, next),
+                    (b'(', b')')
+                        | (b'[', b']')
+                        | (b'{', b'}')
+                        | (b'"', b'"')
+                        | (b'\'', b'\'')
+                        | (b'`', b'`')
+                )
+            {
+                self.replace_range(off - 1..off + 1, "", cx);
+                cx.emit(EditorEvent::Changed);
                 return;
             }
             if col == 0
@@ -4924,6 +4948,11 @@ impl EditorState {
         self.last_edit = history.last_edit;
     }
 
+    /// Enables or disables automatic bracket/quote pairing while typing.
+    pub fn set_auto_pairs(&mut self, enabled: bool) {
+        self.auto_pairs = enabled;
+    }
+
     /// Reading: the text can be selected and copied, links open, and nothing can change it.
     pub fn set_read_only(&mut self, read_only: bool, cx: &mut Context<Self>) {
         self.read_only = read_only;
@@ -6112,6 +6141,51 @@ impl EntityInputHandler for EditorState {
             .map(|r| self.range_from_utf16(r))
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
+        // Automatic bracket/quote pairing and closer skip-over for single typed ASCII chars.
+        if self.auto_pairs
+            && range.is_empty()
+            && range_utf16.is_none()
+            && self.marked_range.is_none()
+            && new_text.len() == 1
+        {
+            let ch = new_text.as_bytes()[0];
+            let next = self.content.as_bytes().get(range.end).copied();
+            if matches!(ch, b')' | b']' | b'}' | b'"' | b'\'' | b'`') && next == Some(ch) {
+                let caret = range.end + 1;
+                self.selected_range = caret..caret;
+                self.selection_reversed = false;
+                self.goal_x = None;
+                cx.notify();
+                return;
+            }
+            let prev = range
+                .start
+                .checked_sub(1)
+                .and_then(|i| self.content[..=i].chars().next_back());
+            let pair = match ch {
+                b'(' => Some("()"),
+                b'[' => Some("[]"),
+                b'{' => Some("{}"),
+                b'"' => Some("\"\""),
+                b'`' => Some("``"),
+                b'\'' if prev.is_none_or(|p| !p.is_alphanumeric()) => Some("''"),
+                _ => None,
+            };
+            if let Some(pair) = pair
+                && self.fit_text(&range, new_text).is_none()
+            {
+                self.edit(&range, pair);
+                let caret = range.start + 1;
+                self.selected_range = caret..caret;
+                self.selection_reversed = false;
+                self.marked_range = None;
+                self.goal_x = None;
+                self.remap_diagnostics(&range, pair.len());
+                cx.emit(EditorEvent::Changed);
+                cx.notify();
+                return;
+            }
+        }
         let fitted = self.fit_text(&range, new_text);
         let (new_text, typed) = match &fitted {
             Some((text, typed)) => (text.as_str(), typed.clone()),
@@ -6150,6 +6224,51 @@ impl EntityInputHandler for EditorState {
             .map(|r| self.range_from_utf16(r))
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
+        // Automatic bracket/quote pairing and closer skip-over for single typed ASCII chars.
+        if self.auto_pairs
+            && range.is_empty()
+            && range_utf16.is_none()
+            && self.marked_range.is_none()
+            && new_text.len() == 1
+        {
+            let ch = new_text.as_bytes()[0];
+            let next = self.content.as_bytes().get(range.end).copied();
+            if matches!(ch, b')' | b']' | b'}' | b'"' | b'\'' | b'`') && next == Some(ch) {
+                let caret = range.end + 1;
+                self.selected_range = caret..caret;
+                self.selection_reversed = false;
+                self.goal_x = None;
+                cx.notify();
+                return;
+            }
+            let prev = range
+                .start
+                .checked_sub(1)
+                .and_then(|i| self.content[..=i].chars().next_back());
+            let pair = match ch {
+                b'(' => Some("()"),
+                b'[' => Some("[]"),
+                b'{' => Some("{}"),
+                b'"' => Some("\"\""),
+                b'`' => Some("``"),
+                b'\'' if prev.is_none_or(|p| !p.is_alphanumeric()) => Some("''"),
+                _ => None,
+            };
+            if let Some(pair) = pair
+                && self.fit_text(&range, new_text).is_none()
+            {
+                self.edit(&range, pair);
+                let caret = range.start + 1;
+                self.selected_range = caret..caret;
+                self.selection_reversed = false;
+                self.marked_range = None;
+                self.goal_x = None;
+                self.remap_diagnostics(&range, pair.len());
+                cx.emit(EditorEvent::Changed);
+                cx.notify();
+                return;
+            }
+        }
         let fitted = self.fit_text(&range, new_text);
         let (new_text, typed) = match &fitted {
             Some((text, typed)) => (text.as_str(), typed.clone()),

@@ -3119,8 +3119,11 @@ fn shape_document(
                     while j < lines.len() && !lines[j].trim_start().starts_with("```") {
                         j += 1;
                     }
-                    // Mermaid blocks render as diagrams, not code.
-                    if !lang.is_empty() && lang != "mermaid" && j > i + 1 {
+                    // Diagram blocks render as SVGs, not code.
+                    if !lang.is_empty()
+                        && crate::markdown_syntax::diagram_kind(lang).is_none()
+                        && j > i + 1
+                    {
                         let block = lines[i + 1..j].join("\n");
                         let ranges = hl(lang, &block);
                         let mut start = 0;

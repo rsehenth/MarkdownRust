@@ -241,6 +241,7 @@ pub struct Workspace {
     pub message: SharedString,
     pub find: Option<Find>,
     pub modal: Option<Modal>,
+    pub quick: Option<crate::quick_insert::QuickInsert>,
     pub nav_back: Vec<NavPoint>,
     pub nav_forward: Vec<NavPoint>,
     pub focus_reading: bool,
@@ -323,6 +324,7 @@ impl Workspace {
             message: SharedString::default(),
             find: None,
             modal: None,
+            quick: None,
             nav_back: Vec::new(),
             nav_forward: Vec::new(),
             focus_reading: false,
@@ -466,8 +468,15 @@ impl Workspace {
         cx: &mut Context<LiveState>,
     ) {
         editor.set_markdown_style(look.syntax(settings), cx);
+        editor.set_auto_pairs(settings.auto_pairs);
         editor.set_labels(Self::labels(), cx);
-        media::install(editor, folder, look.document.document("text"), cx);
+        media::install(
+            editor,
+            folder,
+            look.document.document("text"),
+            look.document.dark,
+            cx,
+        );
         code::install(editor, look, cx);
     }
 
@@ -505,11 +514,17 @@ impl Workspace {
                 if let Some(index) = self.position(id) {
                     self.tabs[index].follow = true;
                     self.changed(index, window, cx);
+                    if index == self.active {
+                        self.update_quick_insert(cx);
+                    }
                 }
             }
             EditorEvent::SelectionChanged => {
                 if let Some(index) = self.position(id) {
                     self.tabs[index].follow = self.tabs[index].mode == Mode::Editing;
+                    if index == self.active && self.quick.is_some() {
+                        self.update_quick_insert(cx);
+                    }
                     cx.notify();
                 }
             }
@@ -923,6 +938,29 @@ impl Workspace {
         if key.key == "escape" && self.modal.is_some() {
             self.close_modal(window, cx);
             return true;
+        }
+        if self.quick.is_some() {
+            match key.key.as_str() {
+                "escape" => {
+                    self.quick = None;
+                    cx.notify();
+                    return true;
+                }
+                "down" => {
+                    self.step_quick(1, cx);
+                    return true;
+                }
+                "up" => {
+                    self.step_quick(-1, cx);
+                    return true;
+                }
+                "enter" | "tab" => {
+                    if self.accept_quick(None, cx) {
+                        return true;
+                    }
+                }
+                _ => {}
+            }
         }
         if let Some(Modal::Palette(_)) = &self.modal {
             if key.key == "down" {
@@ -1615,6 +1653,7 @@ impl Workspace {
                         if same {
                             // Pictures and colored code stay as they are.
                             editor.set_markdown_style(look.syntax(&settings), cx);
+                            editor.set_auto_pairs(settings.auto_pairs);
                             editor.set_labels(Self::labels(), cx);
                         } else {
                             Self::style(editor, &settings, look, &folder, cx);
@@ -2141,6 +2180,7 @@ impl Render for Workspace {
                     .children(self.render_path(cx))
             })
             .children(self.render_modal(cx))
+            .children(self.render_quick_insert(cx))
             .child(
                 canvas(
                     |_, _, _| (),
