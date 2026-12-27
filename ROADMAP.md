@@ -9,7 +9,7 @@ Reference: Markdown Core 1.3.0. The state of every feature is in the [parity mat
 | 2. The application | Complete window, modes, tabs, panels, themes, presets, layouts, three languages, find and replace, encodings, session and recovery | Approved 2026-12-26: [results](docs/STAGE-02.md) |
 | 3. Logs, search and navigation | Log Analysis with filters, search and export of the result; colors for logs and reports; whole word and regular expression; search in open documents; bookmarks, back and forward; copy and fold sections; language detection; command palette; preferences window; automatic saving; undo history across mode switch; WCAG AA contrast; PowerShell and VB colors | Approved 2026-12-26: [results](docs/STAGE-03.md) |
 | 4. Editor parity | Automatic pairs; quick insert (`/` and `@`); native SVG rendering for `flowchart.js`, `js-sequence` and inline `Vega-Lite` subset; safe inline HTML subset (`<kbd>`, `<sub>`, `<sup>`, `<b>`, `<i>`, `<s>`, `<del>`, `<code>`, `<mark>`, `<br/>`, `<details>`, `<summary>`, comments); `^sup^`/`~sub~`; viewport-only screen-reader tree with real Link/CheckBox roles and table row/col indices | Approved 2026-12-27, after corrections: [results](docs/STAGE-04.md) |
-| **5. Output and folders** | PDF and print options, HTML, Pandoc, spelling, folders, watching, search in files, theme import | **Open** |
+| **5. Output and folders** | PDF, print and HTML options; HTML and Pandoc export, Pandoc import; spelling; folders, search in files; watching and comparison; import of the colors of CSS themes; pictures from the web and PlantUML by choice; the About window | **Waiting for the owner**: [results](docs/STAGE-05.md) |
 | 6. Windows package | Installer, portable, associations and icons, import of 1.x data, several windows, own signed updater | Waiting |
 | 7. Preview | Use beside 1.3.0 and corrections | Waiting |
 
@@ -27,11 +27,15 @@ Stage 3 completed the priority items carried over from stage 2 alongside the sta
 
 | Feature | Today | Missing | Stage |
 | ------- | ----- | ------- | ----- |
-| Vega / Vega-Lite | Inline `data.values` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`) rendered natively to SVG | Complex transforms, layers, facets, expressions, full Vega grammar | 4/5 |
-| PlantUML | Source; the PDF adds a notice | Offline renderer or opt-in server integration | 5 |
-| Raw HTML | Safe inline subset (`<b>`, `<i>`, `<s>`, `<code>`, `<kbd>`, `<u>`, `<mark>`, `<span>`, `<sup>`, `<sub>`, `<br/>`, `<details>`, `<summary>`, comments) | Arbitrary block layouts, collapsible `<details>` state, remote `<img>` | 4/5 |
-| Front matter, emoji names, picture tools, paste as Markdown, typewriter mode | Front matter shown as text | Rich YAML header card, picture viewer/paste-to-folder/GIF, typewriter mode | 4/5 |
-| Links and task state for screen readers | Real `Role::Link` / `Role::CheckBox` / table indices; viewport-only tree over 400 lines | Live NVDA/Narrator verification, full UIA table patterns, vertical sup/sub offset | 4/5 |
-| PDF and print options | A4 or the paper of the printer, one style | Margins, headers, footers, themes, table of contents | 5 |
-| Changed files | Never overwritten; checked when the window becomes active | Permanent watching, comparison | 5 |
-| User CSS themes | Not supported | Evaluate an import tool | 5 |
+| Vega / Vega-Lite | Inline `data.values` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`) drawn natively, also in PDF and HTML | Transforms, layers, facets, expressions, the full Vega grammar | After 5 |
+| PlantUML | Drawn by a server the person chooses, off by default (`src/net.rs`); otherwise its source | A renderer that works offline | After 5 |
+| Raw HTML | A safe inline subset on the page; a larger one in the HTML export, a simpler one in the PDF | Blocks with a layout and `<details>` that closes on the page; HTML blocks with a layout in the PDF | After 5 |
+| Front matter, emoji names, picture tools, paste as Markdown, typewriter mode | Front matter shown as text, and left out or written in the exports | A card for the front matter, picture viewer, paste to a folder, animated GIF, emoji names, typewriter mode | After 5 |
+| Screen readers | Links, tasks, tables and the new panels are in the tree of Windows | NVDA and Narrator used by a person, the table patterns of UIA, vertical offset of super and subscript | After 5 |
+| User CSS themes | Their colors are imported to a native theme, with a report of what stayed behind (`src/css.rs`) | Fonts, spacing and other rules: there is no CSS here. Style sheets for the exports | After 5 |
+| Folder tree | Open, new, rename, Recycle Bin, sort, watch | Copy, cut, paste and drag inside the tree; the list of open files; show the current file in the tree | After 5 |
+| Spelling | The checker of Windows on the page, in one language at a time | Source mode; guessing the language of each document | After 5 |
+| Pandoc | Export to 9 formats and import, when Pandoc is installed | Pictures inside an imported document; the options of 1.3.0 for each format | After 5 |
+| Printing | Through the dialog of Windows, with the options of the PDF | A trial on a real printer | 7 |
+
+"After 5" has no stage yet: stage 6 is the Windows package. The owner decides whether these enter a new stage before the preview (stage 7) or are dropped.

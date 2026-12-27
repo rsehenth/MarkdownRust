@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 const LARGEST: usize = 1024 * 1024;
+/// How many of the rules left behind are told by name.
+const NAMES: usize = 12;
 
 const UI: [(&str, &str); 18] = [
     ("accent", "themeColor"),
@@ -128,8 +130,8 @@ pub struct Report {
     /// Colors of the theme that the style sheet decides, of all a theme has.
     pub taken: usize,
     pub all: usize,
-    /// Rules that are not colors with a known name.
-    pub dropped: usize,
+    /// What is not a color with a known name: selectors and properties.
+    pub dropped: Vec<String>,
 }
 
 /// `selector { body }` at the outer level; blocks inside others stay in the body.
@@ -160,18 +162,18 @@ fn rules(text: &str) -> Vec<(&str, &str)> {
 struct Sheet {
     variables: HashMap<String, String>,
     tokens: HashMap<String, String>,
-    dropped: usize,
+    dropped: Vec<String>,
 }
 
 fn read(text: &str) -> Sheet {
     let text = NOTE.replace_all(text, "");
-    let mut sheet = Sheet { variables: HashMap::new(), tokens: HashMap::new(), dropped: text.matches("@import").count() };
+    let mut sheet = Sheet { variables: HashMap::new(), tokens: HashMap::new(), dropped: vec!["@import".into(); text.matches("@import").count()] };
     for (selector, body) in rules(&text) {
         let selectors: Vec<_> = selector.split(',').map(str::trim).collect();
         let page = selectors.iter().any(|selector| matches!(*selector, ":root" | "html" | "body"));
         let tokens: Vec<_> = selectors.iter().filter_map(|selector| Some(TOKEN.captures(selector)?[1].to_owned())).collect();
         if body.contains('{') || (!page && tokens.is_empty()) {
-            sheet.dropped += 1;
+            sheet.dropped.push(selector.split_whitespace().collect::<Vec<_>>().join(" "));
             continue;
         }
         for (name, value) in body.split(';').filter_map(|line| line.split_once(':')) {
@@ -181,7 +183,7 @@ fn read(text: &str) -> Sheet {
             } else if name == "color" && !tokens.is_empty() {
                 sheet.tokens.extend(tokens.iter().map(|token| (token.clone(), value.to_owned())));
             } else {
-                sheet.dropped += 1;
+                sheet.dropped.push(name.to_owned());
             }
         }
     }
@@ -297,7 +299,7 @@ fn convert(text: &str, id: &str, name: &str, now: &Palette) -> Option<(Value, Re
         Some(_) => theme::find(if dark { "dark" } else { "light" })?,
         None => now,
     };
-    let mut report = Report { dropped: sheet.dropped, ..Default::default() };
+    let mut report = Report { dropped: sheet.dropped.clone(), ..Default::default() };
     let mut group = |group: &str, names: &[(&str, &str)]| {
         let mut colors = Map::new();
         for (index, (key, own)) in names.iter().enumerate() {
@@ -378,8 +380,14 @@ impl Workspace {
         if let Some(index) = theme::all().iter().position(|theme| theme.id == id) {
             self.run(&Run(Command::InterfaceTheme(index)), window, cx);
         }
-        let numbers = [report.taken, report.all, report.dropped].map(|number| number.to_string());
-        let values = [("taken", numbers[0].as_str()), ("all", &numbers[1]), ("dropped", &numbers[2])];
+        let numbers = [report.taken, report.all, report.dropped.len()].map(|number| number.to_string());
+        let mut left = report.dropped;
+        left.sort();
+        left.dedup();
+        let more = if left.len() > NAMES { "…" } else { "" };
+        left.truncate(NAMES);
+        let names = if left.is_empty() { "–".to_owned() } else { left.join(", ") + more };
+        let values = [("taken", numbers[0].as_str()), ("all", &numbers[1]), ("dropped", &numbers[2]), ("names", &names)];
         self.tell(tf("app.theme.imported", &[("name", &name)]), tf("app.theme.importReport", &values), window, cx);
     }
 
@@ -473,7 +481,7 @@ mod tests {
         assert_eq!(theme["code"]["keyword"].as_str(), dark.text("code", "keyword"));
         assert!(is_theme(&theme));
         // The import, the font size, the style of the comment, the heading and the print block.
-        assert_eq!(report.dropped, 5);
+        assert_eq!(report.dropped, ["@import", "font-size", "font-style", ".mu-editor h1", "@media print"]);
         assert!(report.taken > 20 && report.taken < report.all, "{report:?}");
 
         assert!(convert("h1 { color: red }", "own-b", "B", dark).is_none());

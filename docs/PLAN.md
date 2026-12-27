@@ -225,7 +225,7 @@ Pure functions are ported by hand and compared with the TypeScript original on t
 
 ## 13. Themes
 
-A theme is a data file with named colors, fonts, sizes and spacing; it cannot run code or load anything. The colors of the official themes convert to it. A user CSS theme of 1.x does not work, because there are no CSS elements to style. An import tool is evaluated in stage 5: it could read the colors and fonts of a CSS theme and list, by name, every rule it dropped. It is not promised.
+A theme is a data file with named colors, fonts, sizes and spacing; it cannot run code or load anything. The colors of the official themes convert to it. A user CSS theme of 1.x does not work, because there are no CSS elements to style. Since stage 5 the program imports its colors and tells, by name, the rules it left out; fonts and spacing are not read.
 
 ## 14. Performance from the start
 

@@ -5,7 +5,7 @@ A native Markdown editor for Windows x64, written entirely in Rust, interface an
 ![The window in the light theme](docs/images/light.png)
 
 - [Roadmap](ROADMAP.md) and [parity with 1.3.0](docs/PARITY.md)
-- [Stage 2: results and manual test](docs/STAGE-02.md), [stage 1](docs/STAGE-01.md)
+- [Stage 5: results and manual test](docs/STAGE-05.md); [4](docs/STAGE-04.md), [3](docs/STAGE-03.md), [2](docs/STAGE-02.md), [1](docs/STAGE-01.md)
 - [Plan, gates and risks](docs/PLAN.md), [first measurements](docs/PROOF.md)
 - [License](LICENSE) (MIT) and [third-party notices](THIRD_PARTY_NOTICES.md)
 
@@ -29,6 +29,9 @@ sh cargo.sh test --profile fast            # the program; add "-p zorite-editor"
 sh cargo.sh build --release --manifest-path tools/probe/Cargo.toml --target-dir target/probe
 node tools/look.mjs fixtures/sample.md     # opens a copy, types, saves, compares every byte
 node tools/session.mjs                     # forced ends, recovery, encodings, reading position
+node tools/flows.mjs                       # editing by keyboard and mouse, saved and opened again
+node tools/folders.mjs                     # folders, search, files changed by other programs
+node tools/network.mjs                     # nothing is asked from the network unless turned on
 node tools/shots.mjs                       # pictures of the interface in results/shots
 node tools/versus.mjs old.exe new.exe      # speed and memory of two builds, alternating
 node tools/editing/compare.mjs             # editing cases against 1.3.0

@@ -15,11 +15,11 @@ One row for each feature of the reference. The state changes in the same commit 
 | Tabs | Several documents, icon by type, unsaved mark, close, folder shown for equal names | `src/chrome.rs`, `src/workspace.rs` | Partial: no reordering, renaming or moving to another window | Approved |
 | Status bar | Saved or not, mode, encoding, line endings, counts, layout | `render_status` | Done | Approved |
 | Path bar | The path of the shown file | `render_path`. Read only | Done | Approved |
-| Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu | Done | Approved |
+| Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu. Now one of the three sides of the panel (`Ctrl+K`) | Done | Waiting |
 | Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
 | Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
 | Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs`, a menu at the line, by keyboard and mouse | Partial: no table size picker, front matter, HTML block or PlantUML in `/` | Approved |
-| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 6 working categories (General, Editor including auto-pairs and quick insert, Appearance, Log Analysis, Saving and Safety, Shortcuts read-only) | Done | Approved |
+| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 8 working categories. New in stage 5: Spelling, Privacy, and the themes of the person in Appearance | Done | Waiting |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
 
@@ -38,7 +38,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Line guides, line numbers | - | Guides on the page; numbers in Source | Partial: no numbers in the code blocks of the page | Approved |
 | Layouts | Document, Wide, Technical Editor, Focus | Status bar and View menu | Done | Approved |
 | Typewriter mode, active line, paragraph focus | - | - | Open, stage 4 | - |
-| User themes | CSS files | Impossible: there is no CSS. Import of colors to be evaluated | Open, stage 5 | - |
+| User themes | CSS files | `src/css.rs` brings the colors of a theme, completes them and tells which rules stayed behind. The 32 official style sheets give the same 1,344 colors as `tools/themes.mjs` | Partial: only colors; no style sheet for the exports | Waiting |
 
 ## Markdown
 
@@ -50,10 +50,10 @@ One row for each feature of the reference. The state changes in the same commit 
 | Lists, tasks, quotes, alerts, rules | - | Editor | Done | Approved |
 | Tables | Edit in place, add and remove rows and columns, formatting in cells, fit the page | `tables.rs` of the editor. Cells wrap; wider tables scroll | Partial: `<br/>` in a cell shows its source; no picker for the size (`/` and the panel insert 3 by 3) | Approved |
 | Local images | Show, resize | In the background, 96 MiB for the whole program | Partial, stage 4: no viewer, paste to folder, upload or animated GIF | Approved |
-| Remote images | Off unless allowed | Never loaded | Open, stage 4 | - |
+| Remote images | Off unless allowed | `src/net.rs`: asked only when turned on in Preferences, without cookies, up to 20 MiB each | Done | Waiting |
 | Formulas | Inline and block | RaTeX | Partial: not compared with KaTeX | Approved |
 | Mermaid | All types | `merman` | Partial: not compared type by type | Approved |
-| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | `src/diagrams.rs`: pure-Rust SVG rendering for `flowchart.js`, `js-sequence`, and inline `Vega-Lite` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`). Remote URLs refused. PlantUML and complex Vega specs remain open | Partial | Approved |
+| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | `src/diagrams.rs`: `flowchart.js`, `js-sequence` and an inline subset of Vega-Lite. PlantUML by a server the person turns on and may change (`src/net.rs`), as in 1.3.0 | Partial: no full Vega; PlantUML has no offline renderer | Waiting |
 | Raw HTML | A safe subset drawn | `vendor/zorite-editor`: inline `<b>`/`<strong>`, `<i>`/`<em>`, `<s>`/`<del>`, `<code>`, `<kbd>`, `<u>`, `<mark>`, `<span>`, `<sup>`, `<sub>`, `<br>`/`<br/>`, `<details>`, `<summary>`, HTML comments. Arbitrary layouts/collapsible details remain open | Partial | Approved |
 | Front matter, superscript, subscript, emoji names | - | `^sup^`/`~sub~` and `<sup>`/`<sub>` styled inline (without vertical glyph shift yet); front matter and emoji names still literal | Partial | Approved |
 | Code colors | By language | `syntect` grammars + native zero-dependency tokenizers for PowerShell and Visual Basic; auto language detection (`src/code.rs`) | Done | Approved |
@@ -66,11 +66,11 @@ One row for each feature of the reference. The state changes in the same commit 
 | --- | --- | --- | --- | --- |
 | Find and replace | Count, next, previous, case, whole word, regex | `src/find.rs`: Unicode case-insensitive, whole word and regex in Visual, Source and Log Analysis | Done | Approved |
 | Go to line | - | `src/find.rs` | Done | Approved |
-| Search in open documents | - | `src/modals.rs` (`Ctrl+Shift+F`) | Done | Approved |
+| Search in open documents | - | `src/modals.rs` (`Ctrl+Alt+Shift+F`; `Ctrl+Shift+F` now searches the folders, as in 1.3.0) | Done | Waiting |
 | Bookmarks, back and forward | - | `src/modals.rs`, `src/session.rs`, `src/workspace.rs` (`Ctrl+Alt+B`, `Ctrl+Shift+B`, `Ctrl+Alt+Left/Right`) | Done | Approved |
 | Reading position | A document reopens where it was | `src/session.rs`: character offset + heading and text anchor fallback (`resolve_place_offset`) | Done | Approved |
 | Copy or fold a section | - | `src/panels.rs` context menu (copy section Markdown, collapse/expand section) | Done | Approved |
-| Folders, search in files | - | - | Open, stage 5 | - |
+| Folders, search in files | Tree of documents, file operations, search | `src/folders.rs`: several folders, sort by date or name, new, rename, Recycle Bin, copy path, show in folder, kept between sessions. `src/search.rs` (`Ctrl+Shift+F`): case, whole word, regex, `.gitignore`, unsaved text, up to 100 files | Partial: no copy, cut, paste or drag in the tree, no list of open files | Waiting |
 
 ## Documents and safety
 
@@ -79,7 +79,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Encodings, byte order mark, line endings | Kept byte by byte | `src/document.rs`. A file that would not survive is refused | Partial: no UTF-32 | Approved |
 | Session | Tabs, active tab, window | Written whenever the open files change and at the end | Done | Approved |
 | Recovery of unsaved text | Returns after a crash | `src/session.rs`, checked by ending the program by force | Done | Approved |
-| Changed by another program | Never overwritten; reload or keep | Compared at saving and when the window becomes active | Partial, stage 5: no permanent watching or comparison view | Approved |
+| Changed by another program | Never overwritten; reload or keep | `src/watch.rs`: told by Windows at once. Without unsaved text the new version appears, and undo brings the old one; with it, reload, keep or compare line by line (`src/compare.rs`); a removed file leaves its text as unsaved | Done | Waiting |
 | Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Approved |
 | Recent files, drag and drop | - | Menu, empty window, drop | Done | Approved |
 | Welcome Board and demo | - | Two real documents in each language, Help menu | Done | Approved |
@@ -89,11 +89,13 @@ One row for each feature of the reference. The state changes in the same commit 
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| Print | - | Direct2D through the Windows dialog. No real printer tried | Partial, stage 5: options | Approved, stage 1 |
-| PDF | Tags, outline, links | Typst | Partial, stage 5: margins, header, footer, theme, contents | Approved, stage 1 |
-| HTML, Pandoc | - | - | Open, stage 5 | - |
-| Spelling | - | - | Open, stage 5 | - |
-| Screen readers | - | NVDA reads and follows the page; Stage 4 adds viewport-only tree (>400 lines), named `Role::Link` and `Role::CheckBox` nodes, cells as shown, and table row/column indices, checked in the tree of Windows | Partial, stage 4/5: live NVDA/Narrator check pending | Approved |
+| Print | - | The PDF pages through the Windows dialog, with paper, margins, header, footer and theme. No real printer tried | Partial: not tried on a real printer | Waiting |
+| PDF | Tags, outline, links | Typst. Paper, margins, landscape, header and footer with page numbers, three themes, font, numbered headings, table of contents, front matter | Partial: no style sheet of the person; HTML blocks lose their layout | Waiting |
+| HTML | One file with styles, pictures and diagrams | `src/html.rs`: self-contained, no script, no network, HTML rebuilt from an allow-list; three themes | Partial: no style sheet of the person | Waiting |
+| Pandoc | Export and import when installed | `src/pandoc.rs`: 9 formats out, and import inside the sandbox of Pandoc | Partial: pictures inside an imported document do not come | Waiting |
+| About | Name, version, license | `src/about.rs`: a window with version, description, reference project, person responsible, license and the notices | Done | Waiting |
+| Spelling | Marks, suggestions, dictionary | `src/spell.rs`: the checker of Windows, suggestions and own dictionary in the menu. Off by default | Partial: not in Source; the language is chosen, not guessed | Waiting |
+| Screen readers | - | NVDA reads and follows the page; links, tasks and table indices are named; the side panel and its trees are in the tree of Windows | Partial: NVDA and Narrator not used by a person since stage 2 | Approved |
 | Program icon | - | The official icon of 1.3.0 | Done | Approved |
 | Icons and association of file types | - | - | Open, stage 6 | - |
 | Installer, portable | - | One executable | Open, stage 6 | - |

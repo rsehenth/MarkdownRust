@@ -870,9 +870,9 @@
   "es": "Tema \"{name}\" importado"
  },
  "theme.importReport": {
-  "en": "{taken} of {all} colors came from the file; the others come from the official theme closest to it. {dropped} rules that are not colors of a theme were left out.",
-  "pt": "{taken} de {all} cores vieram do arquivo; as outras vêm do tema oficial mais próximo. {dropped} regras que não são cores de um tema ficaram de fora.",
-  "es": "{taken} de {all} colores vinieron del archivo; los demás vienen del tema oficial más cercano. Quedaron fuera {dropped} reglas que no son colores de un tema."
+  "en": "{taken} of {all} colors came from the file; the others come from the official theme closest to it. Left out, because they are not colors of a theme ({dropped}): {names}",
+  "pt": "{taken} de {all} cores vieram do arquivo; as outras vêm do tema oficial mais próximo. Ficaram de fora, por não serem cores de um tema ({dropped}): {names}",
+  "es": "{taken} de {all} colores vinieron del archivo; los demás vienen del tema oficial más cercano. Quedaron fuera, por no ser colores de un tema ({dropped}): {names}"
  },
  "theme.importFailed": {
   "en": "Could not import \"{name}\"",
