@@ -54,6 +54,8 @@ const SCENES = {
   'theme-import': { files: [guide('en.md')], settings: light, keys: 'theme:Sea.theme.css' },
   'theme-own': { files: [guide('pt.md')], settings: { ...light, language: 'pt' }, keys: 'theme:Sea.theme.css ctrl-, click:300,192' },
   spelling: { files: [guide('pt.md')], settings: { ...light, language: 'pt', outline: false, spelling: true, spelling_language: 'pt-BR' }, keys: 'ctrl-home end enter enter type:Um_teste space type:computadro space type:novo type:. rclick:390,198' },
+  'spelling-taught': { files: [guide('pt.md')], settings: { ...light, language: 'pt', outline: false, spelling: true, spelling_language: 'pt-BR' }, keys: 'ctrl-home end enter enter type:Um_teste space type:computadro space type:novo type:. rclick:390,198 click:470,280' },
+  'spelling-fixed': { files: [guide('pt.md')], settings: { ...light, language: 'pt', outline: false, spelling: true, spelling_language: 'pt-BR' }, keys: 'ctrl-home end enter enter type:Um_teste space type:computadro space type:novo type:. rclick:390,198 click:446,217' },
   privacy: { files: [guide('en.md')], settings: { ...light, plantuml_online: true }, keys: 'ctrl-, click:300,294' },
   'privacy-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, keys: 'ctrl-, click:300,294' },
   'prefs-spelling': { files: [guide('es.md')], settings: { ...light, language: 'es', spelling: true, words: ['Rustáceo', 'markdown'] }, keys: 'ctrl-, click:300,260' },

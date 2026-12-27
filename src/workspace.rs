@@ -1314,6 +1314,8 @@ impl Workspace {
         let place = document.path.as_ref().and_then(|path| self.session.place(path)).cloned();
         let top = place.as_ref().map(|place| session::resolve_place_offset(&text, place));
         tab.document = document;
+        // What was worked out of the old text, as the analysis of a log, is out of date.
+        tab.revision += 1;
         self.show_text(text, window, cx);
         if let Some(place) = place {
             self.go_to(place.caret, true, window, cx);
@@ -1333,6 +1335,7 @@ impl Workspace {
                 let place = self.session.place(path).cloned();
                 let tab = &mut self.tabs[self.active];
                 tab.document = document;
+                tab.revision += 1;
                 tab.dirty = false;
                 tab.changed_on_disk = false;
                 tab.missing = None;

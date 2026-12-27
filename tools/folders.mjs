@@ -21,6 +21,7 @@ async function run(name, { keys, steps = [], side = 'Files', open = ['a.md'], ex
   fs.mkdirSync(profile)
   fs.writeFileSync(path.join(root, 'a.md'), OLD)
   fs.writeFileSync(path.join(root, 'sub', 'b.md'), 'needle\n\nA needle\n')
+  if (open[0] === 'server.log') fs.writeFileSync(path.join(root, 'server.log'), '2026-01-01 10:00:00 INFO one\n2026-01-01 10:00:01 INFO needle\n')
   const settings = { follow_system: false, language: 'en', side, sort_by_name: true, auto_save: false }
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify(settings))
   fs.writeFileSync(path.join(profile, 'session.json'), JSON.stringify({ bounds: [40, 40, 1280, 840], folders: [root], unfolded: [root] }))
@@ -67,6 +68,9 @@ const cases = {
     expected: (s, root) => ({ tree: [s.tree, [...TREE, '1 File first.md']], disk: [fs.existsSync(path.join(root, 'first.md')), true], open: [s.tabs.map((tab) => tab.name), ['a.md', 'first.md']] }) },
   rename: { keys: 'rclick:100,172 click:150,190 type:z enter',
     expected: (s, root) => ({ tree: [s.tree, ['0 Root root', '1 Folder sub', '1 File z.md']], disk: [fs.readFileSync(path.join(root, 'z.md'), 'utf8'), OLD], open: [s.tabs[0].name, 'z.md'], tab: [tab(s), { text: OLD, dirty: false, changed: false, missing: false }] }) },
+  // The filter stays while the log grows.
+  'log-grows': { open: ['server.log'], keys: 'wait:0 ctrl-f type:needle wait:1', steps: [() => {}, (root) => fs.appendFileSync(path.join(root, 'server.log'), '2026-01-01 10:00:02 ERROR second needle\n')],
+    expected: (s) => ({ mode: [s.tabs[0].mode, 'LogAnalysis'], log: [s.log, 2], changed: [s.tabs[0].changed, false] }) },
   search: { side: 'Contents', keys: 'ctrl-shift-f type:needle enter wait:0 click:120,238', steps: [() => {}],
     expected: (s) => ({ found: [s.found, ['b.md 2']], open: [s.tabs[s.active].name, 'b.md'], caret: [s.tabs[s.active].caret, 10] }) },
 }

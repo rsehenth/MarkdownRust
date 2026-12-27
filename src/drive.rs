@@ -151,7 +151,8 @@ impl Script {
                         "changed": tab.changed_on_disk, "missing": tab.missing.is_some()})
                 });
                 json!({"active": this.active, "message": this.message.to_string(),
-                    "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(), "tabs": tabs.collect::<Vec<_>>()})
+                    "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(),
+                    "log": this.tab().and_then(|tab| Some(tab.log.as_ref()?.view.visible.len())), "tabs": tabs.collect::<Vec<_>>()})
             });
             return Ok(state.to_string());
         }

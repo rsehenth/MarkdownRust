@@ -478,4 +478,23 @@ mod tests {
         assert_eq!(look(&[folder.join("gone")], &matcher("x", false), &unsaved, &AtomicBool::new(false), &sender).partial, true);
         fs::remove_dir_all(folder).unwrap();
     }
+
+    #[test]
+    #[ignore = "a measurement: writes 5000 files in the temporary folder"]
+    fn time_of_a_search_in_5000_documents() {
+        let folder = std::env::temp_dir().join(format!("mr-many-{}", std::process::id()));
+        let text = "A line of ordinary text with some words in it, ação.\n".repeat(200);
+        for index in 0..5000 {
+            let place = folder.join(format!("{}", index % 50));
+            fs::create_dir_all(&place).unwrap();
+            let end = if index % 100 == 0 { "needle" } else { "" };
+            fs::write(place.join(format!("{index}.md")), format!("{text}{end}")).unwrap();
+        }
+        let (sender, mut receiver) = unbounded();
+        let begin = std::time::Instant::now();
+        look(std::slice::from_ref(&folder), &matcher("needle", false), &HashMap::new(), &AtomicBool::new(false), &sender);
+        println!("{} ms for {} MiB", begin.elapsed().as_millis(), text.len() * 5000 >> 20);
+        assert_eq!(std::iter::from_fn(|| receiver.try_recv().ok()).count(), 50);
+        fs::remove_dir_all(folder).unwrap();
+    }
 }
