@@ -13,10 +13,6 @@
 - In-app file association labels follow the language set in Preferences.
 - The installer and portable ZIP include the dependency license archive. The Windows executable links the C runtime statically.
 
-### Bug Fixes
-
-- The Updates page stays reachable by keyboard after adding the File associations page.
-
 ### Release status
 
 - The owner tested installation, removal, the portable copies and file associations on Windows 11 using an earlier 0.5.3 build. See the [0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).

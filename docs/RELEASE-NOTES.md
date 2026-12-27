@@ -16,7 +16,6 @@ Markdown Rust is a native Markdown editor for Windows x64. This candidate brings
 ### Bug Fixes
 
 - View and formatting controls respond to mouse presses in the title bar.
-- Keyboard navigation reaches the update controls after the File associations page.
 
 ### Windows x64 downloads
 
