@@ -85,6 +85,8 @@ Compared with the approved stage 4 executable, `node tools/versus.mjs <stage 4> 
 
 Executable: 105,311,232 bytes (stage 4) → 107,623,936 bytes, 0.4 MB of it the icons.
 
+The homologation build with the corrected license notices is 107,624,448 bytes.
+
 ## Limits
 
 - A search reads the files in one thread. 5,000 invented documents, 52 MiB, took 0.8 s here.
