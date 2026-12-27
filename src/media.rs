@@ -3,7 +3,7 @@ use gpui::{App, AsyncApp, Hsla, Image, ImageFormat, RenderImage, SvgRenderer, We
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf, Prefix};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use zorite_editor::EditorState;
@@ -15,7 +15,7 @@ const MAX_IMAGE_BYTES: u64 = 50 * 1024 * 1024;
 
 type Picture = Option<(Arc<RenderImage>, f32, f32)>;
 
-/// Bitmaps kept per document and kind; above it the least recently shown ones are released.
+/// Bitmaps kept by all documents together; above it the least recently shown ones are released.
 const CACHE_BYTES: usize = 96 * 1024 * 1024;
 /// A picture shown this recently is on the screen, or close to it.
 const IN_USE: Duration = Duration::from_secs(5);
@@ -42,6 +42,11 @@ struct Shelf {
     entries: RefCell<HashMap<String, Entry>>,
     editor: WeakEntity<EditorState>,
     app: AsyncApp,
+}
+
+thread_local! {
+    /// The caches of every open document. All live in the interface thread.
+    static SHELVES: RefCell<Vec<Weak<Shelf>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// The graphics memory of a bitmap is only freed when GPUI is told.
@@ -77,7 +82,7 @@ impl Cache {
         let task = app.background_executor().spawn(async { render() });
         app.spawn(async move |cx| {
             cache.keep(source, Some(task.await));
-            let released = cache.release();
+            let released = release(CACHE_BYTES);
             cx.update(|cx| {
                 forget(released, cx);
                 let _ = cache.0.editor.update(cx, |_, cx| cx.notify());
@@ -92,28 +97,36 @@ impl Cache {
         let entry = Entry { shown, picture };
         self.0.entries.borrow_mut().insert(source, entry);
     }
+}
 
-    fn release(&self) -> Vec<Arc<RenderImage>> {
-        let mut entries = self.0.entries.borrow_mut();
-        let mut bytes: usize = entries.values().map(Entry::bytes).sum();
-        let mut released = Vec::new();
-        while bytes > CACHE_BYTES {
-            let old = entries
-                .iter()
-                .filter(|(_, entry)| entry.bytes() > 0 && entry.shown.elapsed() > IN_USE);
-            let Some(source) = old
-                .min_by_key(|(_, entry)| entry.shown)
-                .map(|(s, _)| s.clone())
-            else {
-                break;
-            };
-            if let Some(entry) = entries.remove(&source) {
-                bytes -= entry.bytes();
-                released.extend(entry.picture.flatten().map(|(image, ..)| image));
+/// Takes the pictures shown longest ago, of any document, while all of them exceed the limit.
+fn release(limit: usize) -> Vec<Arc<RenderImage>> {
+    let shelves: Vec<Rc<Shelf>> = SHELVES.with_borrow_mut(|shelves| {
+        shelves.retain(|shelf| shelf.strong_count() > 0);
+        shelves.iter().filter_map(Weak::upgrade).collect()
+    });
+    let mut old = Vec::new();
+    let mut bytes = 0;
+    for (index, shelf) in shelves.iter().enumerate() {
+        for (source, entry) in shelf.entries.borrow().iter().filter(|(_, e)| e.bytes() > 0) {
+            bytes += entry.bytes();
+            if entry.shown.elapsed() > IN_USE {
+                old.push((entry.shown, index, source.clone()));
             }
         }
-        released
     }
+    old.sort_unstable();
+    let mut released = Vec::new();
+    for (_, index, source) in old {
+        if bytes <= limit {
+            break;
+        }
+        if let Some(entry) = shelves[index].entries.borrow_mut().remove(&source) {
+            bytes -= entry.bytes();
+            released.extend(entry.picture.flatten().map(|(image, ..)| image));
+        }
+    }
+    released
 }
 
 fn from_svg(svg: &str, renderer: SvgRenderer) -> Picture {
@@ -208,11 +221,13 @@ pub fn install(
     cx: &mut gpui::Context<EditorState>,
 ) {
     let cache = || {
-        Cache(Rc::new(Shelf {
+        let shelf = Rc::new(Shelf {
             entries: RefCell::default(),
             editor: cx.weak_entity(),
             app: cx.to_async(),
-        }))
+        });
+        SHELVES.with_borrow_mut(|shelves| shelves.push(Rc::downgrade(&shelf)));
+        Cache(shelf)
     };
     let (images, diagrams, formulas) = (cache(), cache(), cache());
     let (svg, renderer) = (cx.svg_renderer(), cx.svg_renderer());

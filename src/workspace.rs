@@ -1,0 +1,1970 @@
+//! The window: its documents, what each command does to them, and what is kept between sessions.
+use crate::commands::{Command, Run};
+use crate::document::{Document, Kind, OpenError, SaveError};
+use crate::find::Find;
+use crate::i18n::{self, t, tf};
+use crate::session::{self, Mode, Place, Profile, Session, Unsaved};
+use crate::settings::{Layout, Settings};
+use crate::text::{Analysis, analyze};
+use crate::theme::{self, Look};
+use crate::{chrome, code, format, media, pdf, print};
+use futures::channel::oneshot;
+use gpui::{
+    AnyElement, App, AppContext, AsyncWindowContext, ClipboardItem, Context, Entity, FocusHandle,
+    Focusable, Keystroke, PathPromptOptions, Pixels, PromptLevel, ScrollHandle, SharedString,
+    Subscription, UniformListScrollHandle, WeakEntity, Window, WindowAppearance, point, px,
+};
+use gpui::{
+    Empty, ExternalPaths, InteractiveElement, IntoElement, MouseButton, ParentElement, Render,
+    StatefulInteractiveElement, Styled, canvas, div, prelude::FluentBuilder,
+};
+use gpui_component::input::{self, Editor, EditorState as SourceState, InputEvent};
+use gpui_component::menu::AppMenuBar;
+use gpui_component::scroll::ScrollableElement;
+use gpui_component::{ActiveTheme, h_flex, v_flex};
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+use zorite_editor::{EditorEvent, EditorState as LiveState, Labels};
+
+/// Above this size a file opens in the source editor, which only lays out the visible lines.
+const LIVE_LIMIT: usize = 2 * 1024 * 1024;
+
+pub enum Body {
+    /// Reopened from the last session and not shown yet, so not read yet.
+    Waiting,
+    Live(Entity<LiveState>),
+    Source(Entity<SourceState>),
+}
+
+pub struct Tab {
+    pub id: u64,
+    pub document: Document,
+    pub body: Body,
+    pub mode: Mode,
+    /// Too large for the visual editor, or not Markdown.
+    source_only: bool,
+    pub scroll: ScrollHandle,
+    pub dirty: bool,
+    pub analysis: Rc<Analysis>,
+    pub changed_on_disk: bool,
+    /// Counts the edits.
+    revision: u64,
+    /// The text to bring to the top once it is laid out.
+    go_to: Option<usize>,
+    /// Bring the caret into view after the next paint.
+    follow: bool,
+    /// Bring this text into view, moving only when it is not there.
+    reveal: Option<usize>,
+    working: bool,
+    _changes: Option<Subscription>,
+}
+
+impl Tab {
+    fn new(id: u64, document: Document) -> Self {
+        Self {
+            id,
+            source_only: document.kind() != Kind::Markdown,
+            document,
+            body: Body::Waiting,
+            mode: Mode::Editing,
+            scroll: ScrollHandle::new(),
+            dirty: false,
+            analysis: Rc::default(),
+            changed_on_disk: false,
+            revision: 0,
+            go_to: None,
+            follow: false,
+            reveal: None,
+            working: false,
+            _changes: None,
+        }
+    }
+
+    /// Can be shown in the visual editor.
+    pub fn is_visual(&self) -> bool {
+        !self.source_only
+    }
+
+    pub fn text(&self, cx: &App) -> String {
+        match &self.body {
+            Body::Waiting => String::new(),
+            Body::Live(editor) => editor.read(cx).text().to_owned(),
+            Body::Source(editor) => editor.read(cx).value().to_string(),
+        }
+    }
+
+    pub fn caret(&self, cx: &App) -> usize {
+        match &self.body {
+            Body::Waiting => 0,
+            Body::Live(editor) => editor.read(cx).cursor(),
+            Body::Source(editor) => editor.read(cx).cursor(),
+        }
+    }
+
+    pub fn live(&self) -> Option<&Entity<LiveState>> {
+        match &self.body {
+            Body::Live(editor) => Some(editor),
+            _ => None,
+        }
+    }
+
+    pub fn folder(&self) -> PathBuf {
+        let folder = self.document.path.as_ref().and_then(|path| path.parent());
+        folder.map(Path::to_owned).unwrap_or_default()
+    }
+
+    /// The first text whose line is at or below `y` on the screen.
+    fn offset_at(&self, y: Pixels, cx: &App) -> usize {
+        let Some(editor) = self.live().map(|editor| editor.read(cx)) else {
+            return 0;
+        };
+        let text = editor.text();
+        let (mut low, mut high) = (0, text.len());
+        while low < high {
+            let middle = text.floor_char_boundary((low + high) / 2);
+            if editor.offset_screen_top(middle).is_none_or(|top| top < y) {
+                low = text.ceil_char_boundary(middle + 1);
+            } else {
+                high = middle;
+            }
+        }
+        low.min(text.len())
+    }
+
+    /// The first text on the screen.
+    fn top(&self, cx: &App) -> usize {
+        match &self.body {
+            Body::Live(_) if self.scroll.offset().y < px(-1.) => {
+                self.offset_at(self.scroll.bounds().top(), cx)
+            }
+            Body::Source(editor) => editor.read(cx).cursor(),
+            _ => 0,
+        }
+    }
+
+    /// The heading being read: the last one at or above the top of the page.
+    pub fn current_heading(&self, cx: &App) -> Option<usize> {
+        let headings = &self.analysis.headings;
+        let next = match &self.body {
+            Body::Live(editor) => {
+                let editor = editor.read(cx);
+                let line = self.scroll.bounds().top() + px(90.);
+                headings.partition_point(|heading| {
+                    editor
+                        .offset_screen_top(heading.offset)
+                        .is_some_and(|top| top <= line)
+                })
+            }
+            Body::Source(editor) => {
+                let caret = editor.read(cx).cursor();
+                headings.partition_point(|heading| heading.offset <= caret)
+            }
+            Body::Waiting => 0,
+        };
+        next.checked_sub(1)
+    }
+
+    /// How much of the document was read, in percent.
+    pub fn progress(&self) -> usize {
+        let (offset, end) = (-self.scroll.offset().y, self.scroll.max_offset().y);
+        if end <= px(0.) {
+            100
+        } else {
+            (offset / end * 100.).round().clamp(0., 100.) as usize
+        }
+    }
+
+    fn place(&self, cx: &App) -> Option<Place> {
+        let (path, mode) = (self.document.path.clone()?, self.mode);
+        if let Body::Waiting = self.body {
+            return None;
+        }
+        Some(Place {
+            path,
+            mode,
+            caret: self.caret(cx),
+            top: self.top(cx),
+        })
+    }
+}
+
+pub struct Workspace {
+    pub tabs: Vec<Tab>,
+    pub active: usize,
+    pub settings: Settings,
+    pub look: Look,
+    profile: Profile,
+    session: Session,
+    pub focus: FocusHandle,
+    pub message: SharedString,
+    pub find: Option<Find>,
+    pub focus_reading: bool,
+    /// Where the side panels are drawn over the page instead of beside it.
+    pub narrow: bool,
+    /// The panel open over the page of a narrow window.
+    pub overlay: Option<Command>,
+    pub menu_bar: Entity<AppMenuBar>,
+    pub menu_state: String,
+    pub tab_scroll: ScrollHandle,
+    pub outline_scroll: UniformListScrollHandle,
+    /// The document and the row last marked in the outline.
+    pub outline_active: (u64, Option<usize>),
+    pub panel_scroll: ScrollHandle,
+    /// Headings closed in the outline, by document and position in it.
+    pub closed_headings: std::collections::HashSet<(u64, usize)>,
+    /// When the last frame finished painting; the measurements read it.
+    pub painted: Rc<Cell<Option<Instant>>>,
+    next_id: u64,
+    untitled: usize,
+    saving_settings: bool,
+    _subscriptions: Vec<Subscription>,
+}
+
+fn is_dark(window: &Window) -> bool {
+    matches!(
+        window.appearance(),
+        WindowAppearance::Dark | WindowAppearance::VibrantDark
+    )
+}
+
+/// Asks and returns the position of the answer; closing the question gives the last one.
+async fn ask(
+    title: &str,
+    detail: Option<&str>,
+    answers: &[SharedString],
+    cx: &mut AsyncWindowContext,
+) -> usize {
+    let answers: Vec<&str> = answers.iter().map(|answer| answer.as_ref()).collect();
+    let answer = cx.prompt(PromptLevel::Warning, title, detail, &answers);
+    answer.await.unwrap_or(answers.len() - 1)
+}
+
+impl Workspace {
+    pub fn new(profile: Profile, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let settings = profile.settings();
+        i18n::set(settings.language());
+        let look = Look::new(&settings, is_dark(window));
+        look.apply(cx);
+        let this = cx.weak_entity();
+        let subscriptions = vec![
+            cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
+            cx.observe_window_activation(window, |this, window, cx| {
+                if window.is_window_active() {
+                    this.check_disk(cx);
+                } else {
+                    this.save_session(window, cx);
+                }
+            }),
+            cx.intercept_keystrokes(move |event, window, cx| {
+                let _ = this.update(cx, |this, cx| {
+                    if this.plain_key(&event.keystroke, window, cx) {
+                        cx.stop_propagation();
+                    }
+                });
+            }),
+        ];
+        Self {
+            tabs: Vec::new(),
+            active: 0,
+            look,
+            session: if profile.is_first() {
+                profile.session()
+            } else {
+                Session::default()
+            },
+            profile,
+            settings,
+            focus: cx.focus_handle(),
+            message: SharedString::default(),
+            find: None,
+            focus_reading: false,
+            narrow: false,
+            overlay: None,
+            menu_bar: AppMenuBar::new(cx),
+            menu_state: String::new(),
+            tab_scroll: ScrollHandle::new(),
+            outline_scroll: UniformListScrollHandle::new(),
+            outline_active: (0, None),
+            panel_scroll: ScrollHandle::new(),
+            closed_headings: Default::default(),
+            painted: Rc::default(),
+            next_id: 1,
+            untitled: 0,
+            saving_settings: false,
+            _subscriptions: subscriptions,
+        }
+    }
+
+    /// Brings back unsaved text and, unless the program was started with files, the last session.
+    pub fn restore(&mut self, files: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
+        for path in &self.session.open {
+            let mut document = Document::untitled(String::new());
+            document.path = Some(path.clone());
+            self.tabs.push(Tab::new(self.next_id, document));
+            self.next_id += 1;
+        }
+        self.active = self.session.active.min(self.tabs.len().saturating_sub(1));
+        if self.profile.is_first() {
+            let (mut recovered, shown) = (false, self.active);
+            for (file, unsaved) in self.profile.left_behind() {
+                let known = unsaved.document.path.as_ref();
+                let same = |tab: &Tab| {
+                    !tab.dirty && known.is_some() && tab.document.path.as_ref() == known
+                };
+                let place = self.tabs.iter().position(same);
+                let mut tab = Tab::new(self.next_id, unsaved.document);
+                self.next_id += 1;
+                tab.dirty = true;
+                tab.revision = 1;
+                if let Some(place) = place {
+                    self.tabs[place] = tab;
+                    self.active = place;
+                } else {
+                    self.tabs.push(tab);
+                    self.active = self.tabs.len() - 1;
+                }
+                let copy = self.unsaved(self.active, unsaved.text.clone());
+                self.show_text(unsaved.text, window, cx);
+                // The old copy goes away only when the new one is on the disk.
+                match session::write_unsaved(&copy.0, &copy.1) {
+                    Ok(()) => drop(std::fs::remove_file(file)),
+                    Err(error) => self.recovery_failed(&error, cx),
+                }
+                recovered = true;
+            }
+            if recovered {
+                self.active = shown;
+                self.message = t("app.status.recovered");
+            }
+        }
+        for file in files {
+            self.open_path(file, window, cx);
+        }
+        if files.is_empty() && !self.tabs.is_empty() {
+            self.activate(self.active, window, cx);
+        }
+    }
+
+    pub fn tab(&self) -> Option<&Tab> {
+        self.tabs.get(self.active)
+    }
+
+    pub fn tab_mut(&mut self) -> Option<&mut Tab> {
+        self.tabs.get_mut(self.active)
+    }
+
+    pub fn position(&self, id: u64) -> Option<usize> {
+        self.tabs.iter().position(|tab| tab.id == id)
+    }
+
+    /// The text of the shown document.
+    pub fn text(&self, cx: &App) -> String {
+        self.tab().map(|tab| tab.text(cx)).unwrap_or_default()
+    }
+
+    // --- Showing a text -------------------------------------------------------------------
+
+    fn labels() -> Labels {
+        Labels {
+            editor: t("app.theme.document"),
+            image: t("menu.format.image"),
+            cut: t("menu.edit.cut"),
+            copy: t("menu.edit.copy"),
+            copy_as_markdown: t("app.edit.copyMarkdown"),
+            paste: t("menu.edit.paste"),
+            code_copy: t("menu.edit.copy"),
+            math_copy: t("menu.edit.copy"),
+            turn_into: t("app.insert.text"),
+            text: t("menu.paragraph.paragraph"),
+            heading_1: t("menu.paragraph.heading1"),
+            heading_2: t("menu.paragraph.heading2"),
+            heading_3: t("menu.paragraph.heading3"),
+            heading_4: t("menu.paragraph.heading4"),
+            heading_5: t("menu.paragraph.heading5"),
+            heading_6: t("menu.paragraph.heading6"),
+            bulleted_list: t("menu.paragraph.bulletList"),
+            numbered_list: t("menu.paragraph.orderedList"),
+            todo: t("menu.paragraph.taskList"),
+            quote: t("menu.paragraph.quoteBlock"),
+            callout: t("app.insert.alertNote"),
+            code_block: t("menu.paragraph.codeFences"),
+            math_block: t("menu.paragraph.mathBlock"),
+            insert_row_above: t("app.table.rowAbove"),
+            insert_row_below: t("app.table.rowBelow"),
+            duplicate_row: t("app.table.duplicateRow"),
+            insert_column_left: t("app.table.columnLeft"),
+            insert_column_right: t("app.table.columnRight"),
+            align_left: t("formatPanel.alignLeft"),
+            align_center: t("formatPanel.alignCenter"),
+            align_right: t("formatPanel.alignRight"),
+            grid_style: t("app.table.grid"),
+            striped_style: t("app.table.striped"),
+            header_style: t("app.table.header"),
+            minimal_style: t("app.table.minimal"),
+            delete_row: t("app.table.deleteRow"),
+            delete_column: t("app.table.deleteColumn"),
+            delete_table: t("app.table.delete"),
+            edit_properties: t("app.table.editProperties"),
+            delete_property: t("app.table.deleteProperty"),
+            delete_image: t("app.table.deleteImage"),
+        }
+    }
+
+    fn style(
+        editor: &mut LiveState,
+        settings: &Settings,
+        look: Look,
+        folder: &Path,
+        cx: &mut Context<LiveState>,
+    ) {
+        editor.set_markdown_style(look.syntax(settings), cx);
+        editor.set_labels(Self::labels(), cx);
+        media::install(editor, folder, look.document.document("text"), cx);
+        code::install(editor, look, cx);
+    }
+
+    fn live(
+        &mut self,
+        text: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> (Body, Subscription) {
+        let (settings, look) = (self.settings.clone(), self.look);
+        let tab = &self.tabs[self.active];
+        let (id, folder, reading) = (tab.id, tab.folder(), tab.mode == Mode::Reading);
+        let editor = cx.new(|cx| {
+            let mut editor = LiveState::new(window, cx).with_text(text);
+            Self::style(&mut editor, &settings, look, &folder, cx);
+            editor.set_read_only(reading, cx);
+            editor
+        });
+        let changes = cx.subscribe_in(&editor, window, move |this, editor, event, window, cx| {
+            this.live_event(id, editor, event, window, cx)
+        });
+        (Body::Live(editor), changes)
+    }
+
+    fn live_event(
+        &mut self,
+        id: u64,
+        editor: &Entity<LiveState>,
+        event: &EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            EditorEvent::Changed => {
+                if let Some(index) = self.position(id) {
+                    self.tabs[index].follow = true;
+                    self.changed(index, window, cx);
+                }
+            }
+            EditorEvent::SelectionChanged => {
+                if let Some(index) = self.position(id) {
+                    self.tabs[index].follow = self.tabs[index].mode == Mode::Editing;
+                    cx.notify();
+                }
+            }
+            EditorEvent::OpenLink(link) => self.follow_link(link, window, cx),
+            // Formulas and properties are edited as text: the caret inside shows their source.
+            EditorEvent::EditMath { range, at_end, .. }
+            | EditorEvent::EditProperties { range, at_end, .. } => {
+                let inside = if *at_end {
+                    range.end.saturating_sub(1)
+                } else {
+                    range.start + 1
+                };
+                editor.update(cx, |editor, cx| {
+                    let inside = editor.text().floor_char_boundary(inside);
+                    editor.set_cursor(inside, cx);
+                });
+                editor.focus_handle(cx).focus(window, cx);
+            }
+            _ => {}
+        }
+    }
+
+    /// `#heading`, a web address, or a file beside the document.
+    fn follow_link(&mut self, link: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if link.starts_with("https://")
+            || link.starts_with("http://")
+            || link.starts_with("mailto:")
+        {
+            return cx.open_url(link);
+        }
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        let (path, anchor) = link.split_once('#').unwrap_or((link, ""));
+        let decoded = media::percent_decode(anchor).unwrap_or_default();
+        if path.is_empty() {
+            let slug = |text: &str| {
+                let kept = text.to_lowercase().replace(' ', "-");
+                kept.chars()
+                    .filter(|c| c.is_alphanumeric() || "-_".contains(*c))
+                    .collect::<String>()
+            };
+            let wanted = slug(&decoded);
+            let found = tab
+                .analysis
+                .headings
+                .iter()
+                .find(|h| slug(&h.text) == wanted);
+            if let Some(offset) = found.map(|heading| heading.offset) {
+                self.show_offset(offset, cx);
+            }
+            return;
+        }
+        let file = media::local_image(&tab.folder(), path).filter(|file| file.is_file());
+        match file {
+            Some(file) if Document::is_known(&file) => self.open_path(&file, window, cx),
+            // Another kind of file could be a program, so its folder is shown instead.
+            Some(file) => cx.reveal_path(&file),
+            None => {
+                self.message = tf("app.error.link", &[("link", link)]);
+                cx.notify();
+            }
+        }
+    }
+
+    fn source(
+        &mut self,
+        text: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> (Body, Subscription) {
+        let tab = &self.tabs[self.active];
+        let (id, reading) = (tab.id, tab.mode == Mode::Reading);
+        let language = match tab.document.kind() {
+            Kind::Markdown => "markdown",
+            Kind::Configuration => "ini",
+            _ => "text",
+        };
+        let (numbers, wrap) = (self.settings.line_numbers, self.settings.wrap);
+        let editor = cx.new(|cx| {
+            let mut editor = SourceState::new(window, cx)
+                .language(language)
+                .line_number(numbers)
+                .soft_wrap(wrap)
+                .default_value(text);
+            editor.set_readonly(reading, cx);
+            editor
+        });
+        let changes = cx.subscribe_in(&editor, window, move |this, _, event, window, cx| {
+            if let (InputEvent::Change, Some(index)) = (event, this.position(id)) {
+                this.changed(index, window, cx);
+            }
+        });
+        (Body::Source(editor), changes)
+    }
+
+    /// Shows `text` in the active tab, in the editor its mode asks for.
+    pub fn show_text(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab_mut() else {
+            return;
+        };
+        tab.source_only = tab.document.kind() != Kind::Markdown || text.len() > LIVE_LIMIT;
+        if tab.source_only && tab.mode == Mode::Editing {
+            tab.mode = Mode::Source;
+        }
+        let source = tab.source_only || tab.mode == Mode::Source;
+        let (body, changes) = if source {
+            self.source(text, window, cx)
+        } else {
+            self.live(text, window, cx)
+        };
+        let tab = &mut self.tabs[self.active];
+        tab.body = body;
+        tab._changes = Some(changes);
+        self.find = None;
+        self.focus_editor(window, cx);
+        self.analyze(self.active, Duration::ZERO, window, cx);
+        cx.notify();
+    }
+
+    pub fn focus_editor(&self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.tab().map(|tab| &tab.body) {
+            Some(Body::Live(editor)) => editor.focus_handle(cx).focus(window, cx),
+            Some(Body::Source(editor)) => editor.update(cx, |editor, cx| editor.focus(window, cx)),
+            _ => self.focus.focus(window, cx),
+        }
+    }
+
+    fn set_mode(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab_mut() else {
+            return;
+        };
+        if tab.mode == mode || (tab.source_only && mode == Mode::Editing) {
+            return;
+        }
+        let was_source = matches!(tab.body, Body::Source(_));
+        let source = tab.source_only || mode == Mode::Source;
+        tab.mode = mode;
+        if was_source == source {
+            let reading = mode == Mode::Reading;
+            match &tab.body {
+                Body::Live(editor) => editor.update(cx, |e, cx| e.set_read_only(reading, cx)),
+                Body::Source(editor) => editor.update(cx, |e, cx| e.set_readonly(reading, cx)),
+                Body::Waiting => {}
+            }
+            return cx.notify();
+        }
+        let tab = &self.tabs[self.active];
+        // Coming from a page, the text being read stays in view; from the source, its caret does.
+        let top = tab.top(cx);
+        let visible = tab.live().is_some_and(|editor| {
+            let caret = editor.read(cx).caret_screen_bounds();
+            caret.is_some_and(|caret| tab.scroll.bounds().contains(&caret.origin))
+        });
+        let place = if visible || was_source {
+            tab.caret(cx)
+        } else {
+            top
+        };
+        let text = tab.text(cx);
+        self.show_text(text, window, cx);
+        self.go_to(place, true, window, cx);
+    }
+
+    /// Puts the caret at a place of the text and brings it into view.
+    pub fn go_to(
+        &mut self,
+        offset: usize,
+        caret: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tab) = self.tab_mut() else {
+            return;
+        };
+        match &tab.body {
+            Body::Live(editor) => {
+                if caret {
+                    editor.update(cx, |editor, cx| {
+                        let offset = editor.text().floor_char_boundary(offset);
+                        editor.set_cursor(offset, cx);
+                    });
+                }
+                tab.go_to = Some(offset);
+            }
+            Body::Source(editor) => editor.update(cx, |editor, cx| {
+                let value = editor.value();
+                let before = &value[..value.floor_char_boundary(offset)];
+                let line = before.matches('\n').count() as u32;
+                let column = before
+                    .rsplit('\n')
+                    .next()
+                    .unwrap_or_default()
+                    .chars()
+                    .count() as u32;
+                editor.set_cursor_position(input::Position::new(line, column), window, cx);
+            }),
+            Body::Waiting => {}
+        }
+        cx.notify();
+    }
+
+    pub fn show_offset(&mut self, offset: usize, cx: &mut Context<Self>) {
+        if let Some(tab) = self.tab_mut() {
+            tab.go_to = Some(offset);
+            cx.notify();
+        }
+    }
+
+    pub fn reveal(&mut self, offset: usize, cx: &mut Context<Self>) {
+        if let Some(tab) = self.tab_mut() {
+            tab.reveal = Some(offset);
+            cx.notify();
+        }
+    }
+
+    pub fn show_heading(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        let Some(offset) = tab
+            .analysis
+            .headings
+            .get(index)
+            .map(|heading| heading.offset)
+        else {
+            return;
+        };
+        let source = matches!(tab.body, Body::Source(_));
+        self.go_to(offset, source, window, cx);
+    }
+
+    /// After each paint: the layout now exists, so pending movements can be done.
+    pub fn settle(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Kept as it changes, for the day the program does not get to close.
+        let open = self
+            .tabs
+            .iter()
+            .filter_map(|tab| tab.document.path.as_ref());
+        if !open.eq(&self.session.open) {
+            self.save_session(window, cx);
+        }
+        let Some(tab) = self.tabs.get_mut(self.active) else {
+            return;
+        };
+        let Body::Live(editor) = &tab.body else {
+            return;
+        };
+        let editor = editor.read(cx);
+        let page = tab.scroll.bounds();
+        let mut move_by = px(0.);
+        if let Some(offset) = tab.go_to {
+            let Some(top) = editor.offset_screen_top(offset) else {
+                return;
+            };
+            tab.go_to = None;
+            tab.follow = false;
+            move_by = top - page.top() - px(24.);
+        } else if let Some(offset) = tab.reveal.take() {
+            tab.follow = false;
+            if let Some(top) = editor.offset_screen_top(offset)
+                && (top < page.top() + px(8.) || top > page.bottom() - px(48.))
+            {
+                move_by = top - page.top() - page.size.height / 3.;
+            }
+        } else if std::mem::take(&mut tab.follow)
+            && let Some(caret) = editor.caret_screen_bounds()
+        {
+            let room = caret.size.height;
+            if caret.bottom() + room > page.bottom() {
+                move_by = caret.bottom() + room - page.bottom();
+            } else if caret.top() - room < page.top() {
+                move_by = caret.top() - room - page.top();
+            }
+        }
+        let offset = tab.scroll.offset();
+        let y = (offset.y - move_by).clamp(-tab.scroll.max_offset().y, px(0.));
+        if (y - offset.y).abs() > px(0.5) {
+            tab.scroll.set_offset(point(offset.x, y));
+            window.refresh();
+        }
+    }
+
+    /// Keys without a shortcut of their own: scrolling and leaving a view.
+    fn plain_key(&mut self, key: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if key.modifiers.modified() {
+            return false;
+        }
+        let in_editor = match self.tab().map(|tab| &tab.body) {
+            Some(Body::Live(editor)) => editor.focus_handle(cx).is_focused(window),
+            Some(Body::Source(editor)) => editor.focus_handle(cx).is_focused(window),
+            _ => false,
+        };
+        if key.key == "escape" {
+            return (in_editor || self.find_has_focus(window, cx)) && self.escape(window, cx);
+        }
+        in_editor && self.scroll_key(&key.key, cx)
+    }
+
+    /// Page keys and, while reading, the arrow keys.
+    fn scroll_key(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
+        let Some(tab) = self.tabs.get(self.active) else {
+            return false;
+        };
+        let Some(editor) = tab.live().cloned() else {
+            return false;
+        };
+        let reading = tab.mode == Mode::Reading;
+        let page = tab.scroll.bounds();
+        let step = page.size.height * 0.9;
+        let distance = match key {
+            "pagedown" => step,
+            "pageup" => -step,
+            "space" if reading => step,
+            "down" if reading => px(48.),
+            "up" if reading => px(-48.),
+            "home" if reading => px(-1e9),
+            "end" if reading => px(1e9),
+            _ => return false,
+        };
+        let caret = editor
+            .read(cx)
+            .caret_screen_bounds()
+            .map(|caret| caret.top());
+        let offset = tab.scroll.offset();
+        let y = (offset.y - distance).clamp(-tab.scroll.max_offset().y, px(0.));
+        if !reading && let Some(caret) = caret {
+            // The caret keeps its height on the screen, so typing goes on where the person looks.
+            let target = caret.clamp(page.top(), page.bottom() - px(40.)) + (offset.y - y);
+            let limit = if y == offset.y {
+                target + distance
+            } else {
+                target
+            };
+            let place = tab.offset_at(limit, cx);
+            editor.update(cx, |editor, cx| editor.set_cursor(place, cx));
+        }
+        tab.scroll.set_offset(point(offset.x, y));
+        cx.notify();
+        true
+    }
+
+    // --- After an edit --------------------------------------------------------------------
+
+    fn changed(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let tab = &mut self.tabs[index];
+        tab.dirty = true;
+        tab.revision += 1;
+        self.message = SharedString::default();
+        self.analyze(index, Duration::from_millis(250), window, cx);
+        if index == self.active {
+            self.search_again(false, cx);
+        }
+        cx.notify();
+    }
+
+    fn unsaved(&self, index: usize, text: String) -> (PathBuf, Unsaved) {
+        let tab = &self.tabs[index];
+        let document = tab.document.clone();
+        (
+            self.profile.unsaved_file(tab.id),
+            Unsaved { document, text },
+        )
+    }
+
+    /// Counts words, finds headings and keeps a copy of unsaved text, outside the interface
+    /// thread and at most one at a time per document.
+    fn analyze(&mut self, index: usize, wait: Duration, window: &Window, cx: &mut Context<Self>) {
+        let tab = &mut self.tabs[index];
+        if std::mem::replace(&mut tab.working, true) {
+            return;
+        }
+        let id = tab.id;
+        // Larger texts cost more to copy and to write, so they wait longer.
+        let length = tab.analysis.characters as u64;
+        let wait = if wait.is_zero() {
+            wait
+        } else {
+            wait + Duration::from_micros(length)
+        };
+        cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(wait).await;
+            let start = this.update(cx, |this, cx| {
+                let index = this.position(id)?;
+                let tab = &this.tabs[index];
+                let markdown = tab.document.kind() == Kind::Markdown;
+                let (text, dirty, revision) = (tab.text(cx), tab.dirty, tab.revision);
+                Some((this.unsaved(index, text), markdown, dirty, revision))
+            });
+            let Ok(Some(((file, unsaved), markdown, dirty, revision))) = start else {
+                return;
+            };
+            let copy = file.clone();
+            let work = cx.background_executor().spawn(async move {
+                let analysis = analyze(&unsaved.text, markdown);
+                let kept = if dirty {
+                    session::write_unsaved(&copy, &unsaved)
+                } else {
+                    Ok(())
+                };
+                (analysis, kept)
+            });
+            let (analysis, kept) = work.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                let Some(index) = this.position(id) else {
+                    // Closed meanwhile, and its text was saved or given up.
+                    let _ = std::fs::remove_file(file);
+                    return;
+                };
+                let tab = &mut this.tabs[index];
+                tab.analysis = Rc::new(analysis);
+                tab.working = false;
+                if !tab.dirty {
+                    let _ = std::fs::remove_file(file);
+                }
+                let again = tab.revision != revision;
+                if let Err(error) = kept {
+                    this.recovery_failed(&error, cx);
+                }
+                if again {
+                    this.analyze(index, Duration::from_millis(250), window, cx);
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn recovery_failed(&mut self, error: &std::io::Error, cx: &mut Context<Self>) {
+        self.message = tf("app.error.recovery", &[("error", &error.to_string())]);
+        cx.notify();
+    }
+
+    // --- Tabs -----------------------------------------------------------------------------
+
+    pub fn activate(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if index >= self.tabs.len() {
+            return;
+        }
+        self.keep_place(cx);
+        self.active = index;
+        self.find = None;
+        self.tab_scroll.scroll_to_item(index);
+        if let Body::Waiting = self.tabs[index].body
+            && let Some(path) = self.tabs[index].document.path.clone()
+        {
+            self.read_into_active(&path, window, cx);
+        } else {
+            self.focus_editor(window, cx);
+            self.check_disk(cx);
+        }
+        cx.notify();
+    }
+
+    fn keep_place(&mut self, cx: &App) {
+        if let Some(place) = self.tab().and_then(|tab| tab.place(cx)) {
+            self.session.keep_place(place);
+        }
+    }
+
+    pub fn new_tab(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.keep_place(cx);
+        self.untitled += 1;
+        let name = format!("{}-{}", t("app.untitled"), self.untitled);
+        self.tabs
+            .push(Tab::new(self.next_id, Document::untitled(name)));
+        self.next_id += 1;
+        self.active = self.tabs.len() - 1;
+        self.tab_scroll.scroll_to_item(self.active);
+        self.show_text(text.to_owned(), window, cx);
+    }
+
+    pub fn open_path(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
+        let path = std::path::absolute(path).unwrap_or(path.to_owned());
+        let same = |tab: &Tab| tab.document.path.as_ref() == Some(&path);
+        if let Some(index) = self.tabs.iter().position(same) {
+            return self.activate(index, window, cx);
+        }
+        self.keep_place(cx);
+        // An empty document nobody wrote in makes room.
+        let unused = |tab: &Tab| tab.document.path.is_none() && !tab.dirty && tab.revision == 0;
+        if self
+            .tab()
+            .is_some_and(|tab| unused(tab) && tab.text(cx).is_empty())
+        {
+            self.tabs.remove(self.active);
+        }
+        let mut document = Document::untitled(String::new());
+        document.path = Some(path.clone());
+        self.tabs.push(Tab::new(self.next_id, document));
+        self.next_id += 1;
+        self.active = self.tabs.len() - 1;
+        self.tab_scroll.scroll_to_item(self.active);
+        self.read_into_active(&path, window, cx);
+    }
+
+    /// Reads the file of the active tab. Closes the tab when it cannot be read.
+    fn read_into_active(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
+        match Document::open(path) {
+            Ok((document, text)) => {
+                let place = self.session.place(path).cloned();
+                let tab = &mut self.tabs[self.active];
+                tab.document = document;
+                tab.dirty = false;
+                tab.changed_on_disk = false;
+                if let Some(place) = &place {
+                    tab.mode = place.mode;
+                }
+                self.message = SharedString::default();
+                self.settings.remember(path.to_owned());
+                self.save_settings(cx);
+                self.show_text(text, window, cx);
+                if let Some(place) = place {
+                    self.go_to(place.caret, true, window, cx);
+                    if self.tabs[self.active].live().is_some() {
+                        self.show_offset(place.top, cx);
+                    }
+                }
+            }
+            Err(error) => {
+                self.tabs.remove(self.active);
+                self.active = self.active.min(self.tabs.len().saturating_sub(1));
+                self.settings.recent.retain(|recent| recent != path);
+                let name = path
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned();
+                let detail = match error {
+                    OpenError::Binary => t("app.error.binary"),
+                    OpenError::Encoding => t("app.error.encoding"),
+                    OpenError::Other(error) => error.into(),
+                };
+                self.tell(tf("app.error.open", &[("name", &name)]), detail, window, cx);
+                if !self.tabs.is_empty() {
+                    self.activate(self.active, window, cx);
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    /// A message the person must see.
+    fn tell(
+        &mut self,
+        title: SharedString,
+        detail: SharedString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.message = title.clone();
+        let answers = [t("dialog.close")];
+        let answers: Vec<&str> = answers.iter().map(|answer| answer.as_ref()).collect();
+        let answer = window.prompt(PromptLevel::Warning, &title, Some(&detail), &answers, cx);
+        cx.spawn(async move |_, _| answer.await).detach();
+    }
+
+    /// Looks for changes made by other programs.
+    fn check_disk(&mut self, cx: &mut Context<Self>) {
+        if let Some(tab) = self.tab_mut()
+            && !matches!(tab.body, Body::Waiting)
+        {
+            tab.changed_on_disk = tab.document.changed_on_disk();
+            cx.notify();
+        }
+    }
+
+    pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        let (id, dirty) = (tab.id, tab.dirty);
+        cx.spawn_in(window, async move |this, cx| {
+            if dirty {
+                let answers = [t("app.disk.reload"), t("dialog.cancel")];
+                if ask(&t("app.disk.reloadLoses"), None, &answers, cx).await != 0 {
+                    return;
+                }
+            }
+            let _ = this.update_in(cx, |this, window, cx| {
+                if this.position(id) != Some(this.active) {
+                    return;
+                }
+                this.keep_place(cx);
+                if let Some(path) = this.tabs[this.active].document.path.clone() {
+                    this.read_into_active(&path, window, cx);
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// Keeps the text of the window; the next save writes over the file.
+    pub fn keep_mine(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (active, Some(tab)) = (self.active, self.tab_mut()) else {
+            return;
+        };
+        tab.changed_on_disk = false;
+        tab.document.accept_disk();
+        self.changed(active, window, cx);
+    }
+
+    // --- Saving ---------------------------------------------------------------------------
+
+    /// Writes the active document to its file, without questions.
+    pub fn save_now(&mut self, cx: &mut Context<Self>) -> Result<(), SaveError> {
+        match self.tab().map(|tab| tab.id) {
+            Some(id) => self.write(id, false, cx),
+            None => Ok(()),
+        }
+    }
+
+    fn write(&mut self, id: u64, overwrite: bool, cx: &mut Context<Self>) -> Result<(), SaveError> {
+        let Some(index) = self.position(id) else {
+            return Ok(());
+        };
+        let text = self.tabs[index].text(cx);
+        let file = self.profile.unsaved_file(id);
+        let tab = &mut self.tabs[index];
+        tab.document.save(&text, overwrite)?;
+        tab.dirty = false;
+        tab.changed_on_disk = false;
+        let _ = std::fs::remove_file(file);
+        self.message = SharedString::default();
+        cx.notify();
+        Ok(())
+    }
+
+    /// Saves one document, asking what is needed. `false` means it was not saved.
+    async fn save(
+        this: &WeakEntity<Self>,
+        id: u64,
+        as_other: bool,
+        cx: &mut AsyncWindowContext,
+    ) -> bool {
+        let find = |this: &mut Self| {
+            this.position(id)
+                .map(|index| this.tabs[index].document.clone())
+        };
+        let Ok(Some(document)) = this.update(cx, |this, _| find(this)) else {
+            return false;
+        };
+        let mut overwrite = false;
+        if as_other || document.path.is_none() {
+            let folder = document
+                .path
+                .as_ref()
+                .and_then(|path| path.parent().map(Path::to_owned));
+            let name = match document.path {
+                Some(_) => document.name(),
+                None => format!("{}.md", document.name()),
+            };
+            let chosen = this.update(cx, |_, cx| {
+                cx.prompt_for_new_path(&folder.unwrap_or_default(), Some(&name))
+            });
+            let Ok(chosen) = chosen else {
+                return false;
+            };
+            let Ok(Ok(Some(path))) = chosen.await else {
+                return false;
+            };
+            // The dialog of Windows already asked about replacing an existing file.
+            overwrite = true;
+            let renamed =
+                this.update_in(cx, |this, window, cx| this.take_path(id, path, window, cx));
+            if renamed.is_err() {
+                return false;
+            }
+        }
+        if document.mixed {
+            let ending = if document.crlf { "CRLF" } else { "LF" };
+            let values = [
+                ("filename", document.name()),
+                ("lineEnding", ending.to_owned()),
+            ];
+            let values = values
+                .each_ref()
+                .map(|(name, value)| (*name, value.as_str()));
+            let answers = [tf("dialog.saveAndNormalize", &values), t("dialog.cancel")];
+            let detail = tf("dialog.mixedLineEndingsMessage", &values);
+            let title = t("dialog.mixedLineEndingsTitle");
+            if ask(&title, Some(&detail), &answers, cx).await != 0 {
+                return false;
+            }
+        }
+        loop {
+            let result = this.update(cx, |this, cx| this.write(id, overwrite, cx));
+            let error = match result {
+                Ok(Ok(())) => return true,
+                Ok(Err(error)) => error,
+                Err(_) => return false,
+            };
+            let name = document.name();
+            let title = tf("app.error.save", &[("name", &name)]);
+            match error {
+                SaveError::Changed => {
+                    let answers = [t("app.disk.overwrite"), t("dialog.cancel")];
+                    if ask(&title, Some(&t("app.disk.changed")), &answers, cx).await != 0 {
+                        return false;
+                    }
+                    overwrite = true;
+                }
+                SaveError::Character(character) => {
+                    let encoding = document.encoding();
+                    let character = character.to_string();
+                    let values = [("encoding", encoding.as_str()), ("character", &character)];
+                    let answers = [t("app.error.saveUtf8"), t("dialog.cancel")];
+                    let detail = tf("app.error.character", &values);
+                    if ask(&title, Some(&detail), &answers, cx).await != 0 {
+                        return false;
+                    }
+                    let _ = this.update(cx, |this, _| {
+                        if let Some(index) = this.position(id) {
+                            this.tabs[index].document.use_utf8();
+                        }
+                    });
+                }
+                SaveError::Other(error) => {
+                    ask(&title, Some(&error), &[t("dialog.close")], cx).await;
+                    return false;
+                }
+            }
+        }
+    }
+
+    /// A new name can change the kind of document and the folder of its images.
+    fn take_path(&mut self, id: u64, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(index) = self.position(id) else {
+            return;
+        };
+        self.tabs[index].document.path = Some(path.clone());
+        self.settings.remember(path);
+        self.save_settings(cx);
+        let tab = &self.tabs[index];
+        let visual = tab.document.kind() == Kind::Markdown;
+        if index == self.active && visual == tab.source_only {
+            let text = tab.text(cx);
+            self.show_text(text, window, cx);
+        } else if let Some(editor) = tab.live().cloned() {
+            let (settings, look, folder) = (self.settings.clone(), self.look, tab.folder());
+            editor.update(cx, |e, cx| Self::style(e, &settings, look, &folder, cx));
+        }
+    }
+
+    /// Asks about unsaved text. `true` means the document can close.
+    async fn may_close(this: &WeakEntity<Self>, id: u64, cx: &mut AsyncWindowContext) -> bool {
+        let state = this.update_in(cx, |this, window, cx| {
+            let index = this.position(id)?;
+            if this.tabs[index].dirty && index != this.active {
+                this.activate(index, window, cx);
+            }
+            Some((this.tabs[index].dirty, this.tabs[index].document.name()))
+        });
+        let Ok(Some((true, name))) = state else {
+            return true;
+        };
+        let answers = [t("dialog.save"), t("dialog.dontSave"), t("dialog.cancel")];
+        match ask(
+            &tf("app.close.question", &[("name", &name)]),
+            None,
+            &answers,
+            cx,
+        )
+        .await
+        {
+            0 => Self::save(this, id, false, cx).await,
+            1 => true,
+            _ => false,
+        }
+    }
+
+    pub fn close_tab(&mut self, id: u64, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_tabs(vec![id], window, cx);
+    }
+
+    /// Stops at the first document the person decides to keep.
+    pub fn close_tabs(&mut self, ids: Vec<u64>, window: &mut Window, cx: &mut Context<Self>) {
+        cx.spawn_in(window, async move |this, cx| {
+            for id in ids {
+                if !Self::may_close(&this, id, cx).await {
+                    return;
+                }
+                let _ = this.update_in(cx, |this, window, cx| this.remove_tab(id, window, cx));
+            }
+        })
+        .detach();
+    }
+
+    fn remove_tab(&mut self, id: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(index) = self.position(id) else {
+            return;
+        };
+        if let Some(place) = self.tabs[index].place(cx) {
+            self.session.keep_place(place);
+        }
+        self.tabs.remove(index);
+        let _ = std::fs::remove_file(self.profile.unsaved_file(id));
+        self.closed_headings.retain(|(tab, _)| *tab != id);
+        self.find = None;
+        if index < self.active || self.active >= self.tabs.len() {
+            self.active = self.active.saturating_sub(1);
+        }
+        if self.tabs.is_empty() {
+            self.focus_reading = false;
+            self.focus_editor(window, cx);
+        } else {
+            // Not `activate`: the place of the closed document is already kept.
+            let active = self.active;
+            self.active = usize::MAX;
+            self.activate(active, window, cx);
+        }
+        cx.notify();
+    }
+
+    /// Closes the window after asking about each unsaved document.
+    pub fn close_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let ids: Vec<u64> = self.tabs.iter().map(|tab| tab.id).collect();
+        cx.spawn_in(window, async move |this, cx| {
+            for id in &ids {
+                if !Self::may_close(&this, *id, cx).await {
+                    return;
+                }
+            }
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.save_session(window, cx);
+                for id in ids {
+                    let _ = std::fs::remove_file(this.profile.unsaved_file(id));
+                }
+                this.tabs.clear();
+                window.remove_window();
+            });
+        })
+        .detach();
+    }
+
+    pub fn has_unsaved(&self) -> bool {
+        self.tabs.iter().any(|tab| tab.dirty)
+    }
+
+    pub fn save_session(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.keep_place(cx);
+        let bounds = window.window_bounds();
+        self.session.maximized = !matches!(bounds, gpui::WindowBounds::Windowed(_));
+        let area = bounds.get_bounds();
+        let numbers = [area.left(), area.top(), area.size.width, area.size.height];
+        self.session.bounds = Some(numbers.map(f32::from));
+        let saved = |tab: &&Tab| tab.document.path.is_some();
+        let before = self.tabs.iter().take(self.active).filter(saved).count();
+        self.session.active = before;
+        self.session.open = self
+            .tabs
+            .iter()
+            .filter_map(|tab| tab.document.path.clone())
+            .collect();
+        if let Err(error) = self.profile.save_session(&self.session) {
+            self.message = tf("app.error.settings", &[("error", &error.to_string())]);
+        }
+    }
+
+    // --- Settings -------------------------------------------------------------------------
+
+    /// Changes the settings, shows the result and saves it.
+    pub fn set(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut Settings),
+    ) {
+        let before = self.settings.clone();
+        change(&mut self.settings);
+        self.settings = self.settings.clone().sane();
+        if self.settings.language != before.language {
+            i18n::set(self.settings.language());
+        }
+        self.restyle(window, cx);
+        self.save_settings(cx);
+    }
+
+    /// Writes the settings once the person stops changing them.
+    pub fn save_settings(&mut self, cx: &mut Context<Self>) {
+        if std::mem::replace(&mut self.saving_settings, true) {
+            return;
+        }
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(400))
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                this.saving_settings = false;
+                this.write_settings(cx);
+            });
+        })
+        .detach();
+    }
+
+    fn write_settings(&mut self, cx: &mut Context<Self>) {
+        if let Err(error) = self.profile.save_settings(&self.settings) {
+            self.message = tf("app.error.settings", &[("error", &error.to_string())]);
+            cx.notify();
+        }
+    }
+
+    pub fn restyle(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let before = std::mem::replace(&mut self.look, Look::new(&self.settings, is_dark(window)));
+        self.look.apply(cx);
+        let (settings, look) = (self.settings.clone(), self.look);
+        let same = look.document.id == before.document.id && look.code.id == before.code.id;
+        for tab in &self.tabs {
+            match &tab.body {
+                Body::Live(editor) => {
+                    let folder = tab.folder();
+                    editor.update(cx, |editor, cx| {
+                        if same {
+                            // Pictures and colored code stay as they are.
+                            editor.set_markdown_style(look.syntax(&settings), cx);
+                            editor.set_labels(Self::labels(), cx);
+                        } else {
+                            Self::style(editor, &settings, look, &folder, cx);
+                        }
+                    });
+                }
+                Body::Source(editor) => editor.update(cx, |editor, cx| {
+                    editor.set_line_number(settings.line_numbers, window, cx);
+                    editor.set_soft_wrap(settings.wrap, window, cx);
+                }),
+                Body::Waiting => {}
+            }
+        }
+        cx.notify();
+    }
+
+    // --- PDF and printing -----------------------------------------------------------------
+
+    /// What the PDF needs from the document: text, folder, name and language.
+    fn pages(&self, cx: &App) -> impl FnOnce((f64, f64)) -> Result<Vec<u8>, String> + Send + use<> {
+        let folder = self.tab().map(Tab::folder).unwrap_or_default();
+        let (text, name) = (self.text(cx), self.title());
+        // shortcut: the document language is the system one until documents can state their own.
+        let locale = sys_locale::get_locale().unwrap_or("en".into());
+        let language = locale.split('-').next().unwrap_or("en").to_owned();
+        move |paper| pdf::export(&text, &folder, &name, &language, paper)
+    }
+
+    /// The document name without its extension.
+    fn title(&self) -> String {
+        let name = self
+            .tab()
+            .map(|tab| tab.document.name())
+            .unwrap_or_default();
+        let stem = Path::new(&name).file_stem();
+        stem.map_or(name.clone(), |stem| stem.to_string_lossy().into())
+    }
+
+    fn say(this: &WeakEntity<Self>, message: SharedString, cx: &mut AsyncWindowContext) {
+        let _ = this.update(cx, |this, cx| {
+            this.message = message;
+            cx.notify();
+        });
+    }
+
+    fn export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let folder = self.tab().map(Tab::folder).unwrap_or_default();
+        let path = cx.prompt_for_new_path(&folder, Some(&format!("{}.pdf", self.title())));
+        let pages = self.pages(cx);
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(Ok(Some(path))) = path.await else {
+                return;
+            };
+            Self::say(&this, t("app.status.exporting"), cx);
+            let work = async move {
+                std::fs::write(&path, pages(pdf::A4)?).map_err(|error| error.to_string())?;
+                Ok::<_, String>(path)
+            };
+            match cx.background_executor().spawn(work).await {
+                Ok(path) => {
+                    let path = path.display().to_string();
+                    Self::say(&this, tf("app.status.exported", &[("path", &path)]), cx);
+                }
+                Err(error) => {
+                    Self::say(&this, t("app.error.export"), cx);
+                    ask(
+                        &t("app.error.export"),
+                        Some(&error),
+                        &[t("dialog.close")],
+                        cx,
+                    )
+                    .await;
+                }
+            }
+        })
+        .detach();
+    }
+
+    fn print(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (name, pages) = (self.title(), self.pages(cx));
+        cx.spawn_in(window, async move |this, cx| {
+            let work = async {
+                // Outside an update: the dialog runs its own message loop.
+                let Some(job) = print::choose().map_err(|error| error.to_string())? else {
+                    return Ok(false);
+                };
+                Self::say(&this, t("app.status.printing"), cx);
+                let (sender, done) = oneshot::channel();
+                std::thread::spawn(move || {
+                    let sent = pages(job.paper).and_then(|pdf| {
+                        job.send(&name, &pdf, None)
+                            .map_err(|error| error.to_string())
+                    });
+                    let _ = sender.send(sent);
+                });
+                done.await
+                    .map_err(|_| String::from("the printing task stopped"))??;
+                Ok::<_, String>(true)
+            };
+            match work.await {
+                Ok(true) => Self::say(&this, t("app.status.printed"), cx),
+                Ok(false) => {}
+                Err(error) => {
+                    Self::say(&this, t("app.error.print"), cx);
+                    ask(
+                        &t("app.error.print"),
+                        Some(&error),
+                        &[t("dialog.close")],
+                        cx,
+                    )
+                    .await;
+                }
+            }
+        })
+        .detach();
+    }
+
+    // --- Commands -------------------------------------------------------------------------
+
+    fn choose_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: true,
+            prompt: None,
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    paths
+                        .iter()
+                        .for_each(|path| this.open_path(path, window, cx));
+                });
+            }
+        })
+        .detach();
+    }
+
+    fn choose_image(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((editor, folder)) = self
+            .tab()
+            .and_then(|t| Some((t.live()?.clone(), t.folder())))
+        else {
+            return;
+        };
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn_in(window, async move |_, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await {
+                // Relative when it is beside or below the document, so both can move together.
+                let path = paths[0].strip_prefix(&folder).unwrap_or(&paths[0]);
+                let mut address = path.display().to_string();
+                if path.is_absolute() {
+                    address.insert_str(0, "file:///");
+                }
+                editor.update(cx, |e, cx| format::insert_image(e, &address, cx));
+            }
+        })
+        .detach();
+    }
+
+    fn copy_all(&mut self, cx: &mut Context<Self>) {
+        cx.write_to_clipboard(ClipboardItem::new_string(self.text(cx)));
+        self.message = t("toolbar.copied");
+        cx.notify();
+    }
+
+    /// Undo, copy and the like belong to whichever editor is shown.
+    fn edit(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
+        let source = matches!(self.tab().map(|tab| &tab.body), Some(Body::Source(_)));
+        self.focus_editor(window, cx);
+        let action: Box<dyn gpui::Action> = match (command, source) {
+            (Command::Undo, false) => Box::new(zorite_editor::Undo),
+            (Command::Redo, false) => Box::new(zorite_editor::Redo),
+            (Command::Cut, false) => Box::new(zorite_editor::Cut),
+            (Command::Copy, false) => Box::new(zorite_editor::Copy),
+            (Command::Paste, false) => Box::new(zorite_editor::Paste),
+            (Command::SelectAll, false) => Box::new(zorite_editor::SelectAll),
+            (Command::Duplicate, false) => Box::new(zorite_editor::DuplicateLines),
+            (Command::Undo, true) => Box::new(input::Undo),
+            (Command::Redo, true) => Box::new(input::Redo),
+            (Command::Cut, true) => Box::new(input::Cut),
+            (Command::Copy, true) => Box::new(input::Copy),
+            (Command::Paste, true) => Box::new(input::Paste),
+            (Command::SelectAll, true) => Box::new(input::SelectAll),
+            _ => return,
+        };
+        window.dispatch_action(action, cx);
+    }
+
+    pub fn run(&mut self, run: &Run, window: &mut Window, cx: &mut Context<Self>) {
+        let command = run.0;
+        if command.formats() && command != Command::Duplicate && command != Command::Image {
+            return self.format(command, window, cx);
+        }
+        let active = self.active;
+        match command {
+            Command::NewTab => self.new_tab("", window, cx),
+            Command::Open => self.choose_files(window, cx),
+            Command::OpenRecent(index) => {
+                if let Some(path) = self.settings.recent.get(index).cloned() {
+                    self.open_path(&path, window, cx);
+                }
+            }
+            Command::ClearRecent => self.set(window, cx, |settings| settings.recent.clear()),
+            Command::Save | Command::SaveAs => {
+                if let Some(id) = self.tab().map(|tab| tab.id) {
+                    let other = command == Command::SaveAs;
+                    cx.spawn_in(window, async move |this, cx| {
+                        Self::save(&this, id, other, cx).await;
+                    })
+                    .detach();
+                }
+            }
+            Command::ExportPdf if !self.tabs.is_empty() => self.export(window, cx),
+            Command::Print if !self.tabs.is_empty() => self.print(window, cx),
+            Command::CloseTab => {
+                if let Some(id) = self.tab().map(|tab| tab.id) {
+                    self.close_tab(id, window, cx);
+                }
+            }
+            Command::Quit => self.close_window(window, cx),
+            Command::Undo
+            | Command::Redo
+            | Command::Cut
+            | Command::Copy
+            | Command::Paste
+            | Command::SelectAll
+            | Command::Duplicate => self.edit(command, window, cx),
+            Command::CopyAll if !self.tabs.is_empty() => self.copy_all(cx),
+            Command::Find => self.open_find(false, window, cx),
+            Command::Replace => self.open_find(true, window, cx),
+            Command::FindNext => self.find_next(true, window, cx),
+            Command::FindPrevious => self.find_next(false, window, cx),
+            Command::GoToLine => self.open_go_to_line(window, cx),
+            Command::LineEnding { crlf } => {
+                if let Some(tab) = self.tab_mut()
+                    && tab.mode != Mode::Reading
+                    && tab.document.crlf != crlf
+                {
+                    tab.document.crlf = crlf;
+                    self.changed(active, window, cx);
+                }
+            }
+            Command::Mode(mode) => self.set_mode(mode, window, cx),
+            Command::ToggleSource | Command::ToggleReading => {
+                let Some(tab) = self.tab() else {
+                    return;
+                };
+                let edit = if tab.source_only {
+                    Mode::Source
+                } else {
+                    Mode::Editing
+                };
+                let other = match command {
+                    Command::ToggleSource => Mode::Source,
+                    _ => Mode::Reading,
+                };
+                let next = if tab.mode == other { edit } else { other };
+                self.set_mode(next, window, cx);
+            }
+            Command::Layout(layout) => {
+                self.focus_reading = false;
+                self.set(window, cx, |settings| settings.layout = layout);
+            }
+            Command::FocusReading if !self.tabs.is_empty() => {
+                self.focus_reading = !self.focus_reading;
+                self.focus_editor(window, cx);
+                cx.notify();
+            }
+            Command::FullScreen => window.toggle_fullscreen(),
+            Command::Outline | Command::Panel => self.toggle_side(command, window, cx),
+            Command::LineGuides => self.set(window, cx, |s| s.line_guides = !s.line_guides),
+            Command::LineNumbers => self.set(window, cx, |s| s.line_numbers = !s.line_numbers),
+            Command::WrapLines => self.set(window, cx, |s| s.wrap = !s.wrap),
+            Command::FollowSystem => {
+                let dark = self.look.interface.dark;
+                self.set(window, cx, |settings| {
+                    settings.follow_system = !settings.follow_system;
+                    settings.dark = dark;
+                });
+            }
+            Command::InterfaceTheme(index) => {
+                let Some(theme) = theme::all().get(index) else {
+                    return;
+                };
+                let system = is_dark(window);
+                self.set(window, cx, |settings| {
+                    // A theme of the other kind ends following Windows.
+                    settings.follow_system &= theme.dark == system;
+                    settings.dark = theme.dark;
+                    let slot = if theme.dark {
+                        &mut settings.dark_theme
+                    } else {
+                        &mut settings.light_theme
+                    };
+                    *slot = theme.id.clone();
+                });
+            }
+            Command::DocumentTheme(index) => {
+                let id = index.map(|index| theme::all()[index].id.clone());
+                self.set(window, cx, |settings| settings.document_theme = id);
+            }
+            Command::CodeTheme(index) => {
+                let id = index.map(|index| theme::all()[index].id.clone());
+                self.set(window, cx, |settings| settings.code_theme = id);
+            }
+            Command::Language(index) => {
+                let code = index.map(|index| i18n::LANGUAGES[index].1.to_owned());
+                self.set(window, cx, |settings| settings.language = code);
+            }
+            Command::Image => {
+                if self.tab().is_some_and(|tab| tab.mode == Mode::Editing) {
+                    self.choose_image(window, cx);
+                }
+            }
+            Command::NextTab if !self.tabs.is_empty() => {
+                self.activate((active + 1) % self.tabs.len(), window, cx);
+            }
+            Command::PreviousTab if !self.tabs.is_empty() => {
+                let count = self.tabs.len();
+                self.activate((active + count - 1) % count, window, cx);
+            }
+            Command::Tab(index) => self.activate(index, window, cx),
+            Command::Welcome | Command::Demo => {
+                macro_rules! guides {
+                    ($($name:literal),*) => { [$(include_str!(concat!("../assets/welcome/", $name))),*] };
+                }
+                // In the order of `i18n::LANGUAGES`.
+                let guides = if command == Command::Welcome {
+                    guides!["en.md", "pt.md", "es.md"]
+                } else {
+                    guides!["demo-en.md", "demo-pt.md", "demo-es.md"]
+                };
+                self.new_tab(guides[self.settings.language() as usize], window, cx);
+            }
+            Command::About => {
+                let version = [("version", env!("CARGO_PKG_VERSION"))];
+                let (title, detail) = (t("app.help.about"), tf("app.help.aboutText", &version));
+                let close = t("dialog.close");
+                let answer = window.prompt(
+                    PromptLevel::Info,
+                    &title,
+                    Some(&detail),
+                    &[close.as_ref()],
+                    cx,
+                );
+                cx.spawn(async move |_, _| answer.await).detach();
+            }
+            _ => {}
+        }
+    }
+
+    fn format(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
+        let editing = self.tab().filter(|tab| tab.mode == Mode::Editing);
+        let Some(editor) = editing.and_then(Tab::live).cloned() else {
+            return;
+        };
+        let column = t("app.insert.column");
+        editor.update(cx, |editor, cx| {
+            format::run(editor, command, &column, window, cx)
+        });
+        self.focus_editor(window, cx);
+    }
+
+    pub fn insert_heading(&mut self, level: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let editing = self.tab().filter(|tab| tab.mode == Mode::Editing);
+        if let Some(editor) = editing.and_then(Tab::live).cloned() {
+            editor.update(cx, |editor, cx| format::insert_heading(editor, level, cx));
+            self.focus_editor(window, cx);
+        }
+    }
+
+    /// Leaves the special views, one at a time.
+    pub fn escape(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.find.is_some() {
+            self.close_find(window, cx);
+        } else if self.focus_reading || self.settings.layout == Layout::Focus {
+            self.leave_focus(window, cx);
+        } else {
+            return false;
+        }
+        true
+    }
+
+    pub fn leave_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.focus_reading = false;
+        if self.settings.layout == Layout::Focus {
+            self.set(window, cx, |settings| settings.layout = Layout::Document);
+        }
+        cx.notify();
+    }
+
+    /// The window is going away without a question, for the test scripts.
+    pub fn flush(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.save_session(window, cx);
+        self.write_settings(cx);
+    }
+}
+
+impl Render for Workspace {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.narrow = f32::from(window.viewport_size().width) < chrome::NARROW;
+        let title = match self.tab() {
+            Some(tab) => {
+                let mark = if tab.dirty { "* " } else { "" };
+                format!("{mark}{} - Markdown Rust", tab.document.name())
+            }
+            None => "Markdown Rust".into(),
+        };
+        window.set_window_title(&title);
+        let bare = self.bare();
+        let painted = self.painted.clone();
+        let this = cx.weak_entity();
+        let title_bar = (!self.focus_reading).then(|| self.render_title_bar(window, cx));
+        let outline = (!bare && self.shows(Command::Outline)).then(|| self.render_outline(cx));
+        let panel = (!bare && self.shows(Command::Panel)).then(|| self.render_panel(cx));
+        let page = match self.tab().map(|tab| &tab.body) {
+            None => self.render_empty(cx),
+            Some(Body::Waiting) => div().into_any_element(),
+            Some(Body::Live(editor)) => self.render_page(editor.clone(), cx),
+            Some(Body::Source(editor)) => {
+                let read_only = self.tab().is_some_and(|tab| tab.mode == Mode::Reading);
+                div()
+                    .size_full()
+                    .bg(self.look.document.document("background"))
+                    .font_family(theme::CODE_FONT)
+                    .text_size(px(self.settings.typography.code_size))
+                    .child(
+                        Editor::new(editor)
+                            .bordered(false)
+                            .readonly(read_only)
+                            .h_full(),
+                    )
+                    .into_any_element()
+            }
+        };
+        let (narrow, open) = (self.narrow, self.overlay.is_some());
+        let over = |side: Option<Option<AnyElement>>, left: bool| {
+            let side = side.flatten()?;
+            let place = div().h_full().flex_shrink_0().when(narrow, |place| {
+                let place = place.absolute().top_0().bottom_0().shadow_lg().occlude();
+                if left {
+                    place.left_0()
+                } else {
+                    place.right_0()
+                }
+            });
+            Some(place.child(side))
+        };
+        let middle = h_flex()
+            .id("middle")
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .items_stretch()
+            .children(over(outline, true).filter(|_| !narrow))
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .children(self.render_banner(cx))
+                    .children(self.render_find(cx))
+                    .child(div().flex_1().min_h_0().child(page)),
+            );
+        // In a narrow window the panels come after the page, to be drawn over it.
+        let middle = middle.when(narrow && open && !bare, |middle| {
+            middle.child(
+                div()
+                    .id("shade")
+                    .absolute()
+                    .inset_0()
+                    .bg(gpui::black().opacity(0.25))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.overlay = None;
+                        cx.notify();
+                    })),
+            )
+        });
+        let outline = if narrow && !bare && self.overlay == Some(Command::Outline) {
+            over(Some(self.render_outline(cx)), true)
+        } else {
+            None
+        };
+        let middle = middle.children(outline).children(over(panel, false));
+        let middle = Self::resize_outline(middle, cx);
+        v_flex()
+            .id("workspace")
+            .key_context("Workspace")
+            .track_focus(&self.focus)
+            .on_action(cx.listener(Self::run))
+            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
+                for path in paths.paths().iter().filter(|path| path.is_file()) {
+                    this.open_path(path, window, cx);
+                }
+            }))
+            .size_full()
+            .bg(cx.theme().background)
+            .text_color(cx.theme().foreground)
+            .children(title_bar)
+            .when(!bare && !self.tabs.is_empty(), |page| {
+                page.child(self.render_tabs(cx))
+            })
+            .child(middle)
+            .children(self.render_focus_bar(cx))
+            .when(!self.focus_reading, |page| {
+                page.children(self.render_status(cx))
+                    .children(self.render_path(cx))
+            })
+            .child(
+                canvas(
+                    |_, _, _| (),
+                    move |_, _, window, cx| {
+                        painted.set(Some(Instant::now()));
+                        let _ = this.update(cx, |this, cx| this.settle(window, cx));
+                    },
+                )
+                .absolute()
+                .size_0(),
+            )
+    }
+}
+
+impl Workspace {
+    fn render_page(&self, editor: Entity<LiveState>, cx: &mut Context<Self>) -> AnyElement {
+        let Some(tab) = self.tab() else {
+            return Empty.into_any_element();
+        };
+        let (values, layout) = (&self.settings.typography, self.settings.layout);
+        let full = matches!(layout, Layout::Wide | Layout::Technical) && !self.focus_reading;
+        let margin = if self.narrow {
+            values.margin.min(20.)
+        } else {
+            values.margin
+        };
+        let top = if layout == Layout::Technical {
+            16.
+        } else {
+            36.
+        };
+        let ink = |key: &str| self.look.document.document(key);
+        // A click below the last line goes to the end of the text.
+        let end = cx.listener(|this, _, window, cx| {
+            if let Some(editor) = this.tab().and_then(Tab::live).cloned() {
+                editor.update(cx, |editor, cx| editor.set_cursor(editor.text().len(), cx));
+                this.focus_editor(window, cx);
+            }
+        });
+        div()
+            .relative()
+            .size_full()
+            .bg(ink("background"))
+            .text_color(ink("text"))
+            .child(
+                div()
+                    .id("page")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .track_scroll(&tab.scroll)
+                    .child(
+                        // Not a flex column: that would lay the whole text out more than once per frame.
+                        div()
+                            .min_h_full()
+                            .w_full()
+                            .when(!full, |page| {
+                                page.max_w(px(values.width + 2. * margin)).mx_auto()
+                            })
+                            .px(px(margin))
+                            .pt(px(top))
+                            .font_family(values.font.clone())
+                            .text_size(px(values.size))
+                            .child(editor)
+                            .child(
+                                div()
+                                    .id("after")
+                                    .h(px(160.))
+                                    .on_mouse_down(MouseButton::Left, end),
+                            ),
+                    ),
+            )
+            .vertical_scrollbar(&tab.scroll)
+            .into_any_element()
+    }
+}

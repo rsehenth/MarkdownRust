@@ -1,0 +1,64 @@
+// node shots.mjs [scene...]: pictures of the interface in results/shots, on the private desktop and with
+// disposable profiles. The documents are copies of the invented ones in fixtures/ and assets/welcome/.
+import fs from 'node:fs'
+import path from 'node:path'
+import { rust, sleep } from './launch.mjs'
+import { RESULTS, ROOT } from './paths.mjs'
+
+const guide = (name) => path.join(ROOT, 'assets/welcome', name)
+const fixture = (name) => path.join(ROOT, 'fixtures', name)
+const light = { follow_system: false, dark: false, language: 'en' }
+const dark = { ...light, dark: true }
+const typical = [guide('en.md'), fixture('sample.md'), fixture('reading.md')]
+const SCENES = {
+  light: { files: [...typical, guide('demo-en.md')], settings: { ...light, panel: true } },
+  dark: { files: [...typical, guide('demo-en.md')], settings: { ...dark, panel: true } },
+  pt: { files: [guide('pt.md')], settings: { ...light, language: 'pt', panel: true, line_guides: true } },
+  es: { files: [guide('es.md')], settings: { ...light, language: 'es' }, keys: 'ctrl-alt-r' },
+  source: { files: [guide('demo-en.md')], settings: dark, keys: 'ctrl-e' },
+  narrow: { files: typical, settings: light, size: [640, 720] },
+  overlay: { files: typical, settings: light, size: [640, 720], keys: 'ctrl-alt-a' },
+  empty: { files: [], settings: { ...light, recent: ['C:\\Notes\\plan.md', 'C:\\Notes\\2026\\ideas.md'] } },
+  find: { files: [guide('en.md')], settings: light, keys: 'ctrl-r type:document f3' },
+  findsource: { files: [guide('en.md')], settings: dark, keys: 'ctrl-e ctrl-f type:document f3' },
+  focus: { files: [guide('en.md')], settings: dark, keys: 'ctrl-shift-f11 pagedown' },
+  menu: { files: [guide('en.md')], settings: light },
+  format: { files: [guide('en.md')], settings: light, keys: 'down down ctrl-shift-right' },
+  wide: { files: [guide('demo-en.md')], settings: { ...light, layout: 'Technical', document_theme: 'nord' } },
+}
+
+// Places are pixels of a 1280 by 840 window at 100 %.
+const CLICKS = { menu: [[1082, 17], [53, 17]], format: [[1159, 17], [1050, 153], [1200, 127]] }
+
+async function shoot(name) {
+  const { files, settings, size = [1280, 840], keys = '' } = SCENES[name]
+  const folder = path.join(RESULTS, 'shots', name)
+  const profile = path.join(folder, `profile-${process.pid}`)
+  fs.mkdirSync(profile, { recursive: true })
+  fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify(settings))
+  fs.writeFileSync(path.join(profile, 'session.json'), JSON.stringify({ bounds: [40, 40, ...size] }))
+  const copies = files.map((file) => {
+    const copy = path.join(folder, path.basename(file))
+    fs.copyFileSync(file, copy)
+    return copy
+  })
+  if (files.length) fs.copyFileSync(fixture('picture.svg'), path.join(folder, 'picture.svg'))
+  const report = path.join(profile, 'report.json')
+  const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', keys)
+  for (let i = 0; i < 400 && !fs.existsSync(report); i++) await sleep(50)
+  const result = fs.existsSync(report) ? fs.readFileSync(report, 'utf8') : 'no report'
+  for (const [x, y] of CLICKS[name] ?? []) {
+    await run.ask(`click ${x} ${y}`, 'click')
+    await sleep(600)
+  }
+  await run.ask(`picture ${path.join(RESULTS, 'shots', `${name}.bmp`)}`, 'picture')
+  await run.ask('kill', 'killed')
+  console.log(name, result.length > 9 ? 'done' : result)
+}
+
+const wanted = process.argv.slice(2)
+const queue = wanted.length ? wanted : Object.keys(SCENES)
+// Four at a time: more would make them wait for the graphics card.
+await Promise.all(Array.from({ length: 4 }, async () => {
+  while (queue.length) await shoot(queue.shift())
+}))

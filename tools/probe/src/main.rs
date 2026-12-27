@@ -1,12 +1,13 @@
 //! Starts an application, reports when its window becomes visible, and measures the memory of
 //! its whole process tree on request. Same instrument for Electron and Tauri.
-//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "click <x> <y>" presses the left button there in the window, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
 mod uia;
 
 use std::collections::HashSet;
 use std::io::{BufRead, Write};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
+use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, POINT, RECT};
+use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
 use windows_sys::Win32::System::Console::{GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE};
 use windows_sys::Win32::System::Environment::GetCommandLineW;
@@ -35,6 +36,27 @@ fn processes() -> Vec<(u32, u32, String)> {
         CloseHandle(snapshot);
     }
     list
+}
+
+/// Messages to this window only, as Windows sends them: no input reaches the desktop.
+fn click(window: HWND, x: i32, y: i32) -> u32 {
+    let pack = |x: i32, y: i32| ((y as u32) << 16 | (x as u32 & 0xffff)) as LPARAM;
+    let mut point = POINT { x, y };
+    unsafe {
+        ClientToScreen(window, &mut point);
+        let hit = SendMessageW(window, WM_NCHITTEST, 0, pack(point.x, point.y)) as u32;
+        let (part, at, messages) = if hit == HTCLIENT {
+            (0, pack(x, y), [WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP])
+        } else {
+            (hit as usize, pack(point.x, point.y), [WM_NCMOUSEMOVE, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP])
+        };
+        for message in messages {
+            let held = usize::from(message == WM_LBUTTONDOWN);
+            PostMessageW(window, message, part | held, at);
+            std::thread::sleep(Duration::from_millis(60));
+        }
+        hit
+    }
 }
 
 /// The root and its descendants. Parents always start before children, so a few passes settle it.
@@ -204,6 +226,11 @@ fn main() {
                 let limit = line[3..].trim().parse().unwrap_or(400);
                 let report = uia::report(window as isize, limit).unwrap_or_else(|error| format!("{{\"event\":\"uia\",\"error\":{:?}}}", error.to_string()));
                 say(report);
+            }
+            line if line.starts_with("click ") => {
+                let mut place = line[6..].split(' ').filter_map(|n| n.parse().ok());
+                let hit = click(window, place.next().unwrap_or(0), place.next().unwrap_or(0));
+                say(format!("{{\"event\":\"click\",\"hit\":{hit}}}"));
             }
             // Only the foreground of the private desktop changes; the visible one has its own.
             "focus" => {

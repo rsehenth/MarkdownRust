@@ -1,7 +1,10 @@
 //! Drives the real window for `tools/bench.mjs`: `<file> --drive <report.json> [--save] [--dark] [--source]`.
+//! `--profile <folder>` before it gives prepared settings; without it the test has an empty one.
 //! It uses GPUI's own input path, so no test sends keys to the desktop or touches the clipboard.
+use crate::commands::{Command, Run};
 use crate::print::Job;
-use crate::{Body, ToggleSource, ToggleTheme, Workspace};
+use crate::session::Mode;
+use crate::workspace::{Body, Workspace};
 use gpui::{App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, Window, point, px};
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
@@ -14,12 +17,14 @@ use windows::Win32::UI::Shell::SHCreateStreamOnFileEx;
 use windows::core::HSTRING;
 
 pub struct Script {
-    report: PathBuf,
+    pub report: PathBuf,
     save: bool,
     dark: bool,
     source: bool,
     /// Keys pressed one by one instead of the measurement, while a screen reader listens.
     play: Option<OsString>,
+    /// Keys pressed quickly, to prepare a picture.
+    keys: Option<OsString>,
     /// A file with editing cases to run instead of the measurement.
     cases: Option<OsString>,
 }
@@ -33,7 +38,6 @@ fn milliseconds(duration: Duration) -> f64 {
 
 impl Script {
     pub fn from_arguments(mut arguments: impl Iterator<Item = OsString>) -> Option<Self> {
-        (arguments.next()? == "--drive").then_some(())?;
         let report = arguments.next()?.into();
         let flags: Vec<_> = arguments.collect();
         let has = |name: &str| flags.iter().any(|flag| flag == name);
@@ -50,6 +54,7 @@ impl Script {
             dark: has("--dark"),
             source: has("--source"),
             play: value("--play"),
+            keys: value("--keys"),
             cases: value("--cases"),
         })
     }
@@ -90,15 +95,37 @@ impl Script {
         workspace
             .update_in(cx, |this, window, cx| {
                 if self.dark {
-                    this.toggle_theme(&ToggleTheme, window, cx);
+                    this.set(window, cx, |settings| {
+                        settings.follow_system = false;
+                        settings.dark = true;
+                    });
                 }
                 if self.source {
-                    this.toggle_source(&ToggleSource, window, cx);
+                    this.run(&Run(Command::Mode(Mode::Source)), window, cx);
                 }
             })
             .map_err(|error| error.to_string())?;
         if let Some(file) = &self.cases {
             return cases(file, workspace, &painted, cx).await;
+        }
+        if let Some(keys) = &self.keys {
+            pause(cx, 1200).await;
+            let keys: &'static str = Box::leak(keys.to_string_lossy().into_owned().into());
+            for key in keys.split_whitespace() {
+                press(workspace, key, cx)?;
+                pause(cx, 120).await;
+            }
+            pause(cx, 1000).await;
+            let state = workspace.read_with(cx, |this, cx| {
+                let tabs = this.tabs.iter().map(|tab| {
+                    json!({"name": tab.document.name(), "dirty": tab.dirty,
+                        "waiting": matches!(tab.body, Body::Waiting), "mode": tab.mode,
+                        "caret": tab.caret(cx), "text": tab.text(cx)})
+                });
+                json!({"active": this.active, "message": this.message.to_string(),
+                    "scrolled": this.scrolled(cx), "tabs": tabs.collect::<Vec<_>>()})
+            });
+            return Ok(state.to_string());
         }
         // The parent process samples the memory at rest during this pause.
         pause(cx, 5000).await;
@@ -156,7 +183,7 @@ impl Script {
         }
         let jumped = milliseconds(jump.elapsed());
         pause(cx, 300).await;
-        let saved = self.save && workspace.update(cx, |this, cx| this.save(cx));
+        let saved = self.save && workspace.update(cx, |this, cx| this.save_now(cx).is_ok());
         let list = |values: Vec<f64>| {
             values
                 .iter()
@@ -205,7 +232,7 @@ fn press(
         let result = steps.pop().unwrap_or_default();
         return workspace
             .update_in(cx, |this, window, cx| {
-                let Body::Live(editor) = &this.body else {
+                let Some(editor) = this.tab().and_then(|tab| tab.live()).cloned() else {
                     return;
                 };
                 editor.update(cx, |editor, cx| {
@@ -238,8 +265,8 @@ async fn cases(
         painted.set(None);
         workspace
             .update_in(cx, |this, window, cx| {
-                this.show(text.to_owned(), false, window, cx);
-                if let Body::Live(editor) = &this.body {
+                this.show_text(text.to_owned(), window, cx);
+                if let Some(editor) = this.tab().and_then(|tab| tab.live()).cloned() {
                     editor.update(cx, |editor, cx| editor.set_cursor(caret, cx));
                 }
             })
@@ -251,7 +278,7 @@ async fn cases(
             next_frame(painted, cx).await;
         }
         results.push(workspace.update_in(cx, |this, window, cx| {
-            let Body::Live(editor) = &this.body else {
+            let Some(editor) = this.tab().and_then(|tab| tab.live()).cloned() else {
                 return Value::Null;
             };
             editor.update(cx, |editor, cx| {
@@ -292,11 +319,15 @@ fn scroll_each_frame(
 
 impl Workspace {
     fn scroll_by(&mut self, distance: f32, cx: &mut gpui::Context<Self>) {
-        match &self.body {
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        match &tab.body {
+            Body::Waiting => {}
             Body::Live(_) => {
-                let offset = self.scroll.offset();
-                let end = -self.scroll.max_offset().y;
-                self.scroll
+                let offset = tab.scroll.offset();
+                let end = -tab.scroll.max_offset().y;
+                tab.scroll
                     .set_offset(point(offset.x, (offset.y - px(distance)).max(end)));
             }
             Body::Source(editor) => {
@@ -309,9 +340,10 @@ impl Workspace {
     }
 
     fn scrolled(&self, cx: &App) -> f32 {
-        match &self.body {
-            Body::Live(_) => (-self.scroll.offset().y).into(),
-            Body::Source(editor) => (-editor.read(cx).scroll_offset().y).into(),
+        match self.tab().map(|tab| (tab, &tab.body)) {
+            Some((tab, Body::Live(_))) => (-tab.scroll.offset().y).into(),
+            Some((_, Body::Source(editor))) => (-editor.read(cx).scroll_offset().y).into(),
+            _ => 0.,
         }
     }
 }
@@ -332,7 +364,7 @@ pub fn pdf(file: &Path, output: &Path, print: bool) -> Result<(), String> {
 fn write_pdf(file: &Path, output: &Path, print: bool) -> Result<(), String> {
     let file = std::path::absolute(file).map_err(|error| error.to_string())?;
     let folder = file.parent().unwrap_or(&file);
-    let (_, text) = crate::Document::open(&file)?;
+    let (_, text) = crate::document::Document::open(&file).map_err(|error| format!("{error:?}"))?;
     if !print {
         let pdf = crate::pdf::export(&text, folder, "document", "pt", crate::pdf::A4)?;
         return std::fs::write(output, pdf).map_err(|error| error.to_string());

@@ -1,71 +1,272 @@
-//! Text files with a byte-exact round trip of BOM, line endings and final newline.
+//! Text files with a byte-exact round trip of encoding, BOM, line endings and final newline.
 //! Derived from the Markdown Core proof (`packages/tauri/core/src/document.rs`, MIT).
+use encoding_rs::{Encoding, UTF_8, UTF_16BE, UTF_16LE};
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
-const BOM: &[u8] = b"\xEF\xBB\xBF";
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Markdown,
+    Text,
+    Log,
+    Configuration,
+}
 
+/// The file types Markdown Core 1.3.0 opens. Anything else is treated as plain text.
+pub const EXTENSIONS: [(Kind, &[&str]); 4] = [
+    (Kind::Markdown, &["md", "markdown", "mdown", "mkd", "mkdn"]),
+    (Kind::Text, &["txt", "text"]),
+    (Kind::Log, &["log"]),
+    (Kind::Configuration, &["ini", "cfg", "conf"]),
+];
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Document {
-    pub path: PathBuf,
+    /// `None` until the first save.
+    pub path: Option<PathBuf>,
+    /// The name of a document without a file.
+    untitled: String,
+    encoding: String,
     bom: bool,
-    crlf: bool,
-    on_disk: [u8; 32],
+    pub crlf: bool,
+    /// The file had more than one kind of line ending; saving will make them equal.
+    pub mixed: bool,
+    on_disk: Option<[u8; 32]>,
+    #[serde(skip)]
+    seen: Option<(SystemTime, u64)>,
+}
+
+#[derive(Debug)]
+pub enum SaveError {
+    /// Another program changed or removed the file.
+    Changed,
+    /// The encoding of the file has no such character.
+    Character(char),
+    Other(String),
+}
+
+#[derive(Debug)]
+pub enum OpenError {
+    Binary,
+    /// Decoding would lose something, so saving would damage the file.
+    Encoding,
+    Other(String),
+}
+
+impl From<std::io::Error> for OpenError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Other(error.to_string())
+    }
 }
 
 fn digest(bytes: &[u8]) -> [u8; 32] {
     Sha256::digest(bytes).into()
 }
 
-impl Document {
-    /// Returns the document and its text, which always uses `\n`.
-    pub fn open(path: &Path) -> Result<(Self, String), String> {
-        let describe = |error: String| format!("{}: {error}", path.display());
-        let bytes = fs::read(path).map_err(|e| describe(e.to_string()))?;
-        let body = bytes.strip_prefix(BOM).unwrap_or(&bytes);
-        // shortcut: UTF-8 with uniform line endings only; Stage 2 adds the encodings of 1.3.0.
-        let text = std::str::from_utf8(body)
-            .map_err(|_| describe("only UTF-8 files are supported".into()))?;
-        let crlf = text.matches("\r\n").count();
-        if text.matches('\r').count() != crlf || (crlf > 0 && crlf != text.matches('\n').count()) {
-            return Err(describe("mixed line endings are not supported".into()));
-        }
-        let document = Self {
-            path: std::path::absolute(path).map_err(|e| describe(e.to_string()))?,
-            bom: body.len() != bytes.len(),
-            crlf: crlf > 0,
-            on_disk: digest(&bytes),
+fn encode(text: &str, encoding: &'static Encoding, bom: bool) -> Result<Vec<u8>, char> {
+    let mut bytes = Vec::with_capacity(text.len() + 3);
+    if encoding == UTF_16LE || encoding == UTF_16BE {
+        let to_bytes = if encoding == UTF_16LE {
+            u16::to_le_bytes
+        } else {
+            u16::to_be_bytes
         };
-        Ok((document, text.replace("\r\n", "\n")))
+        let mark = bom.then_some(0xFEFF);
+        bytes.extend(
+            mark.into_iter()
+                .chain(text.encode_utf16())
+                .flat_map(to_bytes),
+        );
+        return Ok(bytes);
+    }
+    if bom {
+        bytes.extend([0xEF, 0xBB, 0xBF]);
+    }
+    let (encoded, _, lost) = encoding.encode(text);
+    if lost {
+        let no_place = |c: &char| encoding.encode(c.encode_utf8(&mut [0; 4])).2;
+        return Err(text.chars().find(no_place).unwrap_or('?'));
+    }
+    bytes.extend(&*encoded);
+    Ok(bytes)
+}
+
+fn seen(path: &Path) -> Option<(SystemTime, u64)> {
+    let file = fs::metadata(path).ok()?;
+    Some((file.modified().ok()?, file.len()))
+}
+
+impl Document {
+    pub fn untitled(name: String) -> Self {
+        Self {
+            path: None,
+            untitled: name,
+            encoding: UTF_8.name().into(),
+            bom: false,
+            crlf: false,
+            mixed: false,
+            on_disk: None,
+            seen: None,
+        }
     }
 
-    /// Refuses to overwrite a file that another program changed. Writes, flushes, then renames.
-    pub fn save(&mut self, text: &str) -> Result<(), String> {
-        let mut bytes = if self.bom { BOM.to_vec() } else { Vec::new() };
-        // Pasted text can carry `\r\n`; without this a CRLF file would get `\r\r\n`.
-        let text = text.replace("\r\n", "\n");
-        if self.crlf {
-            bytes.extend(text.replace('\n', "\r\n").as_bytes());
+    /// Returns the document and its text, which always uses `\n`.
+    pub fn open(path: &Path) -> Result<(Self, String), OpenError> {
+        let path = std::path::absolute(path)?;
+        let seen = seen(&path);
+        let bytes = fs::read(&path)?;
+        let (encoding, mark) = Encoding::for_bom(&bytes).unwrap_or((UTF_8, 0));
+        // UTF-32 starts with the UTF-16 mark; its zero characters are refused below.
+        if mark == 0 && bytes.contains(&0) {
+            return Err(OpenError::Binary);
+        }
+        let body = &bytes[mark..];
+        let encoding = if mark == 0 && std::str::from_utf8(body).is_err() {
+            let mut detector = chardetng::EncodingDetector::new();
+            detector.feed(body, true);
+            detector.guess(None, false)
         } else {
-            bytes.extend(text.as_bytes());
+            encoding
+        };
+        let (text, damaged) = encoding.decode_without_bom_handling(body);
+        if text.contains('\0') {
+            return Err(OpenError::Binary);
         }
-        let current = fs::read(&self.path).map_err(|e| e.to_string())?;
-        if digest(&current) != self.on_disk {
-            return Err("the file changed on disk, so it was not overwritten".into());
+        if damaged || encode(&text, encoding, mark > 0).ok().as_deref() != Some(&bytes[..]) {
+            return Err(OpenError::Encoding);
         }
-        let mut temporary = self.path.clone().into_os_string();
-        temporary.push(format!(".{}.tmp", std::process::id()));
-        let result = fs::File::create_new(&temporary)
-            .and_then(|mut file| file.write_all(&bytes).and_then(|()| file.sync_all()))
-            .and_then(|()| fs::rename(&temporary, &self.path));
-        if let Err(error) = result {
-            let _ = fs::remove_file(&temporary);
-            return Err(error.to_string());
+        let crlf = text.matches("\r\n").count();
+        let lone_cr = text.matches('\r').count() - crlf;
+        let lf = text.matches('\n').count() - crlf;
+        let document = Self {
+            path: Some(path),
+            untitled: String::new(),
+            encoding: encoding.name().into(),
+            bom: mark > 0,
+            crlf: crlf > lf + lone_cr || (crlf > 0 && crlf == lf + lone_cr),
+            mixed: lone_cr > 0 || (crlf > 0 && lf > 0),
+            on_disk: Some(digest(&bytes)),
+            seen,
+        };
+        let text = if text.contains('\r') {
+            text.replace("\r\n", "\n").replace('\r', "\n")
+        } else {
+            text.into_owned()
+        };
+        Ok((document, text))
+    }
+
+    pub fn name(&self) -> String {
+        let name = self.path.as_ref().and_then(|path| path.file_name());
+        name.map_or(self.untitled.clone(), |name| name.to_string_lossy().into())
+    }
+
+    pub fn kind(&self) -> Kind {
+        let Some(path) = &self.path else {
+            return Kind::Markdown;
+        };
+        let extension = path
+            .extension()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_lowercase();
+        let known = EXTENSIONS
+            .iter()
+            .find(|(_, own)| own.contains(&extension.as_str()));
+        known.map_or(Kind::Text, |(kind, _)| *kind)
+    }
+
+    /// "UTF-8", "UTF-8 BOM", "windows-1252"...
+    pub fn encoding(&self) -> String {
+        format!("{}{}", self.encoding, if self.bom { " BOM" } else { "" })
+    }
+
+    /// Whether the file is not the one last read or written. Only reads it when its date or size
+    /// changed.
+    pub fn changed_on_disk(&mut self) -> bool {
+        let (Some(path), Some(known)) = (&self.path, self.on_disk) else {
+            return false; // never saved, or removed with the person's knowledge
+        };
+        let now = seen(path);
+        if now.is_some() && now == self.seen {
+            return false;
         }
-        self.on_disk = digest(&bytes);
+        let same = fs::read(path).is_ok_and(|bytes| digest(&bytes) == known);
+        if same {
+            self.seen = now;
+        }
+        !same
+    }
+
+    /// Writes beside the file, flushes, then renames. Unless `overwrite`, refuses a file that
+    /// another program changed.
+    pub fn save(&mut self, text: &str, overwrite: bool) -> Result<(), SaveError> {
+        let Some(path) = self.path.clone() else {
+            return Err(SaveError::Other("no file name".into()));
+        };
+        if !overwrite {
+            let current = fs::read(&path).ok().map(|bytes| digest(&bytes));
+            if current != self.on_disk {
+                return Err(SaveError::Changed);
+            }
+        }
+        // Pasted text can carry `\r\n`; without this a CRLF file would get `\r\r\n`.
+        let mut text = text.replace("\r\n", "\n");
+        if self.crlf {
+            text = text.replace('\n', "\r\n");
+        }
+        let encoding = Encoding::for_label(self.encoding.as_bytes()).unwrap_or(UTF_8);
+        let bytes = encode(&text, encoding, self.bom).map_err(SaveError::Character)?;
+        write(&path, &bytes).map_err(|error| SaveError::Other(error.to_string()))?;
+        self.on_disk = Some(digest(&bytes));
+        self.seen = seen(&path);
+        self.mixed = false;
         Ok(())
     }
+
+    /// Whether the program opens files with this extension by itself.
+    pub fn is_known(path: &Path) -> bool {
+        let extension = path
+            .extension()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_lowercase();
+        EXTENSIONS
+            .iter()
+            .any(|(_, own)| own.contains(&extension.as_str()))
+    }
+
+    /// The person chose to write over what is on the disk now, whatever it is.
+    pub fn accept_disk(&mut self) {
+        let path = self.path.as_deref();
+        self.on_disk = path
+            .and_then(|path| fs::read(path).ok())
+            .map(|bytes| digest(&bytes));
+        self.seen = path.and_then(seen);
+    }
+
+    /// For text the encoding of the file cannot hold.
+    pub fn use_utf8(&mut self) {
+        self.encoding = UTF_8.name().into();
+        self.bom = false;
+    }
+}
+
+/// Replaces a file as a whole: a crash or a full disk leaves the old one.
+pub fn write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut temporary = path.to_owned().into_os_string();
+    temporary.push(format!(".{}.tmp", std::process::id()));
+    let result = fs::File::create_new(&temporary)
+        .and_then(|mut file| file.write_all(bytes).and_then(|()| file.sync_all()))
+        .and_then(|()| fs::rename(&temporary, path));
+    if result.is_err() {
+        let _ = fs::remove_file(&temporary);
+    }
+    result
 }
 
 #[cfg(test)]
@@ -78,44 +279,96 @@ mod tests {
         path
     }
 
+    fn utf16(text: &str, to_bytes: fn(u16) -> [u8; 2]) -> Vec<u8> {
+        text.encode_utf16().flat_map(to_bytes).collect()
+    }
+
     #[test]
     fn round_trip_is_byte_exact() {
-        for text in [
-            "",
-            "a",
-            "a\n\n",
-            "a\r\nb\r\n",
-            "\u{feff}a\nb",
-            "\u{feff}a\r\nb\r\n",
-            "é ✓ 漢\n",
+        let latin = b"Relat\xf3rio de manuten\xe7\xe3o\r\nConclu\xedda n\xe3o\r\n".to_vec();
+        let (japanese, ..) =
+            encoding_rs::SHIFT_JIS.encode("これは日本語の文章です。設定を確認してください。\n");
+        for (bytes, encoding) in [
+            (b"".to_vec(), "UTF-8"),
+            (b"a\n\n".to_vec(), "UTF-8"),
+            (b"a\r\nb\r\n".to_vec(), "UTF-8"),
+            ("\u{feff}a\r\nb".into(), "UTF-8 BOM"),
+            ("é ✓ 漢\n".into(), "UTF-8"),
+            (
+                utf16("\u{feff}a\r\né 漢 😀", u16::to_le_bytes),
+                "UTF-16LE BOM",
+            ),
+            (utf16("\u{feff}a\né", u16::to_be_bytes), "UTF-16BE BOM"),
+            (latin, "windows-1252"),
+            (japanese.into_owned(), "Shift_JIS"),
         ] {
-            let path = file("round", text.as_bytes());
+            let path = file("round", &bytes);
             let (mut document, body) = Document::open(&path).unwrap();
+            assert_eq!(document.encoding(), encoding);
             assert!(!body.contains('\r') && !body.contains('\u{feff}'));
-            document.save(&body).unwrap();
-            assert_eq!(fs::read(&path).unwrap(), text.as_bytes());
-            document.save(&format!("{body}\r\nz")).unwrap();
-            assert!(!fs::read_to_string(&path).unwrap().contains("\r\r"));
+            document.save(&body, false).unwrap();
+            assert_eq!(fs::read(&path).unwrap(), bytes, "{encoding}");
+            document.save(&format!("{body}\r\nz"), false).unwrap();
+            assert!(!Document::open(&path).unwrap().0.mixed);
             fs::remove_file(path).unwrap();
         }
     }
 
     #[test]
-    fn unsupported_files_are_refused() {
-        for bytes in [&b"a\r\nb\n"[..], b"a\rb", &[0xff, 0xfe, 0x41, 0x00]] {
+    fn mixed_line_endings_become_the_most_used_one() {
+        for (bytes, saved) in [
+            (&b"a\r\nb\r\nc\n"[..], &b"a\r\nb\r\nc\r\n"[..]),
+            (b"a\nb\nc\r\n", b"a\nb\nc\n"),
+            (b"a\rb", b"a\nb"),
+        ] {
+            let path = file("mixed", bytes);
+            let (mut document, body) = Document::open(&path).unwrap();
+            assert!(document.mixed);
+            document.save(&body, false).unwrap();
+            assert_eq!(fs::read(&path).unwrap(), saved);
+            assert!(!document.mixed);
+            fs::remove_file(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn what_cannot_be_kept_is_refused() {
+        let utf32 = [0xff, 0xfe, 0, 0, 0x41, 0, 0, 0];
+        for bytes in [&b"PNG\0\x01"[..], &utf32, &[0xff, 0xfe, 0x00, 0xd8]] {
             let path = file("refused", bytes);
-            assert!(Document::open(&path).is_err());
+            assert!(Document::open(&path).is_err(), "{bytes:?}");
             fs::remove_file(path).unwrap();
         }
+        let path = file("character", b"caf\xe9 na manh\xe3\n");
+        let (mut document, _) = Document::open(&path).unwrap();
+        let result = document.save("漢", false);
+        assert!(matches!(result, Err(SaveError::Character('漢'))));
+        assert_eq!(fs::read(&path).unwrap(), b"caf\xe9 na manh\xe3\n");
+        document.use_utf8();
+        document.save("漢", false).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "漢");
+        fs::remove_file(path).unwrap();
     }
 
     #[test]
-    fn save_refuses_a_file_changed_on_disk() {
+    fn a_file_changed_on_disk_is_noticed_and_kept() {
         let path = file("changed", b"one\n");
         let (mut document, _) = Document::open(&path).unwrap();
+        assert!(!document.changed_on_disk());
         fs::write(&path, "external\n").unwrap();
-        assert!(document.save("two\n").is_err());
+        assert!(document.changed_on_disk());
+        assert!(matches!(
+            document.save("two\n", false),
+            Err(SaveError::Changed)
+        ));
         assert_eq!(fs::read(&path).unwrap(), b"external\n");
-        fs::remove_file(path).unwrap();
+        document.save("two\n", true).unwrap();
+        assert!(!document.changed_on_disk());
+        fs::remove_file(&path).unwrap();
+        assert!(document.changed_on_disk());
+        assert!(matches!(
+            document.save("two\n", false),
+            Err(SaveError::Changed)
+        ));
     }
 }
