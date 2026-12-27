@@ -11,15 +11,16 @@ One row for each feature of the reference. The state changes in the same commit 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
 | Menus | File, Edit, View, Insert, Help with shortcuts | `src/commands.rs`: one list of commands feeds menus, buttons and keys. They fold into "Menu" below 1180 px | Done | Approved |
-| Quick actions | New, open, save, print, copy all, mode, theme, "A" | Title bar, `src/chrome.rs` (plus back/forward and preferences) | Done | Approved |
+| Quick actions | New, open, save, print, copy all, mode, theme, "A" | Title bar in `src/chrome.rs`. Buttons handle a held mouse press on the custom title bar. The active mode and open panel have distinct states. At very small widths, the expanded actions remain in the menus. | Done | Approved |
 | Tabs | Several documents, icon by type, unsaved mark, close, folder shown for equal names | `src/chrome.rs`, `src/workspace.rs` | Partial: no reordering, renaming or moving to another window | Approved |
 | Status bar | Saved or not, mode, encoding, line endings, counts, layout | `render_status` | Done | Approved |
 | Path bar | The path of the shown file | `render_path`. Read only | Done | Approved |
-| Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu. Now one of the three sides of the panel (`Ctrl+K`) | Done | Waiting |
-| Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
+| Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | Virtual list in `src/panels.rs` with go to, copy, fold and confirmed undoable removal of section text. One of the three sides of the panel (`Ctrl+K`). | Done | Waiting |
+| Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` uses a docked panel or a narrow overlay and explains unavailable editing commands. | Done | Approved |
 | Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
 | Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs`, a menu at the line, by keyboard and mouse | Partial: no table size picker, front matter, HTML block or PlantUML in `/` | Approved |
 | Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 9 categories. New in stage 5: Spelling, Privacy, and the themes of the person in Appearance; in 0.5.1: Updates | Done | Waiting |
+| Interface scale | 50%, 70%, 80%, 90%, 100%, 110%, 125%, 135% and 150%, with reset | Preferences → General persists the choice. The Preferences header and `Ctrl+Alt+0` restore 100%. The document font setting and exports are independent. | Done | Waiting |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
 
@@ -32,7 +33,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Source | Raw text with colors, line numbers, wrapping | The code editor of `gpui-component`. Undo/redo history preserved across Editing <-> Source switches | Done | Approved |
 | Log Analysis | Levels, filters, search, export | `src/logs.rs`: 10 levels, JSON/pairs/pipe/timestamps, multiline stack traces, combined search, original line numbers, copy and export | Done | Approved |
 | Light and dark, follow Windows | - | `src/theme.rs` with WCAG AA (4.5:1) contrast enforcement across all 33 complete themes | Done | Approved |
-| Separate themes for interface, document and code | - | 33 themes for interface and document, 35 for code, converted from the style sheets of 1.3.0 to `assets/themes.json` | Done | Approved |
+| Separate themes for interface, document and code | - | 33 themes for interface and document, 35 for code. The theme picker previews choices by mouse or keyboard, with separate settings and explicit inheritance. | Done | Approved |
 | Reading presets | Comfortable, Compact, Extended, Technical, Custom | `src/settings.rs` | Done | Approved |
 | Font, sizes, line and paragraph spacing, width, margin | - | Panel, applied at once | Done | Approved |
 | Line guides, line numbers | - | Guides on the page; numbers in Source | Partial: no numbers in the code blocks of the page | Approved |
@@ -70,7 +71,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Bookmarks, back and forward | - | `src/modals.rs`, `src/session.rs`, `src/workspace.rs` (`Ctrl+Alt+B`, `Ctrl+Shift+B`, `Ctrl+Alt+Left/Right`) | Done | Approved |
 | Reading position | A document reopens where it was | `src/session.rs`: character offset + heading and text anchor fallback (`resolve_place_offset`) | Done | Approved |
 | Copy or fold a section | - | `src/panels.rs` context menu (copy section Markdown, collapse/expand section) | Done | Approved |
-| Folders, search in files | Tree of documents, file operations, search | `src/folders.rs`: several folders, sort by date or name, new, rename, Recycle Bin, copy path, show in folder, kept between sessions. `src/search.rs` (`Ctrl+Shift+F`): case, whole word, regex, `.gitignore`, unsaved text, up to 100 files | Partial: no copy, cut, paste or drag in the tree, no list of open files | Waiting |
+| Folders, search in files | Tree of documents, file operations, search | `src/folders.rs` offers open, rename, reveal, copy path and confirmed deletion through the Recycle Bin when available. Open unsaved text is retained. `src/search.rs` (`Ctrl+Shift+F`) supports case, whole word, regex, `.gitignore` and unsaved text, up to 100 files. | Partial: no copy, cut, paste or drag in the tree, no list of open files | Waiting |
 
 ## Documents and safety
 
@@ -83,7 +84,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Approved |
 | Recent files, drag and drop | - | Menu, empty window, drop | Done | Approved |
 | Welcome documents and demo | - | Two real documents in each language, Help menu | Done | Approved |
-| Welcome Board | First run of a new profile: settings, a tour, a demo; again from Help | `src/guide.rs`: one page with language, theme, reading preset and automatic saving, the main tools and the demo as an unsaved document. Ends by a button or Escape; returns if the program closes before | Partial: one page instead of steps; no file associations (stage 6) nor syntax guide, which stays in the welcome document | Waiting |
+| Welcome Board | First run of a new profile: settings, a tour, a demo; again from Help | `src/guide.rs` has a draggable modal with language, theme, reading preset, automatic saving, the main tools and an unsaved demo. It stays reachable on resize and returns if the program closes before dismissal. | Partial: one page instead of steps; no file associations (stage 6) nor syntax guide, which stays in the welcome document | Waiting |
 | News of a version | Once after an update, in the language of the person | `src/guide.rs`, `assets/news.json`: over the session or the document given at the start; English with a notice when a translation is missing | Done | Waiting |
 | Import of 1.x data | Copy, never move | - | Open, stage 6 | - |
 

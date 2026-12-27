@@ -5,13 +5,13 @@ use crate::about::logo;
 use crate::chrome::{NARROW, icon};
 use crate::commands::{Command, Run, shortcut_of};
 use crate::i18n::{LANGUAGES, t, tf};
-use crate::modals::{Modal, PrefsTab, setting_row};
+use crate::modals::{Modal, MoveGuide, PrefsTab, setting_row};
 use crate::settings::presets;
 use crate::theme::{self, Palette};
 use crate::updates::{VERSION, install_id, is_newer};
 use crate::workspace::Workspace;
 use gpui::{
-    AnyElement, Context, FocusHandle, FontWeight, InteractiveElement, IntoElement, Keystroke,
+    AnyElement, AppContext, Context, Empty, FocusHandle, FontWeight, InteractiveElement, IntoElement, Keystroke, MouseButton,
     ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Toggled, Window, div,
     img, prelude::FluentBuilder, px,
 };
@@ -127,13 +127,26 @@ impl Workspace {
         let start = cx.focus_handle();
         start.focus(window, cx);
         self.modal = Some(Modal::Welcome(start, again));
+        self.guide_moved = Default::default();
         cx.notify();
     }
 
     /// The top of the guide windows.
-    fn guide_header(title: SharedString, lead: Option<SharedString>, cx: &Context<Self>) -> impl IntoElement + use<> {
+    fn guide_header(title: SharedString, lead: Option<SharedString>, movable: bool, cx: &Context<Self>) -> impl IntoElement + use<> {
         let colors = cx.theme().colors;
+        let this = cx.weak_entity();
         h_flex()
+            .id("guide-header")
+            .when(movable, |header| {
+                header
+                    .cursor_move()
+                    .on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                        let _ = this.update(cx, |this, _| {
+                            this.guide_grab = event.position - this.guide_offset(window);
+                        });
+                    })
+                    .on_drag(MoveGuide, |_, _, _, cx| cx.new(|_| Empty))
+            })
             .flex_shrink_0()
             .gap_4()
             .px_6()
@@ -384,7 +397,7 @@ impl Workspace {
         v_flex()
             .w_full()
             .min_h_0()
-            .child(Self::guide_header(t("welcome.title"), Some(t("welcome.intro.lead")), cx))
+            .child(Self::guide_header(t("welcome.title"), Some(t("welcome.intro.lead")), true, cx))
             .child(
                 div()
                     .id("board-body")
@@ -419,7 +432,7 @@ impl Workspace {
         v_flex()
             .w_full()
             .min_h_0()
-            .child(Self::guide_header(tf("welcome.news.title", &[("version", VERSION)]), None, cx))
+            .child(Self::guide_header(tf("welcome.news.title", &[("version", VERSION)]), None, false, cx))
             .child(
                 div().id("news-body").flex_1().min_h_0().overflow_y_scroll().child(
                     v_flex()

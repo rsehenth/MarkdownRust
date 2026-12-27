@@ -7,7 +7,7 @@ use crate::settings::Side;
 use crate::watch::key;
 use crate::workspace::{Workspace, ask};
 use gpui::{
-    AnyElement, AppContext, ClipboardItem, Context, Entity, InteractiveElement, IntoElement,
+    AnyElement, AppContext, ClipboardItem, Context, Entity, Focusable, InteractiveElement, IntoElement,
     ParentElement, PathPromptOptions, Role, ScrollStrategy, SharedString,
     StatefulInteractiveElement, Styled, Subscription, UniformListScrollHandle, Window, div,
     prelude::FluentBuilder, px, uniform_list,
@@ -24,7 +24,8 @@ use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::SystemTime;
-use windows::Win32::Storage::FileSystem::{MOVE_FILE_FLAGS, MoveFileExW};
+use windows::Win32::Storage::FileSystem::{GetDriveTypeW, MOVE_FILE_FLAGS, MoveFileExW};
+use windows::Win32::System::WindowsProgramming::DRIVE_FIXED;
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize};
 use windows::Win32::UI::Shell::{
     FO_DELETE, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_WANTNUKEWARNING, SHFILEOPSTRUCTW,
@@ -179,6 +180,13 @@ fn rename(from: &Path, to: &Path) -> io::Result<()> {
     // SAFETY: both are texts that live through the call.
     unsafe { MoveFileExW(&HSTRING::from(from), &HSTRING::from(to), MOVE_FILE_FLAGS(0)) }
         .map_err(|error| io::Error::from_raw_os_error(error.code().0 & 0xFFFF))
+}
+
+/// Whether Windows keeps a Recycle Bin where this is: only the drives inside the computer have one.
+fn has_bin(path: &Path) -> bool {
+    let root = path.components().next().map(|drive| Path::new(drive.as_os_str()).join("\\"));
+    // SAFETY: the text lives through the call.
+    root.is_some_and(|root| unsafe { GetDriveTypeW(&HSTRING::from(root.as_path())) } == DRIVE_FIXED)
 }
 
 /// Sends to the Recycle Bin. Windows itself asks when the place has none. `false` when given up.
@@ -361,6 +369,10 @@ impl Workspace {
         was
     }
 
+    pub fn naming_has_focus(&self, window: &Window, cx: &gpui::App) -> bool {
+        self.tree.naming.as_ref().is_some_and(|naming| naming.input.focus_handle(cx).is_focused(window))
+    }
+
     fn finish_naming(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(naming) = self.tree.naming.take() else {
             return;
@@ -432,11 +444,28 @@ impl Workspace {
         tabs.into_iter().for_each(|(id, path)| self.take_path(id, path, window, cx));
     }
 
+    /// What deleting this would do, to be read before it happens.
+    fn trash_detail(&self, path: &Path) -> String {
+        let mut detail = vec![t(match (has_bin(path), path.is_dir()) {
+            (false, _) => "app.folders.noBin",
+            (_, true) => "app.folders.binFolder",
+            _ => "app.folders.binFile",
+        })];
+        let inside = |tab: &&crate::workspace::Tab| tab.document.path.as_ref().is_some_and(|own| own.starts_with(path));
+        for (dirty, text) in [(false, "app.folders.willClose"), (true, "app.folders.staysOpen")] {
+            if self.tabs.iter().filter(inside).any(|tab| tab.dirty == dirty) {
+                detail.push(t(text));
+            }
+        }
+        detail.join("\n\n")
+    }
+
     fn trash(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         cx.spawn_in(window, async move |this, cx| {
             let name = file_name(&path);
             let answers = [t("contextMenu.sideBar.moveToTrash"), t("dialog.cancel")];
-            if ask(&tf("dialog.moveToTrash", &[("name", &name)]), None, &answers, cx).await != 0 {
+            let detail = this.update(cx, |this, _| this.trash_detail(&path)).unwrap_or_default();
+            if ask(&tf("dialog.moveToTrash", &[("name", &name)]), Some(&detail), &answers, cx).await != 0 {
                 return;
             }
             // Unsaved text stays open, and then says that its file is gone.
@@ -480,8 +509,13 @@ impl Workspace {
         move |mut menu| {
             let item = |key: &str, act: Act| {
                 let (this, path) = (this.clone(), path.clone());
-                PopupMenuItem::new(t(key)).on_click(move |_, window, cx| {
-                    let _ = this.update(cx, |this, cx| act(this, path.clone(), what != What::File, window, cx));
+                PopupMenuItem::new(t(key)).on_click(move |_, window, _| {
+                    let (this, path) = (this.clone(), path.clone());
+                    // The menu gives the focus back to the document as it closes: a name being written before that
+                    // would lose it, and what the person types would go to the document.
+                    window.on_next_frame(move |window, cx| {
+                        let _ = this.update(cx, |this, cx| act(this, path, what != What::File, window, cx));
+                    });
                 })
             };
             if what != What::File {
@@ -491,6 +525,15 @@ impl Workspace {
                     }))
                     .item(item("contextMenu.sideBar.newDirectory", |this, path, _, window, cx| {
                         this.start_naming(path, false, true, window, cx);
+                    }))
+                    .separator();
+            }
+            if what == What::File {
+                menu = menu
+                    .item(item("app.folders.open", |this, path, _, window, cx| {
+                        this.overlay = None;
+                        this.record_nav(cx);
+                        this.open_path(&path, window, cx);
                     }))
                     .separator();
             }

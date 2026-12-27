@@ -3,8 +3,8 @@ use crate::commands::{Command, Output, Run, menus};
 use crate::document::Kind;
 use crate::i18n::{t, tf};
 use crate::session::Mode;
-use crate::settings::{LAYOUTS, Layout};
-use crate::theme;
+use crate::settings::{LAYOUTS, Layout, Side};
+use crate::theme_menu::Part;
 use crate::workspace::{Tab, Workspace};
 use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, Menu, MouseButton,
@@ -67,34 +67,12 @@ pub fn kind_icon(kind: Kind) -> &'static str {
     }
 }
 
-/// Light and dark themes as two groups of one menu.
-pub fn theme_menu(
-    menu: PopupMenu,
-    first: Command,
-    first_checked: bool,
-    current: Option<&str>,
-    code: bool,
-    of: fn(usize) -> Command,
-) -> PopupMenu {
-    let mut menu = menu
-        .scrollable(true)
-        .max_h(px(480.))
-        .menu_with_check(first.label(), first_checked, Box::new(Run(first)))
-        .separator();
-    for (dark, label) in [
-        (false, "menu.theme.lightThemes"),
-        (true, "menu.theme.darkThemes"),
-    ] {
-        menu = menu.label(t(label));
-        for (index, theme) in theme::all().iter().enumerate() {
-            if theme.dark == dark && (code || theme.is_complete()) {
-                let checked = current == Some(theme.id.as_str());
-                let action = Box::new(Run(of(index)));
-                menu = menu.menu_with_check(theme.name.clone(), checked, action);
-            }
-        }
-    }
-    menu
+/// Keeps a press on the buttons of the title bar from Windows, which would take it as the start of
+/// a move of the window: the release never came back and the button did nothing.
+fn keep_press(group: gpui::Div) -> gpui::Div {
+    group
+        .flex_shrink_0()
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
 }
 
 impl Workspace {
@@ -104,7 +82,7 @@ impl Workspace {
         let state = format!(
             "{folded}{:?}{:?}{:?}{:?}{}{}",
             self.settings,
-            self.look.interface.id,
+            self.chosen.interface.id,
             tab.map(|tab| (tab.mode, tab.document.crlf, tab.is_visual())),
             self.overlay,
             self.nav_back.is_empty(),
@@ -125,6 +103,8 @@ impl Workspace {
     ) -> impl IntoElement + use<> {
         let width = f32::from(window.viewport_size().width);
         let (narrow, compact) = (width < NARROW, width < COMPACT);
+        // At high interface scales, keep the main controls clear of the window buttons.
+        let minimal = width < 420.;
         self.sync_menus(compact, cx);
         let colors = cx.theme().colors;
         let tab = self.tab();
@@ -136,15 +116,22 @@ impl Workspace {
         let visual = tab.is_some_and(Tab::is_visual);
         let segment = |id, name, own: Mode| {
             let (command, on) = (Command::Mode(own), mode == Some(own));
-            let button = Button::new(id).ghost().small().compact().icon(icon(name));
+            let blocked = match (some, own) {
+                (false, _) => Some("app.mode.noDocument"),
+                (_, Mode::Editing) if !visual => Some("app.mode.onlySource"),
+                _ => None,
+            };
+            let button = Button::new(id).small().compact().icon(icon(name));
+            let button = if on { button.primary() } else { button.ghost() };
             button
                 .when(!compact, |button| button.label(command.label()))
                 .accessibility_label(command.label())
-                .when(compact, |button| button.tooltip(command.label()))
+                .map(|button| match blocked {
+                    Some(reason) => button.tooltip(t(reason)),
+                    None => button.tooltip_with_action(command.label(), &Run(command), None),
+                })
                 .toggled(on)
-                .selected(on)
-                .when(on, |button| button.bg(colors.primary.opacity(0.18)))
-                .disabled(!some || (own == Mode::Editing && !visual))
+                .disabled(blocked.is_some())
                 .on_click(move |_, window, cx| {
                     window.dispatch_action(Box::new(Run(command)), cx);
                 })
@@ -162,30 +149,24 @@ impl Workspace {
             .child(segment("editing", "pencil", Mode::Editing))
             .child(segment("source", "code-xml", Mode::Source))
             .child(segment("logs", "scroll-text", Mode::LogAnalysis));
-        let (follow, theme_id) = (self.settings.follow_system, self.look.interface.id.as_str());
-        let themes =
-            icon_button("theme", "palette", t("toolbar.theme")).dropdown_menu(move |menu, _, _| {
-                let first = Command::FollowSystem;
-                theme_menu(
-                    menu,
-                    first,
-                    follow,
-                    Some(theme_id),
-                    false,
-                    Command::InterfaceTheme,
-                )
-            });
+        let themes = icon_button("theme", "palette", t("toolbar.theme"));
+        let themes = self.theme_control("theme-menu", themes, Part::Interface, cx);
+        // An open panel shows on its button.
+        let lit = |button: Button, on: bool| {
+            button.toggled(on).selected(on).when(on, |button| button.bg(colors.primary.opacity(0.18)))
+        };
         let panel = self.shows(Command::Panel);
-        let outline = self.shows(Command::Sidebar);
-        let left = h_flex()
-            .flex_1()
-            .min_w_0()
+        // The headings have nothing to show without a document.
+        let outline = self.shows(Command::Sidebar) && (some || self.settings.side != Side::Contents);
+        let left = keep_press(h_flex())
             .gap(px(2.))
             .child(div().flex_shrink_0().h_full().child(self.menu_bar.clone()))
-            .child(tool("outline", "panel-left", Command::Sidebar).toggled(outline))
-            .child(tool("new", "file-plus", Command::NewTab))
-            .child(tool("open", "folder-open", Command::Open))
-            .child(tool("save", "save", Command::Save).disabled(!some))
+            .when(!minimal, |bar| {
+                bar.child(lit(tool("outline", "panel-left", Command::Sidebar), outline))
+                    .child(tool("new", "file-plus", Command::NewTab))
+                    .child(tool("open", "folder-open", Command::Open))
+                    .child(tool("save", "save", Command::Save).disabled(!some))
+            })
             .when(!narrow, |bar| {
                 bar.child(tool("print", "printer", Command::Export(Output::Print)).disabled(!some))
                     .child(
@@ -197,12 +178,8 @@ impl Workspace {
                             .disabled(self.nav_forward.is_empty()),
                     )
             });
-        let right = h_flex()
-            .flex_1()
-            .min_w_0()
-            .justify_end()
+        let right = keep_press(h_flex())
             .gap(px(4.))
-            .pr_2()
             .when(!narrow, |bar| {
                 bar.child(
                     with_command(
@@ -219,10 +196,10 @@ impl Workspace {
                     .disabled(!some),
                 )
             })
-            .child(segments)
+            .when(!minimal, |bar| bar.child(segments))
             .child(themes)
             .child(tool("prefs", "settings", Command::Preferences))
-            .child(with_command(
+            .child(lit(with_command(
                 Button::new("panel")
                     .ghost()
                     .small()
@@ -235,15 +212,14 @@ impl Workspace {
                             .text_base()
                             .font_weight(FontWeight::BOLD)
                             .child("A"),
-                    )
-                    .toggled(panel),
+                    ),
                 Command::Panel,
-            ));
+            ), panel));
         TitleBar::new().pl(px(6.)).child(
             h_flex()
                 .size_full()
                 .gap_2()
-                .child(left)
+                .child(h_flex().flex_1().min_w_0().child(left))
                 .when(width >= 720., |bar| {
                     bar.child(
                         div()
@@ -255,7 +231,7 @@ impl Workspace {
                             .child(name),
                     )
                 })
-                .child(right),
+                .child(h_flex().flex_1().min_w_0().justify_end().pr_2().child(right)),
         )
     }
 

@@ -978,5 +978,95 @@
   "en": "Follow Windows",
   "pt": "Seguir o Windows",
   "es": "Seguir a Windows"
+ },
+ "mode.noDocument": {
+  "en": "Open a document to choose how it is shown.",
+  "pt": "Abra um documento para escolher como ele é mostrado.",
+  "es": "Abre un documento para elegir cómo se muestra."
+ },
+ "mode.onlySource": {
+  "en": "Visual editing is for Markdown files up to 2 MB. This file is edited as source.",
+  "pt": "A edição visual é para arquivos Markdown de até 2 MB. Este arquivo é editado como código-fonte.",
+  "es": "La edición visual es para archivos Markdown de hasta 2 MB. Este archivo se edita como código fuente."
+ },
+ "view.resetScale": {
+  "en": "Interface at 100%",
+  "pt": "Interface em 100%",
+  "es": "Interfaz al 100%"
+ },
+ "prefs.scale": {
+  "en": "Interface scale",
+  "pt": "Escala da interface",
+  "es": "Escala de la interfaz"
+ },
+ "prefs.scaleDesc": {
+  "en": "Scales the window contents, including the page. Document font settings and PDF output stay the same. System dialogs use Windows scaling.",
+  "pt": "Amplia ou reduz o conteúdo da janela, inclusive a página. A fonte configurada no documento e os PDFs ficam iguais. As caixas de diálogo do sistema usam a escala do Windows.",
+  "es": "Ajusta el tamaño del contenido de la ventana, incluida la página. La fuente configurada en el documento y los PDF se mantienen. Los diálogos del sistema usan la escala de Windows."
+ },
+ "outline.go": {
+  "en": "Go to section",
+  "pt": "Ir para a seção",
+  "es": "Ir a la sección"
+ },
+ "outline.remove": {
+  "en": "Remove section from the text…",
+  "pt": "Remover a seção do texto…",
+  "es": "Quitar la sección del texto…"
+ },
+ "outline.removeBlocked": {
+  "en": "Remove section from the text (only while editing)",
+  "pt": "Remover a seção do texto (só durante a edição)",
+  "es": "Quitar la sección del texto (solo al editar)"
+ },
+ "outline.removeQuestion": {
+  "en": "Remove the section \"{name}\" from the text?",
+  "pt": "Remover a seção \"{name}\" do texto?",
+  "es": "¿Quitar la sección \"{name}\" del texto?"
+ },
+ "outline.removeDetail": {
+  "en": "The heading, its text and the smaller sections inside it leave this document. No file is deleted, and Undo (Ctrl+Z) brings the text back.",
+  "pt": "O título, o texto dele e as seções menores dentro dele saem deste documento. Nenhum arquivo é excluído, e Desfazer (Ctrl+Z) traz o texto de volta.",
+  "es": "El título, su texto y las secciones menores que contiene salen de este documento. No se elimina ningún archivo, y Deshacer (Ctrl+Z) recupera el texto."
+ },
+ "outline.removed": {
+  "en": "Section \"{name}\" removed. Ctrl+Z brings it back.",
+  "pt": "Seção \"{name}\" removida. Ctrl+Z a traz de volta.",
+  "es": "Sección \"{name}\" quitada. Ctrl+Z la recupera."
+ },
+ "folders.binFile": {
+  "en": "The file leaves this folder and goes to the Recycle Bin of Windows, where it can be restored.",
+  "pt": "O arquivo sai desta pasta e vai para a Lixeira do Windows, de onde pode ser restaurado.",
+  "es": "El archivo sale de esta carpeta y va a la Papelera de reciclaje de Windows, de donde se puede restaurar."
+ },
+ "folders.binFolder": {
+  "en": "The folder and everything in it, also files that are not documents, go to the Recycle Bin of Windows, where they can be restored.",
+  "pt": "A pasta e tudo o que há nela, inclusive arquivos que não são documentos, vão para a Lixeira do Windows, de onde podem ser restaurados.",
+  "es": "La carpeta y todo lo que contiene, también los archivos que no son documentos, van a la Papelera de reciclaje de Windows, de donde se pueden restaurar."
+ },
+ "folders.noBin": {
+  "en": "This drive may have no Recycle Bin: deleting here can be permanent.",
+  "pt": "Esta unidade pode não ter Lixeira: excluir aqui pode ser permanente.",
+  "es": "Esta unidad puede no tener Papelera: eliminar aquí puede ser permanente."
+ },
+ "folders.willClose": {
+  "en": "It is open here without unsaved changes, and will be closed.",
+  "pt": "Está aberto aqui sem alterações não salvas e será fechado.",
+  "es": "Está abierto aquí sin cambios sin guardar y se cerrará."
+ },
+ "folders.staysOpen": {
+  "en": "There are unsaved changes: that text stays open here, and you can save it again.",
+  "pt": "Há alterações não salvas: esse texto continua aberto aqui e você pode salvá-lo de novo.",
+  "es": "Hay cambios sin guardar: ese texto sigue abierto aquí y puedes guardarlo de nuevo."
+ },
+ "folders.open": {
+  "en": "Open",
+  "pt": "Abrir",
+  "es": "Abrir"
+ },
+ "outline.removeConfirm": {
+  "en": "Remove from the text",
+  "pt": "Remover do texto",
+  "es": "Quitar del texto"
  }
 }

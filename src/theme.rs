@@ -209,6 +209,11 @@ impl Look {
         }
     }
 
+    pub fn is(&self, other: &Self) -> bool {
+        let same = |one: &Palette, other| std::ptr::eq(one, other);
+        same(self.interface, other.interface) && same(self.document, other.document) && same(self.code, other.code)
+    }
+
     /// Hands the interface colors to the component library.
     pub fn apply(&self, cx: &mut App) {
         let ui = self.interface;

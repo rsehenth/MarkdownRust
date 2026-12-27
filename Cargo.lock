@@ -4316,7 +4316,7 @@ dependencies = [
 
 [[package]]
 name = "markdown-rust"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "base64 0.22.1",
  "chardetng",
@@ -4336,6 +4336,7 @@ dependencies = [
  "ratex-layout",
  "ratex-parser",
  "ratex-svg",
+ "raw-window-handle",
  "regex",
  "serde",
  "serde_json",

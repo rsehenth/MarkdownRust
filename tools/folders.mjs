@@ -66,7 +66,7 @@ const cases = {
     expected: (s) => ({ tree: [s.tree, ['0 Root root', '1 Folder new', '1 Folder sub', '1 File a.md', '1 File c.md']] }) },
   'new-file': { keys: 'rclick:100,120 click:150,138 type:first enter',
     expected: (s, root) => ({ tree: [s.tree, [...TREE, '1 File first.md']], disk: [fs.existsSync(path.join(root, 'first.md')), true], open: [s.tabs.map((tab) => tab.name), ['a.md', 'first.md']] }) },
-  rename: { keys: 'rclick:100,172 click:150,190 type:z enter',
+  rename: { keys: 'rclick:100,172 click:150,220 type:z enter',
     expected: (s, root) => ({ tree: [s.tree, ['0 Root root', '1 Folder sub', '1 File z.md']], disk: [fs.readFileSync(path.join(root, 'z.md'), 'utf8'), OLD], open: [s.tabs[0].name, 'z.md'], tab: [tab(s), { text: OLD, dirty: false, changed: false, missing: false }] }) },
   // The filter stays while the log grows.
   'log-grows': { open: ['server.log'], keys: 'wait:0 ctrl-f type:needle wait:1', steps: [() => {}, (root) => fs.appendFileSync(path.join(root, 'server.log'), '2026-01-01 10:00:02 ERROR second needle\n')],

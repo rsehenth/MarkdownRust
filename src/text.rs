@@ -49,6 +49,14 @@ fn words(text: &str) -> usize {
     count
 }
 
+/// The heading at `index` with everything up to the next one of its level.
+pub fn section(text: &str, headings: &[Heading], index: usize) -> Option<std::ops::Range<usize>> {
+    let place = |heading: &Heading| text.floor_char_boundary(heading.offset.min(text.len()));
+    let own = headings.get(index)?;
+    let next = headings[index + 1..].iter().find(|heading| heading.level <= own.level);
+    Some(place(own)..next.map_or(text.len(), place))
+}
+
 pub fn analyze(text: &str, markdown: bool) -> Analysis {
     let mut headings: Vec<Heading> = Vec::new();
     if markdown {
@@ -104,5 +112,18 @@ mod tests {
         assert_eq!(words("漢字 ok, água"), 4);
         assert_eq!(words(""), 0);
         assert!(analyze(text, false).headings.is_empty());
+    }
+
+    #[test]
+    fn a_section_holds_the_smaller_ones() {
+        let text = "intro\n\n# A\n\ná\n\n## B\n\nb\n\n# C\n\nc\n";
+        let headings = analyze(text, true).headings;
+        let part = |index| section(text, &headings, index).map(|range| &text[range]);
+        assert_eq!(part(0), Some("# A\n\ná\n\n## B\n\nb\n\n"));
+        assert_eq!(part(1), Some("## B\n\nb\n\n"));
+        assert_eq!(part(2), Some("# C\n\nc\n"));
+        assert_eq!(part(3), None);
+        // Headings of a text that was cut since do not reach past its end.
+        assert_eq!(section("# A", &headings, 1), Some(3..3));
     }
 }

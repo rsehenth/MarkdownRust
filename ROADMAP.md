@@ -9,7 +9,7 @@ Reference: Markdown Core 1.3.0. The state of every feature is in the [parity mat
 | 2. The application | Complete window, modes, tabs, panels, themes, presets, layouts, three languages, find and replace, encodings, session and recovery | Approved 2026-12-26: [results](docs/STAGE-02.md) |
 | 3. Logs, search and navigation | Log Analysis with filters, search and export of the result; colors for logs and reports; whole word and regular expression; search in open documents; bookmarks, back and forward; copy and fold sections; language detection; command palette; preferences window; automatic saving; undo history across mode switch; WCAG AA contrast; PowerShell and VB colors | Approved 2026-12-26: [results](docs/STAGE-03.md) |
 | 4. Editor parity | Automatic pairs; quick insert (`/` and `@`); native SVG rendering for `flowchart.js`, `js-sequence` and inline `Vega-Lite` subset; safe inline HTML subset (`<kbd>`, `<sub>`, `<sup>`, `<b>`, `<i>`, `<s>`, `<del>`, `<code>`, `<mark>`, `<br/>`, `<details>`, `<summary>`, comments); `^sup^`/`~sub~`; viewport-only screen-reader tree with real Link/CheckBox roles and table row/col indices | Approved 2026-12-27, after corrections: [results](docs/STAGE-04.md) |
-| **5. Output and folders** | PDF, print and HTML options; HTML and Pandoc export, Pandoc import; spelling; folders, search in files; watching and comparison; import of the colors of CSS themes; pictures from the web and PlantUML by choice; the About window | **Waiting for the owner**: [results](docs/STAGE-05.md). Version 0.5.1, also waiting: buttons of the title bar, Welcome Board, news of a version and the updater without a production channel: [results](docs/UPDATE-0.5.1.md) |
+| **5. Output and folders** | PDF, print and HTML options; HTML and Pandoc export, Pandoc import; spelling; folders, search in files; watching and comparison; import of the colors of CSS themes; pictures from the web and PlantUML by choice; the About window | **Waiting for the owner**. [Stage 5 results](docs/STAGE-05.md), [0.5.1 update work](docs/UPDATE-0.5.1.md), [0.5.2 homologation fixes](docs/HOMOLOGATION-0.5.2.md) |
 | 6. Windows package | Installer, portable, associations and icons, import of 1.x data, several windows, signing key and first signed release for the updater | Waiting |
 | 7. Preview | Use beside 1.3.0 and corrections | Waiting |
 
@@ -26,6 +26,10 @@ Stage 3 completed the priority items carried over from stage 2 alongside the sta
 ## Changed in 0.5.1
 
 On 2026-12-27 the owner asked for the updater before the Windows package. The program side came forward from stage 6: checking, verification, download and hand-over, tried only with invented releases. The installer, the portable package, the signing key and the first release stay in stage 6: [docs/UPDATES.md](docs/UPDATES.md).
+
+## Changed in 0.5.2
+
+The Stage 5 homologation build adds a draggable Welcome Board, live theme previews, visible view and formatting controls, file and heading context actions, and an interface scale setting. See the [checks and limits](docs/HOMOLOGATION-0.5.2.md).
 
 ## Not finished, although something is shown
 

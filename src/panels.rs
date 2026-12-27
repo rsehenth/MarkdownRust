@@ -1,5 +1,6 @@
 //! The panel on the left, with the outline, and the formatting panel on the right.
-use crate::chrome::{icon, icon_button, mini_button, theme_menu, tool};
+use crate::chrome::{icon, icon_button, mini_button, tool};
+use crate::theme_menu::Part;
 use crate::commands::{ALERTS, Command, Run, Wrap};
 use crate::format::Place;
 use crate::i18n::{t, tf};
@@ -208,6 +209,7 @@ impl Workspace {
             count,
             cx.processor(move |this, range: std::ops::Range<usize>, _, cx| {
                 let colors = cx.theme().colors;
+                let editable = this.is_editable();
                 let row = |row: usize| {
                     let index = rows[row];
                     let heading = &analysis.headings[index];
@@ -264,34 +266,40 @@ impl Workspace {
                         .context_menu({
                             let this_menu = this_row.clone();
                             move |menu, _, _| {
-                                let t_copy = this_menu.clone();
-                                let mut menu = menu.item(
-                                    PopupMenuItem::new(t("navigation.copySection")).on_click(
-                                        move |_, _, cx| {
-                                            let _ = t_copy.update(cx, |this, cx| {
-                                                this.copy_section(index, cx);
-                                            });
-                                        },
-                                    ),
-                                );
+                                let act = |label, act: fn(&mut Self, u64, usize, &mut Window, &mut Context<Self>)| {
+                                    let this = this_menu.clone();
+                                    PopupMenuItem::new(label).on_click(move |_, window, cx| {
+                                        let _ = this.update(cx, |this, cx| act(this, id, index, window, cx));
+                                    })
+                                };
+                                let mut menu = menu
+                                    .item(act(t("app.outline.go"), |this, _, index, window, cx| {
+                                        this.overlay = None;
+                                        this.show_heading(index, window, cx);
+                                    }))
+                                    .item(act(t("navigation.copySection"), |this, _, index, _, cx| {
+                                        this.copy_section(index, cx);
+                                    }));
                                 if parent {
-                                    let t_fold = this_menu.clone();
-                                    let fold_label = match closed {
+                                    let label = match closed {
                                         true => t("navigation.expandSection"),
                                         false => t("navigation.collapseSection"),
                                     };
-                                    menu = menu.item(PopupMenuItem::new(fold_label).on_click(
-                                        move |_, _, cx| {
-                                            let _ = t_fold.update(cx, |this, cx| {
-                                                if !this.closed_headings.remove(&(id, index)) {
-                                                    this.closed_headings.insert((id, index));
-                                                }
-                                                cx.notify();
-                                            });
-                                        },
-                                    ));
+                                    menu = menu.item(act(label, |this, id, index, _, cx| {
+                                        if !this.closed_headings.remove(&(id, index)) {
+                                            this.closed_headings.insert((id, index));
+                                        }
+                                        cx.notify();
+                                    }));
                                 }
-                                menu
+                                let remove = match editable {
+                                    true => t("app.outline.remove"),
+                                    false => t("app.outline.removeBlocked"),
+                                };
+                                menu.separator().item(
+                                    act(remove, |this, _, index, window, cx| this.remove_section(index, window, cx))
+                                        .disabled(!editable),
+                                )
                             }
                         })
                 };
@@ -700,59 +708,20 @@ impl Workspace {
                 )
             });
 
-        let theme = |id,
-                     key,
-                     label: SharedString,
-                     first: Command,
-                     code,
-                     of: fn(usize) -> Command,
-                     current: Option<String>| {
-            let menu = choice(id, label, key).dropdown_menu(move |menu, _, _| {
-                theme_menu(menu, first, current.is_none(), current.as_deref(), code, of)
-            });
+        let named = |own: &Option<String>, name: &str, same| match own {
+            Some(_) => SharedString::from(name.to_owned()),
+            None => t(same),
+        };
+        let theme = |id, key, label, part, cx: &mut Context<Self>| {
+            let menu = self.theme_control(id, choice(id, label, key), part, cx);
             field(key, menu.into_any_element())
         };
-        let named = |own: &Option<String>, name: &str, first: Command| match own {
-            Some(_) => SharedString::from(name.to_owned()),
-            None => first.label(),
-        };
-        let interface = {
-            let (id, follow) = (self.look.interface.id.clone(), settings.follow_system);
-            let label = self.look.interface.name.clone().into();
-            let menu = choice("interface-theme", label, "app.theme.interface");
-            let menu = menu.dropdown_menu(move |menu, _, _| {
-                let first = Command::FollowSystem;
-                theme_menu(
-                    menu,
-                    first,
-                    follow,
-                    Some(&id),
-                    false,
-                    Command::InterfaceTheme,
-                )
-            });
-            field("app.theme.interface", menu.into_any_element())
-        };
-        let first = Command::DocumentTheme(None);
-        let document = theme(
-            "document-theme",
-            "app.theme.document",
-            named(&settings.document_theme, &self.look.document.name, first),
-            first,
-            false,
-            |index| Command::DocumentTheme(Some(index)),
-            settings.document_theme.clone(),
-        );
-        let first = Command::CodeTheme(None);
-        let code = theme(
-            "code-theme",
-            "app.theme.code",
-            named(&settings.code_theme, &self.look.code.name, first),
-            first,
-            true,
-            |index| Command::CodeTheme(Some(index)),
-            settings.code_theme.clone(),
-        );
+        let label = self.chosen.interface.name.clone().into();
+        let interface = theme("interface-theme", "app.theme.interface", label, Part::Interface, cx);
+        let label = named(&settings.document_theme, &self.chosen.document.name, "app.theme.sameInterface");
+        let document = theme("document-theme", "app.theme.document", label, Part::Document, cx);
+        let label = named(&settings.code_theme, &self.chosen.code.name, "app.theme.sameDocument");
+        let code = theme("code-theme", "app.theme.code", label, Part::Code, cx);
 
         let layout = settings.layout;
         let label = Command::Layout(layout).label();

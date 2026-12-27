@@ -66,5 +66,28 @@
     "Mientras Preferencias u otra ventana está abierta sobre un documento, las teclas y los atajos ya no cambian el texto que hay detrás."
    ]
   ]
+ },
+ "0.5.2": {
+  "en": [
+   ["Move the Welcome Board", "Drag the header to move the guide. Its controls stay within reach when the window gets smaller."],
+   ["Preview themes", "Hover over a theme or move through the list with the arrow keys. Click or press Enter to save it. Press Esc to restore your previous theme."],
+   ["Views and formatting", "The top bar shows the active view and opens the formatting panel. Controls explain when they are unavailable."],
+   ["Actions for files and sections", "Right-click a file or heading for its own actions. Removing section text and deleting a file each ask for confirmation."],
+   ["Interface scale", "Choose a scale from 50% to 150% in Preferences. Use the reset button or Ctrl+Alt+0 to return to 100%."]
+  ],
+  "pt": [
+   ["Mova o guia de boas-vindas", "Arraste o cabeçalho para mover o guia. Os controles ficam ao alcance quando a janela diminui."],
+   ["Veja uma prévia dos temas", "Passe o mouse sobre um tema ou percorra a lista com as setas. Clique ou pressione Enter para salvar. Pressione Esc para voltar ao tema anterior."],
+   ["Modos de visualização e formatação", "A barra superior indica o modo ativo e abre o painel de formatação. Os controles explicam quando estão indisponíveis."],
+   ["Ações para arquivos e seções", "Clique com o botão direito em um arquivo ou título para ver suas ações. Remover texto de uma seção e excluir um arquivo pedem confirmações próprias."],
+   ["Escala da interface", "Escolha uma escala de 50% a 150% em Preferências. Use o botão de redefinir ou Ctrl+Alt+0 para voltar a 100%."]
+  ],
+  "es": [
+   ["Mueve la guía de bienvenida", "Arrastra el encabezado para mover la guía. Sus controles quedan al alcance cuando reduces la ventana."],
+   ["Previsualiza los temas", "Pasa el puntero sobre un tema o recorre la lista con las flechas. Haz clic o pulsa Intro para guardarlo. Pulsa Esc para volver al tema anterior."],
+   ["Vistas y formato", "La barra superior muestra la vista activa y abre el panel de formato. Los controles indican cuándo no están disponibles."],
+   ["Acciones para archivos y secciones", "Haz clic con el botón derecho en un archivo o título para ver sus acciones. Quitar texto de una sección y eliminar un archivo requieren confirmaciones distintas."],
+   ["Escala de la interfaz", "Elige una escala del 50% al 150% en Preferencias. Usa el botón de restablecer o Ctrl+Alt+0 para volver al 100%."]
+  ]
  }
 }

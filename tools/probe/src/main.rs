@@ -1,6 +1,6 @@
 //! Starts an application, reports when its window becomes visible, and measures the memory of
 //! its whole process tree on request. Same instrument for Electron and Tauri.
-//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "answer <n>" picks the n-th button of an open question, "click <x> <y>" presses the left button there in the window, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "answer <n>" picks the n-th button of an open question, "click <x> <y>" presses the left button there in the window, "rclick" the right one, "hover" only moves there, "drag <x> <y> <x> <y>..." holds the left button along the way, "size <w> <h>" changes the window, "size max" maximizes it, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
 mod uia;
 
 use std::collections::HashSet;
@@ -14,6 +14,7 @@ use windows_sys::Win32::System::Environment::GetCommandLineW;
 use windows_sys::Win32::System::ProcessStatus::*;
 use windows_sys::Win32::System::StationsAndDesktops::CreateDesktopW;
 use windows_sys::Win32::System::Threading::*;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SetKeyboardState, VK_LBUTTON, VK_RBUTTON};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 fn now_ms() -> f64 {
@@ -38,24 +39,59 @@ fn processes() -> Vec<(u32, u32, String)> {
     list
 }
 
-/// Messages to this window only, as Windows sends them: no input reaches the desktop.
-fn click(window: HWND, x: i32, y: i32) -> u32 {
+/// Messages to this window only, as Windows sends them: no input reaches the desktop. The window's own key state says the
+/// button is held, as with a real mouse: without it Windows ends at once the move that a press on the title bar starts,
+/// and a click that a person would lose looks good. Returns the part of the window and whether that move began.
+fn mouse(window: HWND, path: &[(i32, i32)], button: Option<bool>) -> (u32, bool) {
     let pack = |x: i32, y: i32| ((y as u32) << 16 | (x as u32 & 0xffff)) as LPARAM;
-    let mut point = POINT { x, y };
+    let pause = || std::thread::sleep(Duration::from_millis(60));
     unsafe {
-        ClientToScreen(window, &mut point);
-        let hit = SendMessageW(window, WM_NCHITTEST, 0, pack(point.x, point.y)) as u32;
-        let (part, at, messages) = if hit == HTCLIENT {
-            (0, pack(x, y), [WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP])
-        } else {
-            (hit as usize, pack(point.x, point.y), [WM_NCMOUSEMOVE, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP])
+        let info = |thread| {
+            let mut info: GUITHREADINFO = std::mem::zeroed();
+            info.cbSize = std::mem::size_of::<GUITHREADINFO>() as u32;
+            GetGUIThreadInfo(thread, &mut info);
+            info
         };
-        for message in messages {
-            let held = usize::from(message == WM_LBUTTONDOWN);
-            PostMessageW(window, message, part | held, at);
-            std::thread::sleep(Duration::from_millis(60));
+        let owner = GetWindowThreadProcessId(window, std::ptr::null_mut());
+        // The three messages of one kind: for the inside of the window, and for its frame.
+        let send = |(x, y): (i32, i32), inside: u32, frame: u32, held: usize| {
+            let mut point = POINT { x, y };
+            ClientToScreen(window, &mut point);
+            let hit = SendMessageW(window, WM_NCHITTEST, 0, pack(point.x, point.y)) as u32;
+            // A window that took the mouse gets everything as its inside.
+            if hit == HTCLIENT || !info(owner).hwndCapture.is_null() {
+                PostMessageW(window, inside, held, pack(x, y));
+            } else {
+                PostMessageW(window, frame, hit as usize, pack(point.x, point.y));
+            }
+            pause();
+            hit
+        };
+        let start = path[0];
+        let hit = send(start, WM_MOUSEMOVE, WM_NCMOUSEMOVE, 0);
+        let Some(right) = button else { return (hit, false) };
+        let (key, held) = if right { (VK_RBUTTON, 2) } else { (VK_LBUTTON, 1) };
+        let (down, up) = match right {
+            true => ((WM_RBUTTONDOWN, WM_NCRBUTTONDOWN), (WM_RBUTTONUP, WM_NCRBUTTONUP)),
+            false => ((WM_LBUTTONDOWN, WM_NCLBUTTONDOWN), (WM_LBUTTONUP, WM_NCLBUTTONUP)),
+        };
+        let own = GetCurrentThreadId();
+        AttachThreadInput(own, owner, 1);
+        let state = |value| {
+            let mut keys = [0u8; 256];
+            keys[key as usize] = value;
+            SetKeyboardState(keys.as_ptr());
+        };
+        state(0x80);
+        send(start, down.0, down.1, held);
+        let moving = info(owner).flags & GUI_INMOVESIZE != 0;
+        for place in &path[1..] {
+            send(*place, WM_MOUSEMOVE, WM_NCMOUSEMOVE, held);
         }
-        hit
+        state(0);
+        send(*path.last().unwrap(), up.0, up.1, 0);
+        AttachThreadInput(own, owner, 0);
+        (hit, moving)
     }
 }
 
@@ -265,10 +301,23 @@ fn main() {
                 let report = uia::report(window as isize, limit).unwrap_or_else(|error| format!("{{\"event\":\"uia\",\"error\":{:?}}}", error.to_string()));
                 say(report);
             }
-            line if line.starts_with("click ") => {
-                let mut place = line[6..].split(' ').filter_map(|n| n.parse().ok());
-                let hit = click(window, place.next().unwrap_or(0), place.next().unwrap_or(0));
-                say(format!("{{\"event\":\"click\",\"hit\":{hit}}}"));
+            line if ["click ", "rclick ", "hover ", "drag "].iter().any(|name| line.starts_with(name)) => {
+                let (name, numbers) = line.split_once(' ').unwrap();
+                let numbers: Vec<i32> = numbers.split(' ').filter_map(|n| n.parse().ok()).collect();
+                let path: Vec<_> = numbers.chunks_exact(2).map(|place| (place[0], place[1])).collect();
+                let button = (name != "hover").then_some(name == "rclick");
+                let (hit, moving) = mouse(window, &path, button);
+                say(format!("{{\"event\":\"{name}\",\"hit\":{hit},\"moving\":{moving}}}"));
+            }
+            line if line.starts_with("size ") => {
+                let numbers: Vec<i32> = line[5..].split(' ').filter_map(|n| n.parse().ok()).collect();
+                unsafe {
+                    match numbers[..] {
+                        [width, height] => { SetWindowPos(window, std::ptr::null_mut(), 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE); }
+                        _ => { ShowWindow(window, SW_MAXIMIZE); }
+                    }
+                }
+                say("{\"event\":\"size\"}".into());
             }
             line if line.starts_with("answer ") => {
                 let mut parts = line[7..].splitn(2, ' ');

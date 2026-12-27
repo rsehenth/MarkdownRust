@@ -240,15 +240,21 @@ impl Script {
 }
 
 /// What a test can know about the window.
-fn state(workspace: &Entity<Workspace>, cx: &AsyncWindowContext) -> String {
+fn state(workspace: &Entity<Workspace>, cx: &mut AsyncWindowContext) -> String {
+    let (drawn, guide) = cx.update(|window, cx| {
+        let view = window.viewport_size();
+        let moved = workspace.read(cx).guide_offset(window);
+        ([window.scale_factor(), view.width.into(), view.height.into()], [moved.x, moved.y].map(f32::from))
+    }).unwrap_or_default();
     let state = workspace.read_with(cx, |this, cx| {
         let tabs = this.tabs.iter().map(|tab| {
             json!({"name": tab.document.name(), "dirty": tab.dirty,
                 "waiting": matches!(tab.body, Body::Waiting), "mode": tab.mode,
-                "caret": tab.caret(cx), "text": tab.text(cx),
+                "caret": tab.caret(cx), "selection": tab.selection(cx), "text": tab.text(cx),
                 "changed": tab.changed_on_disk, "missing": tab.missing.is_some()})
         });
-        json!({"modal": this.modal_name(), "panel": this.shows(Command::Panel), "updates": this.updates_state(),
+        let look = [this.look.interface, this.look.document, this.look.code].map(|theme| &theme.id);
+        json!({"look": look, "guide": guide, "drawn": drawn, "modal": this.modal_name(), "panel": this.shows(Command::Panel), "updates": this.updates_state(),
             "active": this.active, "message": this.message.to_string(),
             "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(),
             "log": this.tab().and_then(|tab| Some(tab.log.as_ref()?.view.visible.len())), "tabs": tabs.collect::<Vec<_>>()})

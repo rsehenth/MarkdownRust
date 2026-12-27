@@ -93,6 +93,8 @@ pub enum Command {
     WrapLines,
     FollowSystem,
     ImportTheme,
+    /// The interface at the size Windows asks for.
+    ResetScale,
     /// Positions in `theme::all()`.
     InterfaceTheme(usize),
     DocumentTheme(Option<usize>),
@@ -122,8 +124,8 @@ pub enum Command {
 
 use Command::*;
 
-/// The shortcuts of Markdown Core 1.3.0 on Windows.
-pub const KEYS: [(&str, Command); 85] = [
+/// The shortcuts of Markdown Core 1.3.0 on Windows, and one of ours for the scale.
+pub const KEYS: [(&str, Command); 86] = [
     ("ctrl-t", NewTab),
     ("ctrl-o", Open),
     ("ctrl-shift-o", OpenFolder),
@@ -168,6 +170,7 @@ pub const KEYS: [(&str, Command); 85] = [
     ("ctrl-8", Tab(7)),
     ("ctrl-9", Tab(8)),
     ("ctrl-0", Tab(9)),
+    ("ctrl-alt-0", ResetScale),
     ("ctrl-tab", NextTab),
     ("ctrl-shift-tab", PreviousTab),
     ("ctrl-pagedown", NextTab),
@@ -297,6 +300,7 @@ impl Command {
             WrapLines => "statusBar.viewWrap",
             FollowSystem => "app.theme.system",
             ImportTheme => "app.theme.import",
+            ResetScale => "app.view.resetScale",
             DocumentTheme(None) => "app.theme.sameInterface",
             CodeTheme(None) => "app.theme.sameDocument",
             Language(None) => "app.view.systemLanguage",
@@ -363,6 +367,7 @@ impl Command {
                 | DocumentTheme(_)
                 | CodeTheme(_)
                 | ImportTheme
+                | ResetScale
                 | Language(_)
                 | FullScreen
                 | Quit
@@ -463,6 +468,7 @@ pub fn palette_commands() -> Vec<Command> {
         FullScreen,
         FollowSystem,
         ImportTheme,
+        ResetScale,
         CopyAll,
         SelectAll,
         Duplicate,
@@ -517,6 +523,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             GoBack => !workspace.nav_back.is_empty(),
             GoForward => !workspace.nav_forward.is_empty(),
             SearchOpenDocuments => !workspace.tabs.is_empty(),
+            ResetScale => settings.scale != 100,
             Mode(_) => tab.is_some(),
             _ => true,
         };
@@ -530,7 +537,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             LineNumbers => settings.line_numbers,
             WrapLines => settings.wrap,
             FollowSystem => settings.follow_system,
-            InterfaceTheme(index) => theme(index) == workspace.look.interface.id,
+            InterfaceTheme(index) => theme(index) == workspace.chosen.interface.id,
             DocumentTheme(index) => index.map(theme) == settings.document_theme.as_deref(),
             CodeTheme(index) => index.map(theme) == settings.code_theme.as_deref(),
             Language(index) => index.map(|i| i18n::LANGUAGES[i].1) == settings.language.as_deref(),
@@ -653,6 +660,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             ),
             item(FocusReading),
             item(FullScreen),
+            item(ResetScale),
             line(),
             themes(
                 "app.theme.interface",

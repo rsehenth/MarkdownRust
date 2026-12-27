@@ -26,12 +26,14 @@ mod panels;
 mod pdf;
 mod print;
 mod quick_insert;
+mod scale;
 mod search;
 mod session;
 mod settings;
 mod spell;
 mod text;
 mod theme;
+mod theme_menu;
 mod update_panel;
 mod updates;
 mod watch;
@@ -198,6 +200,7 @@ fn main() {
                 if guide {
                     this.greet(window, cx);
                 }
+                this.fit_scale(window, cx);
             });
             if let Some(script) = drive {
                 script.run(workspace.clone(), window, cx);

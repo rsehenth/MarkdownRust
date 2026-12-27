@@ -13,7 +13,7 @@ use crate::net::Net;
 use crate::{chrome, code, export, format, media, spell};
 use gpui::{
     AnyElement, App, AppContext, AsyncWindowContext, ClipboardItem, Context, Entity, FocusHandle,
-    Focusable, Keystroke, PathPromptOptions, Pixels, PromptLevel, ScrollHandle, SharedString,
+    Focusable, Keystroke, PathPromptOptions, Pixels, Point, PromptLevel, ScrollHandle, SharedString,
     Subscription, UniformListScrollHandle, WeakEntity, Window, WindowAppearance, point, px,
 };
 use gpui::{
@@ -71,6 +71,8 @@ pub struct Tab {
     /// Document text at the moment `history` was saved, for building a Source edit delta.
     history_text: Option<String>,
     autosave_scheduled: bool,
+    /// The themes and the permissions its visual editor was last given.
+    dressed: Option<(Look, Net)>,
     /// The text to bring to the top once it is laid out.
     go_to: Option<usize>,
     /// Bring the caret into view after the next paint.
@@ -100,6 +102,7 @@ impl Tab {
             history: None,
             history_text: None,
             autosave_scheduled: false,
+            dressed: None,
             go_to: None,
             follow: false,
             reveal: None,
@@ -126,6 +129,14 @@ impl Tab {
             Body::Waiting => 0,
             Body::Live(editor) => editor.read(cx).cursor(),
             Body::Source(editor) => editor.read(cx).cursor(),
+        }
+    }
+
+    pub fn selection(&self, cx: &App) -> std::ops::Range<usize> {
+        match &self.body {
+            Body::Waiting => 0..0,
+            Body::Live(editor) => editor.read(cx).selection(),
+            Body::Source(editor) => editor.read(cx).selected_range(),
         }
     }
 
@@ -240,9 +251,12 @@ pub struct Workspace {
     pub tabs: Vec<Tab>,
     pub active: usize,
     pub settings: Settings,
+    /// The themes on the screen.
     pub look: Look,
-    /// What the pictures on the screen were allowed to load.
-    net: Net,
+    /// The themes of the settings, which a theme seen before it is chosen does not change.
+    pub chosen: Look,
+    pub theme_menu: Option<crate::theme_menu::ThemeMenu>,
+    pub theme_focus: FocusHandle,
     /// The address of the PlantUML server, being written in Preferences.
     pub server: Option<(Entity<input::InputState>, Subscription)>,
     pub profile: Profile,
@@ -256,6 +270,9 @@ pub struct Workspace {
     pub modal: Option<Modal>,
     /// The focus of the open modal, so its keys do not reach the document.
     pub modal_focus: FocusHandle,
+    /// How far the person took the guide from the middle, and where in its header the drag holds it.
+    pub guide_moved: Point<Pixels>,
+    pub guide_grab: Point<Pixels>,
     pub updates: crate::update_panel::Updates,
     pub quick: Option<crate::quick_insert::QuickInsert>,
     pub nav_back: Vec<NavPoint>,
@@ -282,7 +299,7 @@ pub struct Workspace {
     _subscriptions: Vec<Subscription>,
 }
 
-fn is_dark(window: &Window) -> bool {
+pub fn is_dark(window: &Window) -> bool {
     matches!(
         window.appearance(),
         WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -311,6 +328,7 @@ impl Workspace {
         let this = cx.weak_entity();
         let subscriptions = vec![
             cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
+            cx.observe_window_bounds(window, |this, window, cx| this.fit_scale(window, cx)),
             cx.observe_window_activation(window, |this, window, cx| {
                 if window.is_window_active() {
                     let tabs: Vec<_> = this.tabs.iter().map(|tab| tab.id).collect();
@@ -331,7 +349,9 @@ impl Workspace {
             tabs: Vec::new(),
             active: 0,
             look,
-            net: Net::of(&settings),
+            chosen: look,
+            theme_menu: None,
+            theme_focus: cx.focus_handle(),
             server: None,
             session: if profile.is_first() {
                 profile.session()
@@ -348,6 +368,8 @@ impl Workspace {
             find: None,
             modal: None,
             modal_focus: cx.focus_handle(),
+            guide_moved: Point::default(),
+            guide_grab: Point::default(),
             updates: Default::default(),
             quick: None,
             nav_back: Vec::new(),
@@ -504,26 +526,25 @@ impl Workspace {
         });
     }
 
+    /// `was` is what the editor already has; what would not change stays loaded.
     fn style(
         editor: &mut LiveState,
         settings: &Settings,
         look: Look,
         folder: &Path,
+        was: Option<(Look, Net)>,
         cx: &mut Context<LiveState>,
     ) {
         editor.set_markdown_style(look.syntax(settings), cx);
         editor.set_auto_pairs(settings.auto_pairs);
         editor.set_labels(Self::labels(), cx);
         Self::spelling(editor, settings, cx);
-        media::install(
-            editor,
-            folder,
-            look.document.document("text"),
-            look.document.dark,
-            Net::of(settings),
-            cx,
-        );
-        code::install(editor, look, cx);
+        let same_code = was.as_ref().is_some_and(|(old, _)| std::ptr::eq(old.code, look.code));
+        let was = was.map(|(old, net)| (old.document, net));
+        media::install(editor, folder, look.document, Net::of(settings), was, cx);
+        if !same_code {
+            code::install(editor, look, cx);
+        }
     }
 
     fn live(
@@ -533,11 +554,12 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> (Body, Subscription) {
         let (settings, look) = (self.settings.clone(), self.look);
-        let tab = &self.tabs[self.active];
+        let tab = &mut self.tabs[self.active];
         let (id, folder, reading) = (tab.id, tab.folder(), tab.mode == Mode::Reading);
+        tab.dressed = Some((look, Net::of(&settings)));
         let editor = cx.new(|cx| {
             let mut editor = LiveState::new(window, cx).with_text(text);
-            Self::style(&mut editor, &settings, look, &folder, cx);
+            Self::style(&mut editor, &settings, look, &folder, None, cx);
             editor.set_read_only(reading, cx);
             editor
         });
@@ -765,9 +787,21 @@ impl Workspace {
         } else {
             top
         };
+        let selection = tab.selection(cx);
         let text = tab.text(cx);
         self.show_text(text, window, cx);
         self.go_to(place, true, window, cx);
+        if !selection.is_empty() {
+            self.select(selection, cx);
+        }
+    }
+
+    fn select(&mut self, range: std::ops::Range<usize>, cx: &mut Context<Self>) {
+        match self.tab().map(|tab| &tab.body) {
+            Some(Body::Live(editor)) => editor.update(cx, |editor, cx| editor.select(range, cx)),
+            Some(Body::Source(editor)) => editor.update(cx, |editor, cx| editor.set_selected_range(range, cx)),
+            _ => {}
+        }
     }
 
     /// Puts the caret at a place of the text and brings it into view.
@@ -890,21 +924,61 @@ impl Workspace {
         let Some(tab) = self.tab() else {
             return;
         };
-        let headings = &tab.analysis.headings;
-        let Some(target) = headings.get(index) else {
+        let text = tab.text(cx);
+        let Some(range) = text::section(&text, &tab.analysis.headings, index) else {
             return;
         };
-        let text = tab.text(cx);
-        let start = text.floor_char_boundary(target.offset.min(text.len()));
-        let end = headings
-            .iter()
-            .skip(index + 1)
-            .find(|h| h.level <= target.level)
-            .map_or(text.len(), |h| text.floor_char_boundary(h.offset.min(text.len())));
-        let section = text[start..end].trim_end();
-        cx.write_to_clipboard(ClipboardItem::new_string(section.to_owned()));
+        cx.write_to_clipboard(ClipboardItem::new_string(text[range].trim_end().to_owned()));
         self.message = t("navigation.copySectionSuccess");
         cx.notify();
+    }
+
+    /// Whether the text of the shown document can change now.
+    pub fn is_editable(&self) -> bool {
+        self.tab().is_some_and(|tab| matches!(tab.mode, Mode::Editing | Mode::Source))
+    }
+
+    /// Takes a section out of the text, as one step of undo. No file is touched.
+    pub fn remove_section(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab().filter(|_| self.is_editable()) else {
+            return;
+        };
+        // The outline is a moment behind the text, so the place comes from the text itself.
+        let text = tab.text(cx);
+        let headings = analyze(&text, true).headings;
+        let same = |now: &&text::Heading| tab.analysis.headings.get(index).is_some_and(|old| old.text == now.text);
+        let Some((name, range)) = headings.get(index).filter(same).map(|heading| heading.text.clone()).zip(text::section(&text, &headings, index)) else {
+            return;
+        };
+        let (id, revision) = (tab.id, tab.revision);
+        cx.spawn_in(window, async move |this, cx| {
+            let answers = [t("app.outline.removeConfirm"), t("dialog.cancel")];
+            let title = tf("app.outline.removeQuestion", &[("name", &name)]);
+            if ask(&title, Some(&t("app.outline.removeDetail")), &answers, cx).await != 0 {
+                return;
+            }
+            let _ = this.update_in(cx, |this, window, cx| {
+                let same = this.tab().is_some_and(|tab| tab.id == id && tab.revision == revision);
+                if !same || !this.is_editable() {
+                    return;
+                }
+                match this.tab().map(|tab| &tab.body) {
+                    Some(Body::Live(editor)) => editor.update(cx, |editor, cx| {
+                        editor.replace_range(range, "", cx);
+                        cx.emit(EditorEvent::Changed);
+                    }),
+                    Some(Body::Source(editor)) => editor.update(cx, |editor, cx| {
+                        editor.set_selected_range(range, cx);
+                        editor.replace("", window, cx);
+                    }),
+                    _ => return,
+                }
+                this.message = tf("app.outline.removed", &[("name", &name)]);
+                this.focus_editor(window, cx);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     pub fn show_heading(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
@@ -984,6 +1058,10 @@ impl Workspace {
         }
         if key.key == "escape" && self.stop_naming(cx) {
             self.focus_editor(window, cx);
+            return true;
+        }
+        if key.key == "escape" && self.theme_menu.is_some() {
+            self.close_theme_menu(window, cx);
             return true;
         }
         if key.key == "escape" && self.modal.is_some() {
@@ -1579,7 +1657,7 @@ impl Workspace {
             self.show_text(text, window, cx);
         } else if let Some(editor) = tab.live().cloned() {
             let (settings, look, folder) = (self.settings.clone(), self.look, tab.folder());
-            editor.update(cx, |e, cx| Self::style(e, &settings, look, &folder, cx));
+            editor.update(cx, |e, cx| Self::style(e, &settings, look, &folder, None, cx));
         }
     }
 
@@ -1687,7 +1765,9 @@ impl Workspace {
         self.session.maximized = !matches!(bounds, gpui::WindowBounds::Windowed(_));
         let area = bounds.get_bounds();
         let numbers = [area.left(), area.top(), area.size.width, area.size.height];
-        self.session.bounds = Some(numbers.map(f32::from));
+        // The next window opens at the scale of Windows and only then gets its own.
+        let drawn = crate::scale::drawn(window);
+        self.session.bounds = Some(numbers.map(|number| f32::from(number) * drawn));
         let saved = |tab: &&Tab| tab.document.path.is_some();
         let before = self.tabs.iter().take(self.active).filter(saved).count();
         self.session.active = before;
@@ -1725,6 +1805,7 @@ impl Workspace {
         if self.settings.automatic_updates != before.automatic_updates {
             self.schedule_updates(cx);
         }
+        self.fit_scale(window, cx);
         self.save_settings(cx);
     }
 
@@ -1753,29 +1834,27 @@ impl Workspace {
     }
 
     pub fn restyle(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let before = std::mem::replace(&mut self.look, Look::new(&self.settings, is_dark(window)));
-        self.look.apply(cx);
-        let (settings, look) = (self.settings.clone(), self.look);
-        let net = Net::of(&settings);
-        let same = std::ptr::eq(look.document, before.document)
-            && std::ptr::eq(look.code, before.code)
-            && std::mem::replace(&mut self.net, net.clone()) == net;
-        for tab in &self.tabs {
+        self.chosen = Look::new(&self.settings, is_dark(window));
+        self.dress(&self.settings.clone(), false, window, cx);
+    }
+
+    /// Shows these settings; `passing` ones only reach what is on the screen.
+    pub fn dress(&mut self, settings: &Settings, passing: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let look = Look::new(settings, is_dark(window));
+        self.look = look;
+        look.apply(cx);
+        for (index, tab) in self.tabs.iter_mut().enumerate() {
+            if passing && index != self.active {
+                continue;
+            }
+            let folder = tab.folder();
             match &tab.body {
                 Body::Live(editor) => {
-                    let folder = tab.folder();
-                    editor.update(cx, |editor, cx| {
-                        if same {
-                            // Pictures and colored code stay as they are.
-                            editor.set_markdown_style(look.syntax(&settings), cx);
-                            editor.set_auto_pairs(settings.auto_pairs);
-                            editor.set_labels(Self::labels(), cx);
-                            Self::spelling(editor, &settings, cx);
-                        } else {
-                            Self::style(editor, &settings, look, &folder, cx);
-                        }
-                    });
+                    let was = tab.dressed.replace((look, Net::of(settings)));
+                    editor.update(cx, |editor, cx| Self::style(editor, settings, look, &folder, was, cx));
                 }
+                // Its colors come from the interface theme.
+                Body::Source(_) if passing => {}
                 Body::Source(editor) => editor.update(cx, |editor, cx| {
                     editor.set_line_number(settings.line_numbers, window, cx);
                     editor.set_soft_wrap(settings.wrap, window, cx);
@@ -1870,8 +1949,12 @@ impl Workspace {
 
     /// Undo, copy and the like belong to whichever editor is shown.
     fn edit(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
-        let source = matches!(self.tab().map(|tab| &tab.body), Some(Body::Source(_)));
-        self.focus_editor(window, cx);
+        // The folder's name field has the same input actions as the source editor.
+        let naming = self.naming_has_focus(window, cx);
+        let source = naming || matches!(self.tab().map(|tab| &tab.body), Some(Body::Source(_)));
+        if !naming {
+            self.focus_editor(window, cx);
+        }
         let action: Box<dyn gpui::Action> = match (command, source) {
             (Command::Undo, false) => Box::new(zorite_editor::Undo),
             (Command::Redo, false) => Box::new(zorite_editor::Redo),
@@ -1893,6 +1976,7 @@ impl Workspace {
 
     pub fn run(&mut self, run: &Run, window: &mut Window, cx: &mut Context<Self>) {
         let command = run.0;
+        self.close_theme_menu(window, cx);
         if self.modal.is_some()
             && (!command.works_over_document() || (self.guide_is_open() && command.opens_window()))
         {
@@ -1998,39 +2082,15 @@ impl Workspace {
             Command::LineGuides => self.set(window, cx, |s| s.line_guides = !s.line_guides),
             Command::LineNumbers => self.set(window, cx, |s| s.line_numbers = !s.line_numbers),
             Command::WrapLines => self.set(window, cx, |s| s.wrap = !s.wrap),
-            Command::FollowSystem => {
-                let dark = self.look.interface.dark;
-                self.set(window, cx, |settings| {
-                    settings.follow_system = !settings.follow_system;
-                    settings.dark = dark;
-                });
-            }
-            Command::InterfaceTheme(index) => {
-                let Some(theme) = theme::all().get(index) else {
-                    return;
-                };
+            Command::FollowSystem
+            | Command::InterfaceTheme(_)
+            | Command::DocumentTheme(_)
+            | Command::CodeTheme(_) => {
                 let system = is_dark(window);
-                self.set(window, cx, |settings| {
-                    // A theme of the other kind ends following Windows.
-                    settings.follow_system &= theme.dark == system;
-                    settings.dark = theme.dark;
-                    let slot = if theme.dark {
-                        &mut settings.dark_theme
-                    } else {
-                        &mut settings.light_theme
-                    };
-                    *slot = theme.id.clone();
-                });
+                self.set(window, cx, |settings| crate::theme_menu::choose(settings, command, system));
             }
             Command::ImportTheme => self.choose_theme(window, cx),
-            Command::DocumentTheme(index) => {
-                let id = index.map(|index| theme::all()[index].id.clone());
-                self.set(window, cx, |settings| settings.document_theme = id);
-            }
-            Command::CodeTheme(index) => {
-                let id = index.map(|index| theme::all()[index].id.clone());
-                self.set(window, cx, |settings| settings.code_theme = id);
-            }
+            Command::ResetScale => self.set(window, cx, |settings| settings.scale = 100),
             Command::Language(index) => {
                 let code = index.map(|index| i18n::LANGUAGES[index].1.to_owned());
                 self.set(window, cx, |settings| settings.language = code);

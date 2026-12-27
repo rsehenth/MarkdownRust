@@ -1,5 +1,6 @@
 //! Pictures the live preview shows in place of their source: local images, Mermaid and formulas.
 use crate::net::{Net, is_remote};
+use crate::theme::Palette;
 use gpui::{App, AsyncApp, Hsla, Image, ImageFormat, RenderImage, SvgRenderer, WeakEntity};
 use regex::{Captures, Regex};
 use std::cell::RefCell;
@@ -260,14 +261,19 @@ pub fn image(
         .ok()
 }
 
+/// `was` is what the pictures of this editor, in the same folder, were drawn with: those that would come out
+/// the same stay as they are.
 pub fn install(
     editor: &mut EditorState,
     folder: &Path,
-    ink: Hsla,
-    dark: bool,
+    page: &'static Palette,
     net: Net,
+    was: Option<(&'static Palette, Net)>,
     cx: &mut gpui::Context<EditorState>,
 ) {
+    let (ink, dark) = (page.document("text"), page.dark);
+    let same_net = was.as_ref().is_some_and(|(_, old)| *old == net);
+    let old = was.map(|(page, _)| page);
     let cache = || {
         let shelf = Rc::new(Shelf {
             entries: RefCell::default(),
@@ -277,25 +283,30 @@ pub fn install(
         SHELVES.with_borrow_mut(|shelves| shelves.push(Rc::downgrade(&shelf)));
         Cache(shelf)
     };
-    let (images, diagrams, formulas) = (cache(), cache(), cache());
-    let (svg, renderer) = (cx.svg_renderer(), cx.svg_renderer());
-    let folder = folder.to_owned();
-    let picture_net = net.clone();
-    editor.set_block_image_provider(move |source| {
-        let (folder, name, svg) = (folder.clone(), source.to_owned(), svg.clone());
-        let net = picture_net.clone();
-        let picture = move || Some((image(&folder, &name, svg, &net)?, 0., 0.));
-        images.get(source, picture).map(|(image, ..)| image)
-    });
-    editor.set_block_mermaid_provider(move |source| {
-        let (text, renderer, net) = (source.to_owned(), renderer.clone(), net.clone());
-        diagrams.get(source, move || mermaid(&text, renderer, dark, &net))
-    });
-    editor.set_block_math_em(FORMULA_EM);
-    editor.set_block_math_provider(move |source| {
-        let text = source.to_owned();
-        formulas.get(source, move || formula(&text, ink))
-    });
+    if !same_net {
+        let (images, svg, folder, net) = (cache(), cx.svg_renderer(), folder.to_owned(), net.clone());
+        editor.set_block_image_provider(move |source| {
+            let (folder, name, svg) = (folder.clone(), source.to_owned(), svg.clone());
+            let net = net.clone();
+            let picture = move || Some((image(&folder, &name, svg, &net)?, 0., 0.));
+            images.get(source, picture).map(|(image, ..)| image)
+        });
+    }
+    if !same_net || old.is_none_or(|old| old.dark != dark) {
+        let (diagrams, renderer) = (cache(), cx.svg_renderer());
+        editor.set_block_mermaid_provider(move |source| {
+            let (text, renderer, net) = (source.to_owned(), renderer.clone(), net.clone());
+            diagrams.get(source, move || mermaid(&text, renderer, dark, &net))
+        });
+    }
+    if old.is_none_or(|old| old.document("text") != ink) {
+        let formulas = cache();
+        editor.set_block_math_em(FORMULA_EM);
+        editor.set_block_math_provider(move |source| {
+            let text = source.to_owned();
+            formulas.get(source, move || formula(&text, ink))
+        });
+    }
 }
 
 #[cfg(test)]

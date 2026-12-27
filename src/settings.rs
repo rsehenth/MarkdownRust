@@ -112,6 +112,8 @@ pub struct Settings {
     pub outline: bool,
     pub panel: bool,
     pub outline_width: f32,
+    /// Percent of the size Windows asks for, for the whole interface.
+    pub scale: u32,
     pub auto_save: bool,
     /// Seconds to wait after the last edit before auto-saving.
     pub auto_save_delay: u32,
@@ -164,6 +166,7 @@ impl Default for Settings {
             outline: true,
             panel: false,
             outline_width: 260.,
+            scale: 100,
             auto_save: false,
             auto_save_delay: 5,
             auto_log_analysis: true,
@@ -233,6 +236,7 @@ impl Settings {
             values.code_size = within(values.code_size, 12., 28., own.code_size);
         }
         self.outline_width = within(self.outline_width, 180., 480., 260.);
+        self.scale = self.sane_scale();
         self.auto_save_delay = self.auto_save_delay.clamp(1, 120);
         self.export = self.export.sane();
         if crate::net::valid_server(&self.plantuml_server).is_none() {

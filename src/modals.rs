@@ -1,5 +1,7 @@
 //! Native overlays: Command Palette, Search in Open Documents, Bookmarks, and Preferences.
-use crate::chrome::{icon, icon_button, theme_menu};
+use crate::chrome::{icon, icon_button};
+use crate::scale::SCALES;
+use crate::theme_menu::Part;
 use crate::commands::{self, Command, Run};
 use crate::document::Document;
 use crate::find::{SearchOptions, compile_matcher, find_ranges};
@@ -11,9 +13,10 @@ use crate::settings::{LAYOUTS, presets};
 use crate::spell;
 use crate::workspace::Workspace;
 use gpui::{
-    AnyElement, AppContext, Context, Entity, Focusable, FontWeight, InteractiveElement,
-    IntoElement, MouseButton, ParentElement, Role, SharedString, StatefulInteractiveElement,
-    Styled, Subscription, Window, WindowControlArea, div, prelude::FluentBuilder, px,
+    AnyElement, AppContext, Context, DragMoveEvent, Entity, Focusable, FontWeight,
+    InteractiveElement, IntoElement, MouseButton, ParentElement, Pixels, Point, Role, SharedString,
+    Size, StatefulInteractiveElement, Styled, Subscription, Window, WindowControlArea, div, point,
+    prelude::FluentBuilder, px,
 };
 use gpui_component::button::Button;
 use gpui_component::input::{Input, InputEvent, InputState};
@@ -114,7 +117,26 @@ pub fn setting_row(
         .child(control)
 }
 
+/// Marks the drag of the guide by its header.
+pub struct MoveGuide;
+
+const GUIDE_WIDTH: Pixels = px(900.);
+const GUIDE_TOP: Pixels = px(44.);
+const MODAL_MARGIN: Pixels = px(16.);
+
+/// Keep the whole width visible and leave room for the header, scrolling body and footer.
+fn guide_place(moved: Point<Pixels>, view: Size<Pixels>) -> Point<Pixels> {
+    let aside = ((view.width - GUIDE_WIDTH) / 2. - MODAL_MARGIN).max(px(0.));
+    let up = TITLE_BAR_HEIGHT - GUIDE_TOP;
+    let down = (view.height - GUIDE_TOP - MODAL_MARGIN - px(260.)).max(up);
+    point(moved.x.clamp(-aside, aside), moved.y.clamp(up, down))
+}
+
 impl Workspace {
+    pub fn guide_offset(&self, window: &Window) -> Point<Pixels> {
+        guide_place(self.guide_moved, window.viewport_size())
+    }
+
     pub fn close_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.guide_seen();
         if self.modal.take().is_some() {
@@ -358,7 +380,7 @@ impl Workspace {
             Modal::Palette(state) => self.render_palette(state, cx),
             Modal::OpenSearch(state) => self.render_open_search(state, cx),
             Modal::Bookmarks => self.render_bookmarks(cx),
-            Modal::Preferences(tab) => self.render_preferences(*tab, cx),
+            Modal::Preferences(tab) => self.render_preferences(*tab, window, cx),
             Modal::About(close) => self.render_about(close, cx),
             Modal::Export(state) => self.render_export(state, cx),
             Modal::Compare(state) => self.render_comparison(state, cx),
@@ -366,10 +388,14 @@ impl Workspace {
             Modal::News(done) => self.render_news(done, cx),
         };
         let guide = self.guide_is_open();
+        let moved = matches!(modal, Modal::Welcome(..)).then(|| self.guide_offset(window));
         // The guide has more to show, so it may use the whole height.
         let (top, tallest) = match guide {
-            true => (px(44.), (window.viewport_size().height - px(56.)).min(px(760.))),
-            false => (px(56.), px(620.)),
+            true => {
+                let available = window.viewport_size().height - GUIDE_TOP - moved.unwrap_or_default().y - MODAL_MARGIN;
+                (GUIDE_TOP, available.min(px(760.)))
+            }
+            false => (px(56.), (window.viewport_size().height - px(68.)).min(px(620.))),
         };
         // Everything behind goes dark, but the window still moves and closes: only its own buttons,
         // at the right of the title bar, stay within reach.
@@ -383,6 +409,13 @@ impl Workspace {
             .h(TITLE_BAR_HEIGHT)
             .occlude()
             .window_control_area(WindowControlArea::Drag);
+        let widest = match modal {
+            Modal::Preferences(_) | Modal::Compare(_) => px(820.),
+            Modal::Welcome(..) => GUIDE_WIDTH,
+            Modal::News(_) => px(560.),
+            Modal::About(_) => px(480.),
+            _ => px(620.),
+        };
         let backdrop = div()
             .id("modal-backdrop")
             .absolute()
@@ -410,27 +443,38 @@ impl Workspace {
                     .focus_trap("modal", &self.modal_focus)
                     .role(Role::Dialog)
                     .w_full()
-                    .max_w(match modal {
-                        Modal::Preferences(_) | Modal::Compare(_) => px(820.),
-                        Modal::Welcome(..) => px(900.),
-                        Modal::News(_) => px(560.),
-                        Modal::About(_) => px(480.),
-                        _ => px(620.),
-                    })
+                    .max_w(widest)
                     .max_h(tallest)
-                    // The buttons of the guide stay in sight and what is above them scrolls.
-                    .when(guide, |card| card.flex().flex_col())
+                    .when_some(moved, |card, moved| card.relative().left(moved.x).top(moved.y))
                     .bg(colors.popover)
                     .text_color(colors.popover_foreground)
                     .border_1()
                     .border_color(colors.border)
                     .rounded_lg()
                     .shadow_xl()
-                    .overflow_hidden()
+                    .map(|card| match modal {
+                        // Their buttons stay in sight and what is between them scrolls.
+                        Modal::Welcome(..) | Modal::News(_) | Modal::Preferences(_) => {
+                            card.flex().flex_col().overflow_hidden()
+                        }
+                        _ => card.overflow_y_scroll(),
+                    })
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .child(card),
             );
-        let all = div().absolute().inset_0().child(shade).child(grip).child(backdrop);
+        let all = div()
+            .absolute()
+            .inset_0()
+            .on_drag_move(cx.listener(move |this, event: &DragMoveEvent<MoveGuide>, window, cx| {
+                let moved = guide_place(event.event.position - this.guide_grab, window.viewport_size());
+                if moved != this.guide_moved {
+                    this.guide_moved = moved;
+                    cx.notify();
+                }
+            }))
+            .child(shade)
+            .child(grip)
+            .child(backdrop);
         Some(all.into_any_element())
     }
 
@@ -746,7 +790,7 @@ impl Workspace {
             .into_any_element()
     }
 
-    fn render_preferences(&self, active_tab: PrefsTab, cx: &mut Context<Self>) -> AnyElement {
+    fn render_preferences(&self, active_tab: PrefsTab, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
         let cats: [(PrefsTab, &str, &str); 9] = [
             (PrefsTab::General, "settings", "preferences.categories.general"),
@@ -760,8 +804,10 @@ impl Workspace {
             (PrefsTab::Shortcuts, "keyboard", "preferences.categories.keybindings"),
         ];
         let nav = v_flex()
-            .w(px(196.))
+            .id("prefs-nav")
+            .w(px(if window.viewport_size().width < px(480.) { 120. } else { 196. }))
             .h_full()
+            .overflow_y_scroll()
             .flex_shrink_0()
             .p_2()
             .gap_0p5()
@@ -779,6 +825,7 @@ impl Workspace {
                     .focus_visible(|r| r.bg(colors.accent))
                     .w_full()
                     .h(px(32.))
+                    .flex_shrink_0()
                     .px_2p5()
                     .gap_2()
                     .rounded_md()
@@ -798,11 +845,13 @@ impl Workspace {
         let content = self.render_prefs_body(active_tab, cx);
         v_flex()
             .h(px(520.))
+            .min_h_0()
             .child(
                 h_flex()
                     .h(px(44.))
                     .flex_shrink_0()
                     .px_4()
+                    .gap_2()
                     .border_b_1()
                     .border_color(colors.border)
                     .child(
@@ -812,6 +861,13 @@ impl Workspace {
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(t("preferences.title")),
                     )
+                    .when(self.settings.scale != 100, |header| header.child(
+                        icon_button("pref-scale-reset", "rotate-ccw", Command::ResetScale.label())
+                            .tooltip_with_action(Command::ResetScale.label(), &Run(Command::ResetScale), None)
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.run(&Run(Command::ResetScale), window, cx)
+                            })),
+                    ))
                     .child(
                         icon_button("prefs-close", "x", t("dialog.close"))
                             .on_click(cx.listener(|this, _, window, cx| this.close_modal(window, cx))),
@@ -877,6 +933,23 @@ impl Workspace {
                         }
                         m
                     });
+                let (this, used) = (cx.weak_entity(), settings.scale);
+                let scales = Button::new("pref-scale")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(format!("{used}%"))
+                    .dropdown_menu(move |menu, _, _| {
+                        SCALES.into_iter().fold(menu, |menu, scale| {
+                            let this = this.clone();
+                            let item = PopupMenuItem::new(format!("{scale}%")).checked(scale == used);
+                            menu.item(item.on_click(move |_, window, cx| {
+                                let _ = this.update(cx, |this, cx| {
+                                    this.set(window, cx, |settings| settings.scale = scale);
+                                });
+                            }))
+                        })
+                    });
                 let clear_recent = Button::new("pref-clear-recent")
                     .outline()
                     .small()
@@ -892,6 +965,11 @@ impl Workspace {
                         t("app.view.language"),
                         Some(t("app.prefs.languageDesc")),
                         lang_btn.into_any_element(),
+                    ))
+                    .child(row(
+                        t("app.prefs.scale"),
+                        Some(t("app.prefs.scaleDesc")),
+                        scales.into_any_element(),
                     ))
                     .child(row(
                         t("menu.file.openRecent"),
@@ -1043,9 +1121,6 @@ impl Workspace {
                     .into_any_element()
             }
             PrefsTab::Theme => {
-                let (ui_id, follow) = (self.look.interface.id.clone(), settings.follow_system);
-                let doc_cur = settings.document_theme.clone();
-                let code_cur = settings.code_theme.clone();
                 let own = Self::own_themes().enumerate().map(|(index, (id, name))| {
                     let label = tf("app.theme.remove", &[("name", &name)]);
                     let forget = crate::chrome::mini_button(("forget-theme", index), "x", label);
@@ -1053,61 +1128,19 @@ impl Workspace {
                     h_flex().gap_1().pl_2().rounded_md().bg(colors.muted).text_sm().child(name).child(forget)
                 });
                 let own: Vec<_> = own.collect();
-                let ui_btn = Button::new("pref-ui-theme")
-                    .outline()
-                    .small()
-                    .dropdown_caret(true)
-                    .label(self.look.interface.name.clone())
-                    .dropdown_menu(move |menu, _, _| {
-                        theme_menu(
-                            menu,
-                            Command::FollowSystem,
-                            follow,
-                            Some(&ui_id),
-                            false,
-                            Command::InterfaceTheme,
-                        )
-                    });
-                let doc_label = if doc_cur.is_some() {
-                    SharedString::from(self.look.document.name.clone())
-                } else {
-                    t("app.theme.sameInterface")
+                let list = |id, label: SharedString, part, cx: &mut Context<Self>| {
+                    let button = Button::new(id).outline().small().dropdown_caret(true).label(label);
+                    self.theme_control(id, button, part, cx).into_any_element()
                 };
-                let doc_btn = Button::new("pref-doc-theme")
-                    .outline()
-                    .small()
-                    .dropdown_caret(true)
-                    .label(doc_label)
-                    .dropdown_menu(move |menu, _, _| {
-                        theme_menu(
-                            menu,
-                            Command::DocumentTheme(None),
-                            doc_cur.is_none(),
-                            doc_cur.as_deref(),
-                            false,
-                            |i| Command::DocumentTheme(Some(i)),
-                        )
-                    });
-                let code_label = if code_cur.is_some() {
-                    SharedString::from(self.look.code.name.clone())
-                } else {
-                    t("app.theme.sameDocument")
+                let named = |own: &Option<String>, name: &str, same| match own {
+                    Some(_) => SharedString::from(name.to_owned()),
+                    None => t(same),
                 };
-                let code_btn = Button::new("pref-code-theme")
-                    .outline()
-                    .small()
-                    .dropdown_caret(true)
-                    .label(code_label)
-                    .dropdown_menu(move |menu, _, _| {
-                        theme_menu(
-                            menu,
-                            Command::CodeTheme(None),
-                            code_cur.is_none(),
-                            code_cur.as_deref(),
-                            true,
-                            |i| Command::CodeTheme(Some(i)),
-                        )
-                    });
+                let ui_btn = list("pref-ui-theme", self.chosen.interface.name.clone().into(), Part::Interface, cx);
+                let doc_label = named(&settings.document_theme, &self.chosen.document.name, "app.theme.sameInterface");
+                let doc_btn = list("pref-doc-theme", doc_label, Part::Document, cx);
+                let code_label = named(&settings.code_theme, &self.chosen.code.name, "app.theme.sameDocument");
+                let code_btn = list("pref-code-theme", code_label, Part::Code, cx);
                 v_flex()
                     .gap_1()
                     .child(section_title(t("preferences.categories.appearance")))
@@ -1123,9 +1156,9 @@ impl Workspace {
                             }))
                             .into_any_element(),
                     ))
-                    .child(row(t("app.theme.interface"), None, ui_btn.into_any_element()))
-                    .child(row(t("app.theme.document"), None, doc_btn.into_any_element()))
-                    .child(row(t("app.theme.code"), None, code_btn.into_any_element()))
+                    .child(row(t("app.theme.interface"), None, ui_btn))
+                    .child(row(t("app.theme.document"), None, doc_btn))
+                    .child(row(t("app.theme.code"), None, code_btn))
                     .child(row(
                         t("app.theme.own"),
                         Some(t("app.theme.ownDesc")),
