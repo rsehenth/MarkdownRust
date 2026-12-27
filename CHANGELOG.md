@@ -10,7 +10,8 @@
 
 ### Release status
 
-- Local candidate. Windows installation, removal and default-app changes still need an isolated Windows run.
+- The owner tested installation, removal, the portable copies and file associations on Windows 11. See the [0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).
+- The packages carry the license texts of every dependency and of the code and fonts embedded in them.
 - Production updates remain disabled until the Markdown Rust signing identity is approved.
 
 ## 0.5.2 · Internal homologation

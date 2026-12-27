@@ -61,9 +61,23 @@ The news are in `assets/news.json`, by version and language. A version without a
 
 ## Decisions of the owner before production
 
-1. **The signing key.** Who makes it, where the private half is kept, and how it is replaced if lost. Only the public half enters the program. The key of Markdown Core must not be reused.
-2. **The names.** `com.markdownrust.app`, the repository and the file names above are proposals. Changing them after the first release breaks the updates of who already has it.
-3. **Releases.** The repository is public and has no release. The first version with a key cannot update anyone: it has to be installed by hand.
+This is the proposed identity. It takes effect only when the owner approves it.
+
+| Item | Proposal |
+| --- | --- |
+| Key | A new ECDSA P-256 key, used only for the update manifests of Markdown Rust. The key of Markdown Core is not reused |
+| Product | `com.markdownrust.app` |
+| Repository | `rsehenth/MarkdownRust` |
+| Files | The names in [Format of a release](#format-of-a-release-proposed) |
+| Public fingerprint | SHA-256 of the public key in SPKI DER. The owner records it when the key is made |
+| Custody | The owner alone keeps the encrypted private key and its passphrase, outside the checkout, with a protected backup in another place |
+| Loss or theft of the key | A new key and a version installed by hand. No client accepts two keys today |
+
+Changing the product, the repository or the file names after the first release breaks the updates of who already has it.
+
+**When to put the key in.** The recommendation is before the 0.5.3 Preview. A Preview without a key can never update itself, so every person who installs it has to install a later version by hand. A Preview with the key can receive the next stable release.
+
+**Preview on GitHub.** Mark the release of 0.5.3 as a pre-release. The updater ignores pre-releases, so a second Preview would not be offered either. Only a release without that mark reaches the updater.
 
 ## Packaging status
 
@@ -74,6 +88,7 @@ The packages have no Authenticode signature. Windows may show a SmartScreen warn
 ## Owner custody and production signing
 
 Generate a dedicated P-256 key only after approving the identity and its recovery plan. Use a private storage location outside the checkout and release folders. Keep a protected backup under the same custody. The commands below are for the owner to run locally with OpenSSL and PowerShell. Use a new path for the key and enter its passphrase at the local prompt.
+Git for Windows includes OpenSSL. If PowerShell does not find it, run `Set-Alias openssl 'C:\Program Files\Git\usr\bin\openssl.exe'` first.
 
 ```powershell
 $privateKey = 'X:\OwnerVault\MarkdownRust-P256.pem'
@@ -88,7 +103,7 @@ if ($LASTEXITCODE) { throw 'Public key export failed' }
 Get-FileHash -Algorithm SHA256 -LiteralPath $publicDer
 ```
 
-Review the public SPKI and fingerprint. Approve the public key before embedding its Base64 value in `PUBLIC_KEY` in `src/updates.rs`. Rebuild the exact approved commit with that public key and regenerate the manifest using the rebuilt packages. Retain the package hashes, source commit, public fingerprint and manifest bytes for approval. The first build with the key requires a manual installation.
+Review the public SPKI and fingerprint. Approve the public key before embedding its Base64 value in `PUBLIC_KEY` in `src/updates.rs`. Commit that change, then make the [definitive build](#definitive-build). Retain the package hashes, source commit, public fingerprint and manifest bytes for approval. The first build with the key requires a manual installation.
 
 After approving those files, the owner signs the exact manifest bytes. Use the fingerprint verified independently at key enrollment.
 
@@ -110,3 +125,21 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $manifest, $signature
 ```
 
 Keep the private key and passphrase in owner custody. A signing handoff needs the public SPKI, its fingerprint and the detached signature. The release uses the stable tag and exact manifest asset names listed above. Recompute the final checksum file after adding the signature. On release day, verify what GitHub serves against the approved bytes. Rotation after key loss requires a manual installation with a new trusted public key unless clients already trust a replacement.
+
+## Definitive build
+
+Every step uses one commit. A change of source, notes or key after the approval starts again from step 1.
+
+1. Commit the approved public key, the release notes and the documents. The checkout must be clean.
+2. Build and package with the `release` profile, in a new folder:
+
+   ```powershell
+   .\tools\build-windows.ps1
+   .\tools\package-windows.ps1 -App .\target\x86_64-pc-windows-msvc\release\markdown-rust.exe -MakeNsis 'C:\Tools\nsis-3.11\makensis.exe' -Output .\results\<new folder>
+   ```
+
+3. Run the checks on the packaged portable EXE (`MR_EXE`), and compare its hash with the EXE inside the ZIP.
+4. The owner reviews `BUILD.txt`, `SHA256SUMS.txt`, the manifest and the notes, and installs that Setup once. The test of an earlier build does not count for this one.
+5. The owner signs the approved manifest with the commands above, and the verification passes.
+6. After an explicit approval to publish: annotated tag `vX.Y.Z` on the commit of `BUILD.txt`, push without force, and a draft release with the files of the approved folder.
+7. Download the draft's files and compare them with the approved hashes. Then publish.

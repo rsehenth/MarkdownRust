@@ -10,7 +10,7 @@ Reference: Markdown Core 1.3.0. The state of every feature is in the [parity mat
 | 3. Logs, search and navigation | Log Analysis with filters, search and export of the result; colors for logs and reports; whole word and regular expression; search in open documents; bookmarks, back and forward; copy and fold sections; language detection; command palette; preferences window; automatic saving; undo history across mode switch; WCAG AA contrast; PowerShell and VB colors | Approved 2026-12-26: [results](docs/STAGE-03.md) |
 | 4. Editor parity | Automatic pairs; quick insert (`/` and `@`); native SVG rendering for `flowchart.js`, `js-sequence` and inline `Vega-Lite` subset; safe inline HTML subset (`<kbd>`, `<sub>`, `<sup>`, `<b>`, `<i>`, `<s>`, `<del>`, `<code>`, `<mark>`, `<br/>`, `<details>`, `<summary>`, comments); `^sup^`/`~sub~`; viewport-only screen-reader tree with real Link/CheckBox roles and table row/col indices | Approved 2026-12-27, after corrections: [results](docs/STAGE-04.md) |
 | **5. Output and folders** | PDF, print and HTML options; HTML and Pandoc export, Pandoc import; spelling; folders, search in files; watching and comparison; import of the colors of CSS themes; pictures from the web and PlantUML by choice; the About window | **Waiting for the owner**. [Stage 5 results](docs/STAGE-05.md), [0.5.1 update work](docs/UPDATE-0.5.1.md), [0.5.2 homologation fixes](docs/HOMOLOGATION-0.5.2.md) |
-| 6. Windows package | Installer, portable, associations and icons, import of 1.x data, several windows, signing key and first signed release for the updater | Packaging subset prepared at the owner's request. [Windows setup and association qualification](docs/WINDOWS-PACKAGE.md) is pending. Other items are waiting. |
+| 6. Windows package | Installer, portable, associations and icons, import of 1.x data, several windows, signing key and first signed release for the updater | Packaging subset prepared at the owner's request. The owner tested setup, removal, portable copies and file types on another computer: [0.5.3 homologation](docs/HOMOLOGATION-0.5.3.md). The signing key and the first release are pending. Other items are waiting. |
 | 7. Preview | Use beside 1.3.0 and corrections | Waiting |
 
 ## Changed in stage 2
@@ -25,7 +25,7 @@ Stage 3 completed the priority items carried over from stage 2 alongside the sta
 
 ## Changed in 0.5.1
 
-On 2026-12-27 the owner asked for the updater before the Windows package. The program side came forward from stage 6: checking, verification, download and hand-over, tried only with invented releases. The installer, the portable package, the signing key and the first release stay in stage 6: [docs/UPDATES.md](docs/UPDATES.md).
+On 2026-12-27 the owner asked for the updater before the Windows package. The program side came forward from stage 6: checking, verification, download and hand-over, tried only with invented releases. The signing key and the first release stay in stage 6: [docs/UPDATES.md](docs/UPDATES.md).
 
 ## Changed in 0.5.2
 
@@ -44,7 +44,7 @@ The Stage 5 homologation build adds a draggable Welcome Board, live theme previe
 | Folder tree | Open, new, rename, Recycle Bin, sort, watch | Copy, cut, paste and drag inside the tree; the list of open files; show the current file in the tree | After 5 |
 | Spelling | The checker of Windows on the page, in one language at a time | Source mode; guessing the language of each document | After 5 |
 | Pandoc | Export to 9 formats and import, when Pandoc is installed | Pictures inside an imported document; the options of 1.3.0 for each format | After 5 |
-| Updates | The page in Preferences, off because no signing key exists. Everything else was tried with a test key and a server on this computer | The key, the installer, the portable package and a published release; decisions in [docs/UPDATES.md](docs/UPDATES.md) | 6 |
+| Updates | The page in Preferences, off because no signing key exists. Everything else was tried with a test key and a server on this computer | The key and a published release; decisions in [docs/UPDATES.md](docs/UPDATES.md) | 6 |
 | Printing | Through the dialog of Windows, with the options of the PDF | A trial on a real printer | 7 |
 
 "After 5" has no stage yet: stage 6 is the Windows package. The owner decides whether these enter a new stage before the preview (stage 7) or are dropped.

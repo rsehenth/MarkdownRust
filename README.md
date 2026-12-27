@@ -34,7 +34,7 @@ See the [Windows package guide](docs/WINDOWS-PACKAGE.md) for the candidate insta
 - UTF-32 is unsupported. The editor preserves the encoding, BOM and uniform LF or CRLF in supported files when it can write them safely. A file with mixed endings is normalized on save. See the [parity matrix](docs/PARITY.md) for document handling.
 - On the page, raw HTML and Vega-Lite are supported in subsets. PlantUML requires an optional server. Remote images are off by default.
 - The CSS importer converts colors to native themes. CSS layouts, fonts and spacing do not carry over.
-- Live screen reader checks, complete parity and the Windows setup lifecycle are pending. See the [roadmap](ROADMAP.md) for their current status.
+- Live screen reader checks, complete parity and a real update between two versions are pending. See the [roadmap](ROADMAP.md) for their current status.
 
 ## Build and check
 

@@ -15,8 +15,8 @@ Markdown Rust is a native Markdown editor for Windows x64. This candidate brings
 
 ### Preview limits
 
-- Setup, removal and Windows default-app confirmation await isolated Windows qualification. The updater remains disabled in this build.
+- The updater remains disabled in this build. A later version must be installed by hand.
 - UTF-32 is unsupported. Files with mixed line endings are normalized when saved.
 - Raw HTML and Vega-Lite are supported in subsets. PlantUML requires an optional server.
 
-See [the Windows package guide](WINDOWS-PACKAGE.md) and [the feature parity matrix](PARITY.md).
+See [the Windows package guide](https://github.com/rsehenth/MarkdownRust/blob/v0.5.3/docs/WINDOWS-PACKAGE.md) and [the feature parity matrix](https://github.com/rsehenth/MarkdownRust/blob/v0.5.3/docs/PARITY.md).

@@ -1,6 +1,10 @@
 # Third-party notices
 
-This program is not distributed yet. `THIRD_PARTY_CRATES.txt` lists every crate compiled into the Windows x64 program, with its license and source. `node tools/licenses.mjs --write` refreshes it. A published program must also carry the complete license texts.
+`THIRD_PARTY_CRATES.txt` lists every crate compiled into the Windows x64 program, with its license and source. `node tools/licenses.mjs --write` refreshes it. The packages carry the complete texts in `THIRD_PARTY_LICENSES.zip`, including those of the code, fonts and color profiles embedded in a crate. `licenses/` has the texts that a crate does not ship, taken from its repository at the commit it was published from. `licenses/SOURCES.txt` says which is which, and packaging stops when a crate has no text.
+
+`glidesort` and `mac` offer MIT or Apache-2.0 without a license file in their repositories. Markdown Rust uses them under Apache-2.0, with the standard text. The text of `seahash` comes from the main branch, because the published commit has none.
+
+`cssparser`, `cssparser-macros`, `dtoa-short` and `option-ext` are under MPL-2.0 and used unchanged. `krilla` says that one of its methods is adapted from `resvg` when it was under MPL-2.0. Their source is at the addresses in `THIRD_PARTY_CRATES.txt` and at `https://crates.io/crates/<name>/<version>`.
 
 | Work                                                                                         | Used for                                                             | License           |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------- |
@@ -17,7 +21,7 @@ This program is not distributed yet. `THIRD_PARTY_CRATES.txt` lists every crate 
 | [Open Sans 3.000](https://github.com/googlefonts/opensans), The Open Sans Project Authors | Document font; license in `assets/fonts/` | OFL-1.1 |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/), Bitstream and the DejaVu authors | Code font; license in `assets/fonts/` | Bitstream Vera and public domain |
 | [Lucide](https://lucide.dev), through `gpui-kit-assets` | Interface icons | ISC |
-| [syntect](https://github.com/trishume/syntect) and [two-face](https://github.com/CosmicHorrorDev/two-face) | Code colors and grammars; two-face lists the license of each grammar | MIT, and MIT or Apache-2.0 |
+| [syntect](https://github.com/trishume/syntect) and [two-face](https://github.com/CosmicHorrorDev/two-face) | Code colors and grammars; the license of each grammar is in `licenses/two-face-4f766bcb/` | MIT, and MIT or Apache-2.0 |
 | [encoding_rs](https://github.com/hsivonen/encoding_rs) and [chardetng](https://github.com/hsivonen/chardetng), Mozilla and Henri Sivonen | Reading and detecting encodings | Apache-2.0 or MIT, encoding_rs also BSD-3-Clause |
 | [notify](https://github.com/notify-rs/notify) | Told by Windows when a folder changes | CC0-1.0 |
 | [ignore](https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore), Andrew Gallant | Search in folders, respecting `.gitignore` | Unlicense or MIT |

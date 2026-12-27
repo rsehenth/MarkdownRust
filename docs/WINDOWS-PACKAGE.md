@@ -23,6 +23,8 @@ The output includes a build record, SHA-256 checksums and an unsigned canonical 
 
 ## Isolated verification
 
+The owner confirmed part of this list on another computer: see the [0.5.3 homologation](HOMOLOGATION-0.5.3.md).
+
 Run setup in a disposable x64 Windows VM or Windows Sandbox with a read-only package mapping. Use a fresh snapshot for each scenario.
 
 1. Choose each Setup language and confirm that Setup and the first Welcome Board match. Change the app's language in Preferences. Reinstall with a different Setup language and confirm that Preferences keeps its choice.
