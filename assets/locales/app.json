@@ -1,0 +1,412 @@
+{
+ "untitled": {
+  "en": "Untitled",
+  "pt": "Sem título",
+  "es": "Sin título"
+ },
+ "file.recentEmpty": {
+  "en": "No recent files",
+  "pt": "Nenhum arquivo recente",
+  "es": "No hay archivos recientes"
+ },
+ "edit.copyMarkdown": {
+  "en": "Copy as Markdown",
+  "pt": "Copiar como Markdown",
+  "es": "Copiar como Markdown"
+ },
+ "view.outline": {
+  "en": "Table of contents",
+  "pt": "Sumário",
+  "es": "Tabla de contenido"
+ },
+ "view.guides": {
+  "en": "Line guides",
+  "pt": "Linhas de guia",
+  "es": "Líneas de guía"
+ },
+ "view.layout": {
+  "en": "Layout",
+  "pt": "Layout",
+  "es": "Diseño"
+ },
+ "view.focus": {
+  "en": "Focus reading",
+  "pt": "Leitura focada",
+  "es": "Lectura enfocada"
+ },
+ "view.fullScreen": {
+  "en": "Full screen",
+  "pt": "Tela cheia",
+  "es": "Pantalla completa"
+ },
+ "view.language": {
+  "en": "Language",
+  "pt": "Idioma",
+  "es": "Idioma"
+ },
+ "view.systemLanguage": {
+  "en": "Same as Windows",
+  "pt": "Igual ao Windows",
+  "es": "Igual que Windows"
+ },
+ "theme.interface": {
+  "en": "Interface theme",
+  "pt": "Tema da interface",
+  "es": "Tema de la interfaz"
+ },
+ "theme.document": {
+  "en": "Document theme",
+  "pt": "Tema do documento",
+  "es": "Tema del documento"
+ },
+ "theme.code": {
+  "en": "Code theme",
+  "pt": "Tema do código",
+  "es": "Tema del código"
+ },
+ "theme.system": {
+  "en": "Follow Windows light and dark mode",
+  "pt": "Acompanhar o modo claro e escuro do Windows",
+  "es": "Seguir el modo claro y oscuro de Windows"
+ },
+ "theme.sameInterface": {
+  "en": "Same as the interface",
+  "pt": "Igual ao da interface",
+  "es": "Igual que la interfaz"
+ },
+ "theme.sameDocument": {
+  "en": "Same as the document",
+  "pt": "Igual ao do documento",
+  "es": "Igual que el documento"
+ },
+ "insert.text": {
+  "en": "Text style",
+  "pt": "Estilo do texto",
+  "es": "Estilo del texto"
+ },
+ "insert.heading": {
+  "en": "Heading",
+  "pt": "Título",
+  "es": "Encabezado"
+ },
+ "insert.list": {
+  "en": "List",
+  "pt": "Lista",
+  "es": "Lista"
+ },
+ "insert.alertNote": {
+  "en": "Note",
+  "pt": "Observação",
+  "es": "Nota"
+ },
+ "insert.alertTip": {
+  "en": "Tip",
+  "pt": "Dica",
+  "es": "Consejo"
+ },
+ "insert.alertImportant": {
+  "en": "Important",
+  "pt": "Importante",
+  "es": "Importante"
+ },
+ "insert.alertWarning": {
+  "en": "Warning",
+  "pt": "Aviso",
+  "es": "Advertencia"
+ },
+ "insert.alertCaution": {
+  "en": "Caution",
+  "pt": "Cuidado",
+  "es": "Precaución"
+ },
+ "insert.image": {
+  "en": "Image…",
+  "pt": "Imagem…",
+  "es": "Imagen…"
+ },
+ "insert.column": {
+  "en": "Column",
+  "pt": "Coluna",
+  "es": "Columna"
+ },
+ "panel.font": {
+  "en": "Font",
+  "pt": "Fonte",
+  "es": "Fuente"
+ },
+ "panel.size": {
+  "en": "Text size (px)",
+  "pt": "Tamanho do texto (px)",
+  "es": "Tamaño del texto (px)"
+ },
+ "panel.lineHeight": {
+  "en": "Line spacing",
+  "pt": "Espaçamento entre linhas",
+  "es": "Espacio entre líneas"
+ },
+ "panel.width": {
+  "en": "Text width (px)",
+  "pt": "Largura do texto (px)",
+  "es": "Ancho del texto (px)"
+ },
+ "panel.codeSize": {
+  "en": "Code size (px)",
+  "pt": "Tamanho do código (px)",
+  "es": "Tamaño del código (px)"
+ },
+ "panel.less": {
+  "en": "Decrease {name}",
+  "pt": "Diminuir {name}",
+  "es": "Disminuir {name}"
+ },
+ "panel.more": {
+  "en": "Increase {name}",
+  "pt": "Aumentar {name}",
+  "es": "Aumentar {name}"
+ },
+ "tabs.close": {
+  "en": "Close {name}",
+  "pt": "Fechar {name}",
+  "es": "Cerrar {name}"
+ },
+ "tabs.unsaved": {
+  "en": "{name}, unsaved changes",
+  "pt": "{name}, alterações não salvas",
+  "es": "{name}, cambios sin guardar"
+ },
+ "status.words": {
+  "en": "Words: {count}",
+  "pt": "Palavras: {count}",
+  "es": "Palabras: {count}"
+ },
+ "status.progress": {
+  "en": "{percent}% read",
+  "pt": "{percent}% lido",
+  "es": "{percent}% leído"
+ },
+ "status.recovered": {
+  "en": "Unsaved text recovered",
+  "pt": "Texto não salvo recuperado",
+  "es": "Texto sin guardar recuperado"
+ },
+ "status.exporting": {
+  "en": "Exporting the PDF…",
+  "pt": "Exportando o PDF…",
+  "es": "Exportando el PDF…"
+ },
+ "status.exported": {
+  "en": "Exported: {path}",
+  "pt": "Exportado: {path}",
+  "es": "Exportado: {path}"
+ },
+ "status.printing": {
+  "en": "Printing…",
+  "pt": "Imprimindo…",
+  "es": "Imprimiendo…"
+ },
+ "status.printed": {
+  "en": "Sent to the printer",
+  "pt": "Enviado para a impressora",
+  "es": "Enviado a la impresora"
+ },
+ "find.count": {
+  "en": "{current} of {count}",
+  "pt": "{current} de {count}",
+  "es": "{current} de {count}"
+ },
+ "find.none": {
+  "en": "No results",
+  "pt": "Nenhum resultado",
+  "es": "Sin resultados"
+ },
+ "find.close": {
+  "en": "Close search",
+  "pt": "Fechar busca",
+  "es": "Cerrar búsqueda"
+ },
+ "disk.changed": {
+  "en": "This file was changed by another program.",
+  "pt": "Este arquivo foi alterado por outro programa.",
+  "es": "Otro programa modificó este archivo."
+ },
+ "disk.reload": {
+  "en": "Reload",
+  "pt": "Recarregar",
+  "es": "Recargar"
+ },
+ "disk.keep": {
+  "en": "Keep my version",
+  "pt": "Manter a minha versão",
+  "es": "Conservar mi versión"
+ },
+ "disk.overwrite": {
+  "en": "Overwrite",
+  "pt": "Sobrescrever",
+  "es": "Sobrescribir"
+ },
+ "disk.reloadLoses": {
+  "en": "Reloading discards your unsaved changes.",
+  "pt": "Recarregar descarta suas alterações não salvas.",
+  "es": "Recargar descarta los cambios sin guardar."
+ },
+ "error.open": {
+  "en": "Could not open {name}",
+  "pt": "Não foi possível abrir {name}",
+  "es": "No se pudo abrir {name}"
+ },
+ "error.save": {
+  "en": "Could not save {name}",
+  "pt": "Não foi possível salvar {name}",
+  "es": "No se pudo guardar {name}"
+ },
+ "error.export": {
+  "en": "Could not export the PDF",
+  "pt": "Não foi possível exportar o PDF",
+  "es": "No se pudo exportar el PDF"
+ },
+ "error.print": {
+  "en": "Could not print",
+  "pt": "Não foi possível imprimir",
+  "es": "No se pudo imprimir"
+ },
+ "error.binary": {
+  "en": "This is not a text file.",
+  "pt": "Este não é um arquivo de texto.",
+  "es": "Este no es un archivo de texto."
+ },
+ "error.encoding": {
+  "en": "The text encoding could not be identified without loss, so the file was left alone.",
+  "pt": "A codificação do texto não pôde ser identificada sem perda, então o arquivo não foi aberto.",
+  "es": "No se pudo identificar la codificación del texto sin pérdida, por lo que el archivo no se abrió."
+ },
+ "error.character": {
+  "en": "The encoding {encoding} has no character “{character}”. Save the file as UTF-8 instead?",
+  "pt": "A codificação {encoding} não tem o caractere “{character}”. Salvar o arquivo em UTF-8?",
+  "es": "La codificación {encoding} no tiene el carácter “{character}”. ¿Guardar el archivo en UTF-8?"
+ },
+ "error.saveUtf8": {
+  "en": "Save as UTF-8",
+  "pt": "Salvar em UTF-8",
+  "es": "Guardar en UTF-8"
+ },
+ "error.settings": {
+  "en": "Could not save the settings: {error}",
+  "pt": "Não foi possível salvar os ajustes: {error}",
+  "es": "No se pudieron guardar los ajustes: {error}"
+ },
+ "error.recovery": {
+  "en": "The recovery copy could not be written: {error}",
+  "pt": "A cópia de recuperação não pôde ser gravada: {error}",
+  "es": "No se pudo escribir la copia de recuperación: {error}"
+ },
+ "error.link": {
+  "en": "This link has no local file: {link}",
+  "pt": "Este link não leva a um arquivo local: {link}",
+  "es": "Este enlace no lleva a un archivo local: {link}"
+ },
+ "close.question": {
+  "en": "Save the changes to {name}?",
+  "pt": "Salvar as alterações em {name}?",
+  "es": "¿Guardar los cambios en {name}?"
+ },
+ "empty.hint": {
+  "en": "Open a file, or drop it here.",
+  "pt": "Abra um arquivo ou solte-o aqui.",
+  "es": "Abra un archivo o suéltelo aquí."
+ },
+ "help.welcome": {
+  "en": "Welcome document",
+  "pt": "Documento de boas-vindas",
+  "es": "Documento de bienvenida"
+ },
+ "help.demo": {
+  "en": "Demo document",
+  "pt": "Documento de demonstração",
+  "es": "Documento de demostración"
+ },
+ "help.about": {
+  "en": "About Markdown Rust",
+  "pt": "Sobre o Markdown Rust",
+  "es": "Acerca de Markdown Rust"
+ },
+ "help.aboutText": {
+  "en": "Version {version}. A native Markdown editor written in Rust.\n\nMIT license. Themes, translations and design derive from Markdown Core and MarkText, also under the MIT license. Third-party notices come with the program.",
+  "pt": "Versão {version}. Um editor de Markdown nativo escrito em Rust.\n\nLicença MIT. Temas, traduções e design derivam do Markdown Core e do MarkText, também sob a licença MIT. Os avisos de terceiros acompanham o programa.",
+  "es": "Versión {version}. Un editor de Markdown nativo escrito en Rust.\n\nLicencia MIT. Los temas, las traducciones y el diseño derivan de Markdown Core y MarkText, también bajo la licencia MIT. Los avisos de terceros acompañan al programa."
+ },
+ "table.rowAbove": {
+  "en": "Insert row above",
+  "pt": "Inserir linha acima",
+  "es": "Insertar fila arriba"
+ },
+ "table.rowBelow": {
+  "en": "Insert row below",
+  "pt": "Inserir linha abaixo",
+  "es": "Insertar fila abajo"
+ },
+ "table.duplicateRow": {
+  "en": "Duplicate row",
+  "pt": "Duplicar linha",
+  "es": "Duplicar fila"
+ },
+ "table.columnLeft": {
+  "en": "Insert column left",
+  "pt": "Inserir coluna à esquerda",
+  "es": "Insertar columna a la izquierda"
+ },
+ "table.columnRight": {
+  "en": "Insert column right",
+  "pt": "Inserir coluna à direita",
+  "es": "Insertar columna a la derecha"
+ },
+ "table.grid": {
+  "en": "Grid style",
+  "pt": "Estilo grade",
+  "es": "Estilo cuadrícula"
+ },
+ "table.striped": {
+  "en": "Striped style",
+  "pt": "Estilo listrado",
+  "es": "Estilo rayado"
+ },
+ "table.header": {
+  "en": "Header style",
+  "pt": "Estilo cabeçalho",
+  "es": "Estilo encabezado"
+ },
+ "table.minimal": {
+  "en": "Minimal style",
+  "pt": "Estilo mínimo",
+  "es": "Estilo mínimo"
+ },
+ "table.deleteRow": {
+  "en": "Delete row",
+  "pt": "Excluir linha",
+  "es": "Eliminar fila"
+ },
+ "table.deleteColumn": {
+  "en": "Delete column",
+  "pt": "Excluir coluna",
+  "es": "Eliminar columna"
+ },
+ "table.delete": {
+  "en": "Delete table",
+  "pt": "Excluir tabela",
+  "es": "Eliminar tabla"
+ },
+ "table.editProperties": {
+  "en": "Edit properties",
+  "pt": "Editar propriedades",
+  "es": "Editar propiedades"
+ },
+ "table.deleteProperty": {
+  "en": "Delete property",
+  "pt": "Excluir propriedade",
+  "es": "Eliminar propiedad"
+ },
+ "table.deleteImage": {
+  "en": "Delete image",
+  "pt": "Excluir imagem",
+  "es": "Eliminar imagen"
+ }
+}

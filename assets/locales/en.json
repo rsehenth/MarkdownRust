@@ -1,0 +1,1450 @@
+{
+  "menu": {
+    "counter": {
+      "words": "Words",
+      "characters": "Characters",
+      "charactersWithSpaces": "Characters (with spaces)",
+      "paragraphs": "Paragraphs"
+    },
+    "file": {
+      "file": "File",
+      "newTab": "New Tab",
+      "newWindow": "New Window",
+      "openFile": "Open File...",
+      "openFolder": "Open Folder...",
+      "openRecent": "Open Recent",
+      "openRecentMore": "Search Recent...",
+      "clearRecentlyUsed": "Clear Recently Used",
+      "save": "Save",
+      "saveAs": "Save As...",
+      "autoSave": "Auto Save",
+      "moveTo": "Move To",
+      "rename": "Rename",
+      "export": "Export",
+      "exportHtml": "Export as HTML",
+      "exportPdf": "Export as PDF",
+      "convertWithPandoc": "Convert with Pandoc",
+      "import": "Import",
+      "print": "Print",
+      "closeTab": "Close Tab",
+      "closeWindow": "Close Window",
+      "quit": "Quit",
+      "preferences": "Preferences",
+      "addFolder": "Add Folder…"
+    },
+    "edit": {
+      "edit": "Edit",
+      "undo": "Undo",
+      "redo": "Redo",
+      "cut": "Cut",
+      "copy": "Copy",
+      "paste": "Paste",
+      "copyAsRich": "Copy As Rich Text",
+      "copyAsHtml": "Copy As HTML",
+      "pasteAsPlainText": "Paste as Plain Text",
+      "selectAll": "Select All",
+      "duplicate": "Duplicate",
+      "createParagraph": "Create Paragraph",
+      "deleteParagraph": "Delete Paragraph",
+      "find": "Find",
+      "replace": "Replace",
+      "findNext": "Find Next",
+      "findPrevious": "Find Previous",
+      "findInFolder": "Find in Folder",
+      "screenshot": "Screenshot",
+      "lineEnding": "Line Ending",
+      "lineEndingCrlf": "CRLF(Windows)",
+      "lineEndingLf": "LF(Linux/Mac)"
+    },
+    "paragraph": {
+      "title": "Paragraph",
+      "paragraph": "Paragraph",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "heading4": "Heading 4",
+      "heading5": "Heading 5",
+      "heading6": "Heading 6",
+      "promoteHeading": "Promote Heading",
+      "demoteHeading": "Demote Heading",
+      "table": "Table",
+      "codeFences": "Code Fences",
+      "quoteBlock": "Quote Block",
+      "githubAlerts": "GitHub Alerts",
+      "mathBlock": "Math Block",
+      "htmlBlock": "HTML Block",
+      "orderedList": "Ordered List",
+      "bulletList": "Bullet List",
+      "taskList": "Task List",
+      "looseListItem": "Loose List Item",
+      "horizontalRule": "Horizontal Rule",
+      "frontMatter": "Front Matter"
+    },
+    "window": {
+      "title": "Window",
+      "minimize": "Minimize",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "resetZoom": "Reset Zoom",
+      "fullScreen": "Full Screen",
+      "bringAllToFront": "Bring All to Front",
+      "alwaysOnTop": "Always on Top"
+    },
+    "help": {
+      "help": "Help",
+      "markdownReference": "Markdown Reference",
+      "changelog": "Changelog",
+      "askQuestion": "Ask Question",
+      "reportBug": "Report Bug",
+      "viewSource": "View Source",
+      "license": "License",
+      "about": "About",
+      "checkUpdates": "Check for Updates",
+      "welcome": "Welcome Guide"
+    },
+    "marktext": {
+      "title": "Markdown Core",
+      "about": "About Markdown Core",
+      "checkUpdates": "Check for Updates...",
+      "preferences": "Preferences",
+      "services": "Services",
+      "hide": "Hide Markdown Core",
+      "hideOthers": "Hide Others",
+      "showAll": "Show All",
+      "quit": "Quit Markdown Core"
+    },
+    "view": {
+      "view": "View",
+      "toggleSidebar": "Toggle Sidebar",
+      "toggleTabbar": "Toggle Tabbar",
+      "commandPalette": "Command Palette",
+      "sourceCodeMode": "Source Code Mode",
+      "typewriterMode": "Typewriter Mode",
+      "focusMode": "Focus Mode",
+      "toggleTableOfContents": "Show Table of Contents",
+      "reloadImages": "Reload Images",
+      "showDeveloperTools": "Show Developer Tools",
+      "reloadWindow": "Reload Window"
+    },
+    "format": {
+      "format": "Format",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "image": "Image",
+      "superscript": "Superscript",
+      "subscript": "Subscript",
+      "highlight": "Highlight",
+      "inlineCode": "Inline Code",
+      "inlineMath": "Inline Math",
+      "hyperlink": "Hyperlink",
+      "clearFormat": "Clear Formatting"
+    },
+    "theme": {
+      "theme": "&Theme",
+      "dark": "Dark",
+      "followThemDisabled": "Theme selection disabled when following system theme",
+      "lightThemes": "Light Themes",
+      "darkThemes": "Dark Themes",
+      "ayuDark": "Ayu Dark",
+      "ayuLight": "Ayu Light",
+      "ayuMirage": "Ayu Mirage",
+      "cadmiumDark": "Cadmium Dark",
+      "cadmiumLight": "Cadmium Light",
+      "catppuccinLatte": "Catppuccin Latte",
+      "catppuccinMocha": "Catppuccin Mocha",
+      "cyberdream": "cyberdream",
+      "dracula": "Dracula",
+      "everforestDark": "Everforest Dark",
+      "everforestLight": "Everforest Light",
+      "graphiteLight": "Graphite Light",
+      "gruvboxDark": "Gruvbox Dark",
+      "gruvboxLight": "Gruvbox Light",
+      "horizonDark": "Horizon Dark",
+      "kanagawa": "Kanagawa",
+      "materialDark": "Material Dark",
+      "monokaiPro": "Monokai Pro",
+      "nightfox": "Nightfox",
+      "nord": "Nord",
+      "oneDark": "One Dark",
+      "oxocarbonDark": "Oxocarbon Dark",
+      "palenight": "Palenight",
+      "rosePine": "Rosé Pine",
+      "rosePineDawn": "Rosé Pine Dawn",
+      "rosePineMoon": "Rosé Pine Moon",
+      "solarizedDark": "Solarized Dark",
+      "solarizedLight": "Solarized Light",
+      "synthwave84": "Synthwave '84",
+      "tokyoNight": "Tokyo Night",
+      "tokyoNightLight": "Tokyo Night Light",
+      "tokyoNightStorm": "Tokyo Night Storm",
+      "ulyssesLight": "Ulysses Light"
+    }
+  },
+  "contextMenu": {
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "copyAsRich": "Copy As Rich Text",
+    "copyAsHtml": "Copy As HTML",
+    "pasteAsPlainText": "Paste as Plain Text",
+    "lookUp": "Look Up \"{selection}\"",
+    "insertParagraphBefore": "Insert Paragraph Before",
+    "insertParagraphAfter": "Insert Paragraph After",
+    "spelling": "Spelling...",
+    "changeLanguage": "Change Language...",
+    "addToDictionary": "Add to Dictionary",
+    "editDictionary": "Edit Dictionary...",
+    "sideBar": {
+      "newFile": "New File",
+      "newDirectory": "New Directory",
+      "copy": "Copy",
+      "cut": "Cut",
+      "paste": "Paste",
+      "rename": "Rename",
+      "moveToTrash": "Move To Trash",
+      "copyPath": "Copy Path",
+      "showInFolder": "Show In Folder"
+    },
+    "tabs": {
+      "close": "Close",
+      "closeOthers": "Close others",
+      "closeSavedTabs": "Close saved tabs",
+      "closeAllTabs": "Close all tabs",
+      "rename": "Rename",
+      "copyPath": "Copy path",
+      "showInFolder": "Show in folder",
+      "showInSideBar": "Show in Side Bar"
+    }
+  },
+  "search": {
+    "searchPlaceholder": "Search",
+    "caseSensitive": "Case Sensitive",
+    "wholeWord": "Select whole word",
+    "useRegex": "Use query as RegEx",
+    "replacementPlaceholder": "Replacement",
+    "replaceAll": "Replace All",
+    "replaceSingle": "Replace Single",
+    "invalidRegex": "Invalid regular expression \"{pattern}\"",
+    "regexMatchEmpty": "Regular expression matches empty string \"{pattern}\"",
+    "searchResultInfo": "{matchCount} matches in {fileCount} files",
+    "searchLimited": "Searched limited to first {count} results"
+  },
+  "sideBar": {
+    "search": {
+      "backToFiles": "Back to files",
+      "noFolderOpen": "No folder open",
+      "noResultsFound": "No results found.",
+      "cancel": "Cancel",
+      "openFolder": "Add Folder…",
+      "showMoreMatches": "Show more matches",
+      "searchInFolders": "Find in Folder",
+      "partialSearch": "Some folders could not be searched.",
+      "noSearchableFolders": "No available folders to search."
+    },
+    "tree": {
+      "openedFiles": "Opened files",
+      "resizeOpenedFiles": "Resize opened files list",
+      "saveAll": "Save All",
+      "closeAll": "Close All",
+      "emptyProject": "Empty project",
+      "createFile": "Create File",
+      "openFolder": "Open Folder",
+      "removeFolder": "Remove from Sidebar",
+      "retryFolder": "Retry",
+      "loadingFolder": "Loading folder…",
+      "unavailableFolder": "Folder unavailable",
+      "folderAlreadyAdded": "This folder has already been added.",
+      "fileOutsideFolders": "This file is not in an added folder.",
+      "sessionSaveFailed": "Unable to save session"
+    },
+    "toc": {
+      "expand": "Expand table of contents",
+      "collapse": "Collapse table of contents",
+      "empty": "No headings",
+      "resize": "Resize table of contents",
+      "title": "Table Of Contents",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "headingTitle": "Title H{level}",
+      "headingSubtitle": "Subtitle H{level}",
+      "insertHeading": "Insert heading",
+      "insertHeadingReadOnly": "Headings cannot be inserted in Reading mode"
+    },
+    "icons": {
+      "files": "Files",
+      "search": "Search"
+    },
+    "move": {
+      "title": "Move file or folder",
+      "confirm": "Move",
+      "question": "Move \"{name}\"?",
+      "detail": "From: {source}\nTo: {destination}\n\nThis changes the actual file location. Relative links and image paths may be affected.",
+      "directoryContents": "The folder and all its contents will be moved.",
+      "completed": "Moved successfully.",
+      "invalidTarget": "Choose another folder within the same open root. Linked paths and moving a folder into itself are not supported.",
+      "crossDevice": "Moving between volumes is not supported here. Use your system file manager.",
+      "conflict": "The destination already contains an item with this name. Rename it before trying again.",
+      "missing": "The source or destination no longer exists. Refresh the folder and try again.",
+      "permission": "The item could not be moved. Check folder permissions and whether another application is using it.",
+      "openElsewhere": "Close this file and any documents inside this folder in other Markdown Core windows before moving it.",
+      "destinationOpen": "A document is already open at the destination path. Close it before trying again."
+    },
+    "recent": "Recent documents"
+  },
+  "titleBar": {
+    "applicationMenu": "Application Menu",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close",
+    "documentStatistics": {
+      "title": "Document statistics",
+      "fileInformation": "File information",
+      "created": "Created",
+      "lastModified": "Modified",
+      "unavailable": "—",
+      "open": "Open document statistics"
+    },
+    "unsavedDocument": "Not saved to disk"
+  },
+  "commandPalette": {
+    "placeholder": "Type a command to execute",
+    "placeholders": {
+      "selectOption": "Select an option",
+      "searchFileToOpen": "Search file to open",
+      "searchRecentFilesAndFolders": "Search recent files and folders",
+      "selectLanguage": "Select a language to switch to"
+    },
+    "recentlyOpened": "recently opened",
+    "fileResults": "file results",
+    "folders": "folders",
+    "files": "files",
+    "removeFromRecent": "Remove from Recently Opened",
+    "noResults": "No matching results",
+    "noRecentFiles": "No recent files or folders"
+  },
+  "exportSettings": {
+    "autoNumberingHeadings": "Auto numbering headings",
+    "title": "Export Options",
+    "page": {
+      "label": "Page",
+      "pageTitle": "The page title",
+      "pageSize": "Page size:",
+      "landscapeOrientation": "Landscape orientation:",
+      "pageMargin": "Page margin in mm:",
+      "topBottom": "Top/Bottom:",
+      "leftRight": "Left/Right:",
+      "widthHeight": "Width/Height in mm:"
+    },
+    "showFrontMatter": "Show front matter",
+    "style": {
+      "label": "Style",
+      "overwriteThemeFont": "Overwrite theme font settings",
+      "fontFamily": "Font family:",
+      "fontSize": "Font size",
+      "lineHeight": "Line height"
+    },
+    "theme": {
+      "label": "Theme",
+      "description": "You can change the document appearance by choosing a theme or create a handcrafted one.",
+      "theme": "Theme"
+    },
+    "headerFooter": {
+      "allowStyled": "Allow styled text",
+      "customizeStyle": "Customize style",
+      "fontSize": "Font size",
+      "footerType": "Footer type",
+      "headerType": "Header type",
+      "label": "Header & Footer",
+      "leftFooterText": "Left footer text",
+      "leftHeaderText": "Left header text",
+      "mainFooterText": "Main footer text",
+      "mainHeaderText": "Main header text",
+      "rightFooterText": "Right footer text",
+      "rightHeaderText": "Right header text",
+      "description": "The text appear on all pages if header and/or footer is defined."
+    },
+    "toc": {
+      "description": "To show a table of contents in the exported document, enter [TOC] on its own line in the document body. The table of contents will appear at that position.",
+      "includeTopHeading": "Include level-1 headings",
+      "includeTopHeadingDetail": "Include all level-1 (H1) headings in the table of contents.",
+      "label": "Table of Contents",
+      "title": "Table of Contents"
+    },
+    "export": "Export",
+    "options": {
+      "pageSizes": {
+        "a3": "A3 (297mm x 420mm)",
+        "a4": "A4 (210mm x 297mm)",
+        "a5": "A5 (148mm x 210mm)",
+        "legal": "US Legal (8.5\" x 13\")",
+        "letter": "US Letter (8.5\" x 11\")",
+        "tabloid": "Tabloid (17\" x 11\")",
+        "custom": "Custom"
+      },
+      "headerFooterTypes": {
+        "none": "None",
+        "singleCell": "Single cell",
+        "threeCells": "Three cells"
+      },
+      "headerFooterStyles": {
+        "default": "Default",
+        "simple": "Simple",
+        "styled": "Styled"
+      },
+      "themes": {
+        "academic": "Academic",
+        "default": "GitHub (Default)",
+        "liber": "Liber"
+      }
+    }
+  },
+  "recent": {
+    "noTabsOpen": "You have no tabs open.",
+    "newFile": "New File"
+  },
+  "import": {
+    "title": "Import or Open",
+    "description": "Drop here to get your stuff into Markdown Core"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "learnMore": "Learn more about {name}",
+    "search": {
+      "placeholder": "Search preferences..."
+    },
+    "categories": {
+      "general": "General",
+      "appearance": "Appearance",
+      "editor": "Editor and Reading",
+      "files": "Files & saving",
+      "markdown": "Markdown",
+      "images": "Images & export",
+      "keybindings": "Keyboard shortcuts",
+      "fileAssociations": "File Associations",
+      "updates": "Updates",
+      "privacy": "Privacy and Security",
+      "about": "About"
+    },
+    "general": {
+      "title": "General",
+      "autoSave": {
+        "title": "Auto Save",
+        "description": "Auto save",
+        "delayDescription": "Auto save delay"
+      },
+      "window": {
+        "title": "Window",
+        "titleBarStyle": {
+          "title": "Title Bar Style",
+          "custom": "Custom",
+          "native": "Native"
+        },
+        "requiresRestart": "Requires restart",
+        "hideScrollbars": "Hide scrollbars",
+        "smoothScrolling": "Smooth Scrolling",
+        "smoothScrollingNote": "Animate wheel scrolling. Turn off to reduce motion. Restart Markdown Core to apply changes.",
+        "openFilesInNewWindow": "Open files in new window",
+        "openFoldersInNewWindow": "Open folders in new window",
+        "zoom": "Zoom",
+        "openFilesInNewWindowNote": "When enabled, files open in a new window. When disabled, they open in tabs in the current window.",
+        "openFoldersInNewWindowNote": "When enabled, folders open in a new window. When disabled, they replace the folder in the current window."
+      },
+      "startup": {
+        "title": "Startup and recovery",
+        "openDefaultDirectory": "Open the selected folder",
+        "openLastFolder": "Open the last workspace",
+        "restoreAll": "Restore all windows",
+        "selectFolder": "Select Folder",
+        "openBlankPage": "New blank document",
+        "action": "On startup",
+        "restoreLastWindow": "Restore the last active window",
+        "restoreLayoutState": "Restore window layout",
+        "restoreLayoutStateNote": "Restore window size, position, and layouts such as the sidebar on restart.",
+        "restoreEditors": "Restore opened files",
+        "restoreEditorsNote": "Reopen the previous file tabs on restart.",
+        "restoreViewState": "Restore reading positions and selections",
+        "restoreViewStateNote": "Return to the previous reading position and selection when restoring a file.",
+        "failure": "The settings could not be saved. Your previous settings are still in use."
+      },
+      "pandoc": {
+        "title": "Pandoc Conversion",
+        "description": "Enable Pandoc conversion",
+        "detailedDescription": "Show format conversion commands in the menu. Requires Pandoc to be installed.",
+        "found": "Found: {path}",
+        "notFound": "Not found"
+      },
+      "sidebar": {
+        "title": "Sidebar and table of contents",
+        "wrapTextInToc": "Wrap text in table of contents",
+        "tocPosition": "Default table of contents position",
+        "tocLeft": "Left",
+        "tocRight": "Right",
+        "showOpenedFiles": "Show opened files",
+        "autoReveal": "Reveal the active file in the sidebar",
+        "openFilesInPreviewMode": "Open sidebar files in preview tabs. Editing or double-clicking keeps the tab open.",
+        "excludePatterns": "File tree exclusion rules",
+        "excludePatternsNotes": "Paths matching any glob rule are excluded from the file tree. Press Enter to add a rule and click × to remove one; commas within a rule are preserved. Reopen the folder to fully apply changes.",
+        "removePattern": "Remove",
+        "newPattern": "New exclusion rule",
+        "patternExample": "For example: **/drafts/** or *.tmp",
+        "patternSaveError": "Could not save exclusion rules. The saved rules have been kept. Please try again.",
+        "patternHelp": "Glob pattern syntax",
+        "fileSortBy": {
+          "title": "File Sort By",
+          "creationTime": "Creation Time",
+          "modificationTime": "Modification Time",
+          "filename": "File Name"
+        },
+        "fileSortOrder": {
+          "title": "Sort Order",
+          "aToZ": "A → Z",
+          "zToA": "Z → A",
+          "oldestFirst": "Oldest First",
+          "newestFirst": "Newest First"
+        }
+      },
+      "language": {
+        "title": "Language",
+        "english": "English",
+        "chinese": "简体中文",
+        "traditionalChinese": "繁體中文",
+        "spanish": "Español",
+        "french": "Français",
+        "german": "Deutsch",
+        "japanese": "日本語",
+        "korean": "한국어",
+        "dutch": "Nederlands",
+        "portuguese": "Português",
+        "turkish": "Türkçe",
+        "russian": "Русский",
+        "italian": "Italiano",
+        "polish": "Polski",
+        "label": "Interface language"
+      },
+      "openingMode": "Opening mode",
+      "restoreReadingPosition": "Reopen documents where you stopped reading"
+    },
+    "editor": {
+      "title": "Editor",
+      "textEditor": {
+        "title": "Text Editor",
+        "fontSize": "Font size",
+        "lineHeight": "Line height",
+        "fontFamily": "Font family",
+        "maxWidth": "Maximum editor content width",
+        "maxWidthNotes": "Maximum width of editor content. Enter a number followed by px, ch (characters) or %, e.g. 800px, 80ch or 60%. Leave empty to use the default width.",
+        "maxWidthInvalid": "Enter a number followed by px, ch or %, e.g. 800px.",
+        "codeFontFamily": "Code font family",
+        "codeFontFamilyNotes": "Applies to inline code and code blocks.",
+        "semanticHighlighting": "Highlight status words such as PASS, WARN and ERROR in reading mode",
+        "documentLayout": "Document layout",
+        "documentLayoutNotes": "Changes only how documents are presented, never their contents."
+      },
+      "codeBlock": {
+        "title": "Code Block",
+        "fontSize": "Code block font size",
+        "showLineNumbers": "Show line numbers",
+        "removeEmptyLines": "Remove empty lines",
+        "autoDetectLanguage": "Automatically detect the language of unlabeled code blocks"
+      },
+      "writingBehavior": {
+        "title": "Writing preferences",
+        "autoCloseBrackets": "Auto close brackets",
+        "autoCompleteMarkdown": "Auto-pair Markdown markers",
+        "autoCloseQuotes": "Auto close quotes"
+      },
+      "fileRepresentation": {
+        "title": "File Representation",
+        "tabWidth": "Tab key input",
+        "tabInputNotes": "Choose spaces or a real tab character. Existing tabs use four-column tab stops. In lists and tables, Tab adjusts nesting or moves between cells.",
+        "lineSeparator": "Default file line ending",
+        "defaultEncoding": "Default encoding",
+        "autoDetectEncoding": "Auto detect encoding",
+        "trailingNewlines": {
+          "title": "Trailing Newlines",
+          "doNothing": "Do Nothing",
+          "ensureOne": "Ensure One",
+          "preserve": "Preserve",
+          "trimAll": "Trim All"
+        },
+        "endOfLine": {
+          "default": "Default",
+          "crlf": "CRLF(Windows)",
+          "lf": "LF(Linux/Mac)"
+        }
+      },
+      "misc": {
+        "title": "Miscellaneous",
+        "textDirection": {
+          "title": "Text Direction",
+          "ltr": "Left to Right",
+          "rtl": "Right to Left"
+        },
+        "hideQuickInsertHint": "Hide quick insert hint",
+        "hideLinkPopup": "Hide link popup",
+        "autoCheck": "Link parent and child tasks",
+        "autoNormalizeLineEndings": "Auto-normalize line endings to LF on open",
+        "wrapCodeBlocks": "Wrap code blocks",
+        "sourceCodeLineNumbers": "Show line numbers in source code mode",
+        "sourceCodeLineWrapping": "Wrap long lines in source code and text files",
+        "lineGuides": "Line guides",
+        "highlightActiveLine": "Highlight the active line"
+      }
+    },
+    "image": {
+      "title": "Image",
+      "actions": {
+        "upload": "Upload to cloud",
+        "folder": "Copy to folder",
+        "path": "Use absolute path"
+      },
+      "folderSetting": {
+        "title": "Folder Setting",
+        "globalFolder": "Global image folder",
+        "open": "Choose folder…",
+        "showInFolder": "Show in Folder",
+        "preferRelative": "Prefer relative directory",
+        "relativeCopyLocation": "Copy image relative to",
+        "copyRelativeToFile": "Relative to file",
+        "copyRelativeToFolder": "Relative to folder",
+        "relativeFolderName": "Relative folder name",
+        "filenameNote": "The filename will be automatically generated."
+      },
+      "uploader": {
+        "title": "Image Uploader",
+        "picgoNotInstalled": "PicGo-Core is not installed",
+        "picgoInstalled": "PicGo-Core is installed",
+        "picgoDetectionFailed": "PicGo-Core detection failed",
+        "debugInfo": "Debug Info",
+        "npmInstallCommand": "npm install picgo -g",
+        "yarnInstallCommand": "yarn global add picgo",
+        "pnpmInstallCommand": "pnpm add -g picgo",
+        "chooseInstallMethod": "Choose installation method:",
+        "lastDetectionTime": "Last Detection Time",
+        "usageGuide": {
+          "title": "PicGo-Core Basic Usage Guide",
+          "step1": "Configure Uploader",
+          "step1Description": "Use the following command to configure PicGo-Core uploader:",
+          "step2": "Upload Images",
+          "step2Description": "Use the following command to upload images:",
+          "step3": "View Configuration",
+          "step3Description": "Use the following command to view current configuration:",
+          "documentation": "View full documentation"
+        },
+        "lastSuccessTime": "Last success time",
+        "scriptDescription": "Script Description",
+        "scriptLocation": "Script Location",
+        "services": {
+          "picgo": "PicGo-Core",
+          "cliScript": "CLI Script"
+        },
+        "pleaseInstall": "Please install",
+        "scriptPath": "Script path",
+        "invalidScript": "Enter the path to an existing executable script."
+      },
+      "defaultBehavior": "The default behavior after pasting or dragging the image to Markdown Core"
+    },
+    "markdown": {
+      "title": "Markdown",
+      "extensions": {
+        "title": "Extensions",
+        "superSubScript": "Super/Sub script",
+        "footnote": "Footnote",
+        "texMathDollars": "TeX math with $ and $$",
+        "texMathGfm": "GitHub TeX math ($`…`$ and ```math)",
+        "texMathSingleBackslash": "TeX math with single-backslash delimiters",
+        "texMathDoubleBackslash": "TeX math with double-backslash delimiters",
+        "fancyLists": "Letter and Roman numeral lists",
+        "highlightSyntax": "Highlight (==text==)",
+        "inlineDiff": "Inline diff ({+ … +})",
+        "multilineBlockquote": "Multiline blockquote (>>>)",
+        "githubAlerts": "Enable GitHub Alerts",
+        "frontmatterType": {
+          "jsonBrace": "JSON with Braces",
+          "jsonSemicolon": "JSON with Semicolon",
+          "title": "Frontmatter Type"
+        }
+      },
+      "diagrams": {
+        "title": "Diagrams",
+        "sequenceTheme": {
+          "title": "Sequence Theme",
+          "handDrawn": "Hand Drawn",
+          "simple": "Simple"
+        },
+        "mermaidLightTheme": {
+          "title": "Mermaid theme for light Markdown Core themes"
+        },
+        "mermaidDarkTheme": {
+          "title": "Mermaid theme for dark Markdown Core themes"
+        },
+        "remoteImagesEnabled": {
+          "title": "Load remote images and titles for pasted links (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "Send PlantUML diagram source to the configured server"
+        },
+        "plantumlServer": {
+          "title": "PlantUML Server URL"
+        }
+      },
+      "misc": {
+        "preferHeadingStyle": {
+          "title": "Prefer Heading Style",
+          "atx": "ATX Style",
+          "setext": "Setext Style"
+        },
+        "title": "Miscellaneous"
+      },
+      "compatibility": {
+        "cjkEmphasis": "CJK emphasis compatibility",
+        "cjkEmphasisNote": "Relax emphasis boundaries for Chinese, Japanese and Korean text and bold labels ending in ：. This is a CommonMark syntax extension.",
+        "enableHtml": "Enable HTML support",
+        "softNewlineAsSpace": "Treat soft newlines as spaces",
+        "title": "Compatibility"
+      },
+      "lists": {
+        "bulletListMarker": "Bullet list marker",
+        "listIndentation": {
+          "title": "List Indentation",
+          "dfm": "DFM Style",
+          "fourSpaces": "Four Spaces",
+          "oneSpace": "One Space",
+          "tab": "Tab",
+          "threeSpaces": "Three Spaces",
+          "twoSpaces": "Two Spaces"
+        },
+        "orderListDelimiter": "Ordered list delimiter",
+        "preferLooseListItem": "Prefer loose list items",
+        "title": "Lists"
+      }
+    },
+    "theme": {
+      "title": "Theme",
+      "followSystemTheme": "Follow system appearance",
+      "followSystemNote": "Choose separate themes for dark and light modes below.",
+      "lightModeTheme": "Light mode theme",
+      "darkModeTheme": "Dark mode theme",
+      "customCss": "Custom CSS",
+      "interfaceTheme": "Interface theme",
+      "documentTheme": "Document theme",
+      "codeTheme": "Code theme",
+      "linkThemes": "Use one theme for interface, document and code",
+      "independentNote": "Document and code themes stay as chosen when the system appearance changes.",
+      "accentColor": "Accent color",
+      "accentDefault": "Use theme accent",
+      "fontsHint": "Fonts, font size, line height and page width are under Editor settings.",
+      "restoreDefaults": "Restore default appearance",
+      "chooseTheme": "Choose theme",
+      "chooseFor": "Choose {name}",
+      "searchThemes": "Search themes",
+      "filterLabel": "Theme type",
+      "filter": {
+        "all": "All",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "noResults": "No themes match your search."
+    },
+    "keybindings": {
+      "title": "Keybindings",
+      "description": "To change a shortcut, select its key combination, then press the new key combination",
+      "restoreDefaults": "Restore defaults",
+      "debugOptions": "Debug Options",
+      "dumpKeyboardInfo": "Dump Keyboard Info",
+      "failedToSave": "Failed to save keybindings",
+      "online": "Keyboard shortcut documentation",
+      "saveError": "Error saving keybindings",
+      "shortcutInUse": "Shortcut in use",
+      "shortcutInUseMessage": "{accelerator} is already assigned to {commands}.",
+      "windowAndNavigation": "Window and navigation",
+      "loadError": "Could not load keyboard shortcuts.",
+      "reload": "Reload",
+      "viewConflict": "View {name}",
+      "editShortcut": "Edit shortcut for {name}",
+      "unbound": "Not assigned",
+      "recorder": {
+        "placeholder": "Press key combination",
+        "invalidKeybinding": "Invalid key combination"
+      }
+    },
+    "fontStack": {
+      "noMatches": "No matching fonts"
+    },
+    "selectFont": "Select Font",
+    "spellchecker": {
+      "autoDetectDescription": "Automatically detect document language",
+      "autoDetectLanguage": "Auto-detect language",
+      "customDictionary": {
+        "delete": "Delete",
+        "description": "Add custom words to your personal dictionary",
+        "noWordsAvailable": "No words available",
+        "options": "Options",
+        "title": "Custom Dictionary",
+        "word": "Word"
+      },
+      "defaultLanguage": "Default language",
+      "enableSpellChecking": "Enable spell checking",
+      "hideMarksForErrors": "Hide marks for spelling errors",
+      "title": "Spell Checker"
+    },
+    "explanations": {
+      "taskCascade": "Checking a parent updates its subtasks; changing subtasks updates their parent.",
+      "markdownPairs": "Complete paired Markdown markers such as asterisks, underscores and backticks as you type.",
+      "lineEndings": "Used for new files and files with mixed or undetected line endings. Existing LF or CRLF files keep their detected format."
+    },
+    "commandDetection": {
+      "checking": "Checking…",
+      "recheck": "Check again",
+      "failed": "Detection failed. Please check again."
+    },
+    "editorSubTabs": {
+      "editing": "Editing",
+      "markdown": "Markdown",
+      "files": "Files and Encoding",
+      "tools": "Images and Tools"
+    },
+    "fileAssociations": {
+      "description": "Choose which file formats Markdown Core should register as an available handler. Registering a handler makes Markdown Core appear in Open With and Windows Default Apps without forcing your default application.",
+      "selectAll": "Select all",
+      "deselectAll": "Deselect all",
+      "selectedCount": "{count} of {total} selected",
+      "registerSelected": "Register selected formats",
+      "openDefaultApps": "Open Windows Default Apps",
+      "openDefaultAppsFailed": "Unable to open Windows Default Apps settings.",
+      "registerSuccess": "Registered Markdown Core as a handler for {count} selected format(s).",
+      "registerFailed": "Could not update file-association registrations.",
+      "primaryBadge": "Primary",
+      "unavailableNonWindows": "The operating system manages file associations, and Markdown Core does not change your default applications. On Linux, the DEB package registers the supported formats. On macOS, select a file in Finder and use Get Info > Open with to choose Markdown Core.",
+      "unavailableUnpackaged": "File-association registration is disabled in unpackaged development builds to avoid modifying your system registry. Your format selection is saved for packaged builds.",
+      "windowsNote": "Windows protects default application choices. After registering handlers, use Windows Default Apps to choose or change your default program for each extension.",
+      "groups": {
+        "markdown": "Markdown formats",
+        "plaintext": "Plain-text and log formats",
+        "config": "Configuration formats"
+      },
+      "kinds": {
+        "markdown": "Markdown",
+        "plaintext": "Plain Text",
+        "log": "Log",
+        "config": "Configuration"
+      },
+      "extensions": {
+        "md": "Primary Markdown document",
+        "markdown": "Markdown document",
+        "mdown": "Markdown document",
+        "mkd": "Markdown document",
+        "mkdn": "Markdown document",
+        "txt": "Plain text document",
+        "text": "Plain text document",
+        "log": "Log text file",
+        "ini": "INI configuration file",
+        "cfg": "Configuration file",
+        "conf": "Configuration file"
+      },
+      "status": {
+        "registered": "Registered handler",
+        "notRegistered": "Not registered",
+        "defaultApp": "Default app",
+        "otherDefault": "Another app is default",
+        "noDefault": "No default set",
+        "defaultUnconfirmed": "Default unconfirmed"
+      }
+    },
+    "updates": {
+      "description": "Check for stable releases on GitHub. Downloads and installation always require your action.",
+      "platform": "Platform and architecture",
+      "platforms": {
+        "win32": "Windows",
+        "linux": "Linux",
+        "darwin": "macOS"
+      },
+      "distribution": "Distribution",
+      "formats": {
+        "nsis": "Installer (NSIS)",
+        "portable": "Portable",
+        "zip": "ZIP",
+        "appimage": "AppImage",
+        "deb": "DEB",
+        "dmg": "DMG"
+      },
+      "currentVersion": "Installed version",
+      "availableVersion": "Available version",
+      "lastCheck": "Last check",
+      "never": "Never",
+      "signature": "Release signature",
+      "integrity": "Artifact integrity",
+      "windowsTrustNotice": "Windows executables have no Authenticode signature. Windows SmartScreen may show a warning.",
+      "verified": "Verified",
+      "pending": "Pending",
+      "automatic": "Check for updates automatically",
+      "automaticDetail": "Check GitHub roughly once a day. This setting is off by default.",
+      "check": "Check for updates",
+      "download": "Download",
+      "retry": "Retry download",
+      "install": "Install update",
+      "showDownload": "Show verified download",
+      "cancel": "Cancel",
+      "progress": "Download progress",
+      "notes": "Release notes",
+      "unsupported": "Update checks are unavailable for this build or distribution.",
+      "closeAndShow": "Close and show verified download",
+      "confirmAppImage": "Close Markdown Core and show the verified AppImage?",
+      "appImage": "After closing Markdown Core, copy the verified AppImage to the folder containing the previous version. Make the new file executable and launch it. Keep the profile folder if you use a portable profile.",
+      "deb": "Close Markdown Core and open the verified DEB with your system package installer. The system may ask for your authorization.",
+      "macDmg": "Quit Markdown Core. Open the verified DMG and copy the app to Applications. Replace only the app to keep your profile.",
+      "macZip": "Quit Markdown Core. Extract the verified ZIP and copy the app to Applications. Replace only the app to keep your profile.",
+      "macUnavailable": "Production updates for macOS are disabled pending approval of packages signed with Developer ID and notarized by Apple.",
+      "portable": "Copy the verified executable to a safe location. Close Markdown Core before replacing the old executable, then launch the new one from the same folder to keep your profile.",
+      "zip": "Extract the verified ZIP into a new folder. Close Markdown Core before replacing the application files, and keep your markdown-core-user-data folder if you use one.",
+      "confirmInstall": "Close Markdown Core and open the update installer?",
+      "confirmDetail": "Markdown Core will ask about unsaved documents before closing. You can open it again when installation finishes.",
+      "states": {
+        "disabled": "This build has no approved update signing configuration.",
+        "checking": "Checking GitHub for a stable release…",
+        "current": "This version is up to date.",
+        "no-release": "No stable release is available.",
+        "available": "A release with a verified manifest is available.",
+        "downloading": "Downloading… {percent}%",
+        "verifying": "Verifying the download…",
+        "ready": "The verified download is ready.",
+        "installing": "Waiting for Markdown Core to close safely…",
+        "canceled": "Download canceled."
+      },
+      "errors": {
+        "network": "GitHub could not be reached or the connection ended. Try again in a moment.",
+        "rate-limit": "GitHub limited update requests. Try again in an hour.",
+        "release": "The release metadata is incomplete or invalid.",
+        "signature": "The release signature or signed metadata failed verification.",
+        "incompatible": "This release has no update for your distribution and architecture.",
+        "integrity": "The downloaded file does not match the signed release.",
+        "storage": "The updater could not access local update storage.",
+        "install": "The update installer could not be started.",
+        "handoff": "The verified download could not be shown."
+      },
+      "noticeTitle": "Update available",
+      "noticeMessage": "Markdown Core {version} is available.",
+      "noticeDetails": "View details",
+      "noticeDismiss": "Dismiss"
+    },
+    "privacy": {
+      "description": "Manage optional network access and review the local security defaults applied to documents and windows.",
+      "networkTitle": "Optional network access",
+      "localPostureTitle": "Security defaults",
+      "posture": {
+        "isolation": "Context isolation and sandbox",
+        "enabled": "Enabled",
+        "permissions": "Browser permissions and devices",
+        "deniedByDefault": "Denied by default",
+        "recovery": "Document recovery storage",
+        "localOnly": "Local only",
+        "telemetry": "Application telemetry",
+        "none": "None"
+      }
+    }
+  },
+  "about": {
+    "description": "Markdown editor and reader for technical documents.",
+    "versionLabel": "Version {version}",
+    "owner": "Owner and developer of the Markdown Core project",
+    "repository": "Repository",
+    "license": "License",
+    "close": "Close"
+  },
+  "commands": {
+    "mt": {
+      "hide": "Hide Markdown Core",
+      "hideOthers": "Hide Others"
+    },
+    "file": {
+      "newWindow": "New Window",
+      "newTab": "New Tab",
+      "openFile": "Open File",
+      "openFolder": "Open Folder",
+      "save": "Save",
+      "saveAs": "Save As",
+      "moveFile": "Move File",
+      "renameFile": "Rename File",
+      "quickOpen": "Quick Open",
+      "quickOpenRecent": "Quick Open Recent",
+      "changeEncoding": "Change Encoding",
+      "changeLineEnding": "Change Line Ending",
+      "trailingNewline": "Trailing Newline",
+      "print": "Print",
+      "preferences": "Preferences",
+      "closeTab": "Close Tab",
+      "closeWindow": "Close Window",
+      "quit": "Quit",
+      "toggleAutoSave": "Toggle Auto Save",
+      "importFile": "Import File",
+      "revealInSideBar": "Show in Side Bar",
+      "exportFile": "Export File",
+      "exportFilePdf": "Export as PDF",
+      "zoom": "Zoom",
+      "checkUpdate": "Check for Updates",
+      "addFolder": "Add Folder…"
+    },
+    "edit": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "cut": "Cut",
+      "copy": "Copy",
+      "paste": "Paste",
+      "copyAsRich": "Copy As Rich Text",
+      "copyAsHtml": "Copy as HTML",
+      "pasteAsPlaintext": "Paste as Plain Text",
+      "selectAll": "Select All",
+      "duplicate": "Duplicate",
+      "createParagraph": "Create Paragraph",
+      "deleteParagraph": "Delete Paragraph",
+      "find": "Find",
+      "findNext": "Find Next",
+      "findPrevious": "Find Previous",
+      "replace": "Replace",
+      "findInFolder": "Find in Folder",
+      "screenshot": "Screenshot"
+    },
+    "paragraph": {
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "heading4": "Heading 4",
+      "heading5": "Heading 5",
+      "heading6": "Heading 6",
+      "upgradeHeading": "Upgrade Heading",
+      "degradeHeading": "Degrade Heading",
+      "table": "Table",
+      "codeFence": "Code Fence",
+      "quoteBlock": "Quote Block",
+      "mathFormula": "Math Formula",
+      "htmlBlock": "HTML Block",
+      "orderList": "Ordered List",
+      "bulletList": "Bullet List",
+      "taskList": "Task List",
+      "looseListItem": "Loose List Item",
+      "paragraph": "Paragraph",
+      "horizontalLine": "Horizontal Line",
+      "frontMatter": "Front Matter",
+      "resetParagraph": "Reset Paragraph",
+      "mathBlock": "Math Block",
+      "horizontalRule": "Horizontal Rule"
+    },
+    "format": {
+      "strong": "Bold",
+      "emphasis": "Italic",
+      "underline": "Underline",
+      "superscript": "Superscript",
+      "subscript": "Subscript",
+      "highlight": "Highlight",
+      "inlineCode": "Inline Code",
+      "inlineMath": "Inline Math",
+      "strike": "Strikethrough",
+      "hyperlink": "Hyperlink",
+      "image": "Image",
+      "clearFormat": "Clear Format"
+    },
+    "window": {
+      "minimize": "Minimize",
+      "close": "Close",
+      "toggleAlwaysOnTop": "Toggle Always on Top",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "toggleFullScreen": "Toggle Full Screen",
+      "changeTheme": "Change Theme"
+    },
+    "view": {
+      "commandPalette": "Command Palette",
+      "sourceCodeMode": "Source Code Mode",
+      "typewriterMode": "Typewriter Mode",
+      "focusMode": "Focus Mode",
+      "toggleSourceCodeMode": "Toggle Source Code Mode",
+      "toggleTypewriterMode": "Toggle Typewriter Mode",
+      "toggleFocusMode": "Toggle Focus Mode",
+      "toggleSidebar": "Toggle Sidebar",
+      "outlineCollapseAll": "Outline: Collapse All",
+      "outlineExpandAll": "Outline: Expand All",
+      "toggleToc": "Toggle Table of Contents",
+      "toggleTabbar": "Toggle Tab Bar",
+      "toggleDevTools": "Toggle Developer Tools",
+      "devReload": "Developer Reload",
+      "reloadImages": "Reload Images",
+      "textDirection": "Text Direction",
+      "actualSize": "Actual Size",
+      "devToggleDeveloperTools": "Toggle Developer Tools",
+      "readingFocus": "View: Focus Reading"
+    },
+    "tabs": {
+      "cycleForward": "Cycle Forward",
+      "cycleBackward": "Cycle Backward",
+      "switchToLeft": "Switch to Left",
+      "switchToRight": "Switch to Right",
+      "switchToFirst": "Switch to First",
+      "switchToSecond": "Switch to Second",
+      "switchToThird": "Switch to Third",
+      "switchToFourth": "Switch to Fourth",
+      "switchToFifth": "Switch to Fifth",
+      "switchToSixth": "Switch to Sixth",
+      "switchToSeventh": "Switch to Seventh",
+      "switchToEighth": "Switch to Eighth",
+      "switchToNinth": "Switch to Ninth",
+      "switchToTenth": "Switch to Tenth"
+    },
+    "docs": {
+      "userGuide": "User Guide",
+      "markdownSyntax": "Markdown Syntax"
+    },
+    "spellchecker": {
+      "switchLanguage": "Switch Language"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "ok": "OK"
+  },
+  "dialog": {
+    "moveToTrash": "Are you sure you want to move \"{name}\" to trash?",
+    "cancel": "Cancel",
+    "changesWillBeLost": "Changes will be lost",
+    "close": "Close",
+    "dontSave": "Don't Save",
+    "fileExists": "File exists {filename}",
+    "importWarning": "Import warning",
+    "installPandoc": "Pandoc was not found. Install it, or set the MARKTEXT_PANDOC environment variable to the pandoc binary and restart Markdown Core.",
+    "exportWarning": "Export warning",
+    "exportWarningMore": "…and {count} more",
+    "replace": "Replace",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "mixedLineEndingsTitle": "Mixed line endings detected",
+    "mixedLineEndingsMessage": "\"{filename}\" contains both LF and CRLF line endings. Saving will normalize all line endings to {lineEnding}.",
+    "saveAndNormalize": "Save and normalize to {lineEnding}"
+  },
+  "error": {
+    "configSchemaViolation": "Configuration schema violation",
+    "copyError": "Copy error",
+    "initializationFailed": "Initialization failed {hint}",
+    "otherInstanceDetected": "Another instance of Markdown Core is already running",
+    "startupError": "Startup error",
+    "terminatedDueToError": "Terminated due to error",
+    "unexpectedMainProcess": "Unexpected main process error",
+    "unexpectedRendererProcess": "Unexpected renderer process error"
+  },
+  "notifications": {
+    "defaultMessage": "Default message",
+    "defaultTitle": "Notification"
+  },
+  "store": {
+    "editor": {
+      "tabNotFound": "Tab not found",
+      "tocItemNotFound": "Table of contents {key} not found",
+      "errorLoadingTabTitle": "Error loading tab",
+      "errorLoadingTabMessage": "There was an error while loading the file changes because the tab cannot be found.",
+      "mixedLineEndingsNormalized": "\"{name}\" has mixed line endings which are automatically normalized to {lineEnding}.",
+      "imageDeletionUrlTitle": "Image deletion URL",
+      "imageDeletionUrlMessage": "Click to copy the deletion URL of the uploaded image to the clipboard {url}",
+      "errorWhileSaving": "There was an error while saving: {msg}",
+      "exportSuccessTitle": "Exported successfully",
+      "exportSuccessMessage": "Exported \"{name}\" successfully!",
+      "exportLinkedMediaMessage": "Exported \"{name}\". This format links images instead of embedding them, so keep the pictures next to the file and share the whole folder.",
+      "fileRemovedOnDisk": "\"{name}\" has been removed on disk.",
+      "fileChangedOnDisk": "\"{name}\" has been changed on disk. Do you want to reload it?"
+    }
+  },
+  "spellchecker": {
+    "failedToRemoveWord": "Failed to remove word from dictionary",
+    "unexpectedError": "Unexpected spellchecker error"
+  },
+  "editor": {
+    "imageDrop": {
+      "saveTitle": "Save document to use a relative image directory",
+      "saveMessage": "Saving the document will store the image in the configured relative directory. Canceling will store the image in the global image directory.",
+      "failed": "Could not insert the image"
+    },
+    "export": {
+      "error": "Export error",
+      "errorExporting": "Error exporting {type} file",
+      "failed": "{type} export failed"
+    },
+    "insertTable": {
+      "title": "Insert Table",
+      "rows": "Rows",
+      "columns": "Columns"
+    },
+    "mediaViewer": {
+      "title": "Preview",
+      "close": "Close",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit to window",
+      "actualSize": "Actual size",
+      "saveTitle": "Save diagram",
+      "saveSvg": "Save as SVG",
+      "savePng": "Save as PNG",
+      "copyImage": "Copy image",
+      "copied": "Image copied to the clipboard",
+      "saveFailed": "Could not save the image: {error}",
+      "copyFailed": "Could not copy the image: {error}"
+    },
+    "notifications": {
+      "notificationNotFound": "Notification not found"
+    },
+    "print": {
+      "error": "Print error for \"{title}\"",
+      "failed": "Print failed"
+    },
+    "sourceCode": {},
+    "spellcheck": {
+      "disabledError": "Spellcheck disabled error",
+      "errorSwitchingLanguage": "Error switching spellcheck language {languageCode}",
+      "languageMissing": "Spellcheck language missing {languageCode}",
+      "switchError": "Spellcheck switch error for {languageCode}, {error}",
+      "title": "Spellcheck"
+    },
+    "tabs": {
+      "close": "Close {name}",
+      "preview": "{name}, preview tab",
+      "list": "Open documents"
+    }
+  },
+  "readingMode": {
+    "title": "Reading Mode",
+    "edit": "Edit Mode",
+    "lock": "Enter Reading Mode",
+    "unlock": "Switch to Edit Mode",
+    "defaultMode": "Default mode for opened files",
+    "defaultNote": "Applies to existing files opened from now on. New documents remain editable.",
+    "unsaved": "Reading Mode is on. Unsaved changes are retained and auto-save is paused.",
+    "failed": "Could not switch document mode",
+    "closeSave": "Switch to Edit Mode and Save",
+    "exportSource": "Choose an export destination other than the source file.",
+    "unavailable": "Unavailable in Reading Mode",
+    "viewImage": "View Image",
+    "copyLink": "Copy Link Address",
+    "resumed": "Edit Mode is on. Auto-save has resumed."
+  },
+  "toolbar": {
+    "fileActions": "File actions",
+    "viewActions": "View and document actions",
+    "toggleSidebar": "Show or hide the sidebar",
+    "newDocument": "New document",
+    "openFile": "Open file",
+    "save": "Save",
+    "copyAll": "Copy all",
+    "copyAllHint": "Copy the whole document as Markdown",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "copyFailedDetail": "The clipboard refused the document. Try again.",
+    "viewMode": "View mode",
+    "read": "Reading",
+    "edit": "Editing",
+    "source": "Source",
+    "theme": "Theme",
+    "lightThemes": "Light themes",
+    "darkThemes": "Dark themes",
+    "settings": "Settings",
+    "print": "Print document"
+  },
+  "statusBar": {
+    "saved": "Saved",
+    "unsaved": "Unsaved",
+    "lines": "Lines: {count}",
+    "characters": "Characters: {count}",
+    "formatMarkdown": "Markdown",
+    "formatPlainText": "Plain Text",
+    "formatLog": "Log",
+    "formatConfig": "Configuration",
+    "viewOptions": "View options",
+    "viewOptionsSource": "Source code and text files",
+    "viewLineNumbers": "Line numbers",
+    "viewWrap": "Wrap lines",
+    "viewActiveLine": "Active line highlight"
+  },
+  "welcome": {
+    "title": "Welcome to Markdown Core",
+    "stepsLabel": "Setup steps",
+    "steps": {
+      "news": "What's new",
+      "welcome": "Welcome",
+      "appearance": "Appearance",
+      "editor": "Editor and reading",
+      "files": "File associations",
+      "guide": "Quick guide",
+      "done": "Finish"
+    },
+    "setUp": "Set up now",
+    "skip": "Skip setup",
+    "back": "Back",
+    "next": "Next",
+    "start": "Start using Markdown Core",
+    "intro": {
+      "lead": "A Markdown editor and reader for technical documents, code, logs and reports.",
+      "modesTitle": "One file, three views",
+      "modes": "Read, edit visually or work on the source, and copy the whole document at once.",
+      "technicalTitle": "Made for technical content",
+      "technical": "Numbered and highlighted code blocks, and status words colored in reading mode.",
+      "offlineTitle": "Local by default",
+      "offline": "Your files stay on this computer. Network features stay off until you turn them on."
+    },
+    "appearance": {
+      "title": "Choose how it looks",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "codeLinked": "Same as the document"
+    },
+    "editor": {
+      "title": "Editor and reading",
+      "codeBlocks": "Code blocks",
+      "codeLinesNote": "Lines inside each code block, in editing and reading modes.",
+      "sourceMode": "Source-code mode",
+      "sourceLinesNote": "Lines of the whole Markdown file, in source-code mode only.",
+      "reading": "Reading"
+    },
+    "guide": {
+      "title": "Quick guide",
+      "demo": "Open a demo document",
+      "syntax": "What you can write",
+      "headings": "Headings",
+      "emphasis": "Bold and italic",
+      "lists": "Lists",
+      "tasks": "Checklists",
+      "tables": "Tables",
+      "links": "Links",
+      "quotes": "Blockquotes",
+      "code": "Code blocks",
+      "highlighting": "Syntax highlighting",
+      "highlightingNote": "Write the language after the opening backticks, or leave it empty to have it detected.",
+      "alertsNote": "Shown as alerts when GitHub Alerts is enabled.",
+      "reports": "Colored technical reports",
+      "reportsNote": "Status words such as PASS, WARNING and ERROR are colored in reading mode.",
+      "insert": "Insert menu",
+      "insertNote": "Type it on an empty line in editing mode.",
+      "shortcuts": "Modes and shortcuts",
+      "editNote": "Use the Editing button in the top bar.",
+      "find": "Find in document",
+      "palette": "Command palette",
+      "print": "Print and export",
+      "printNote": "Printer button in the top bar. HTML and PDF are under File, Export.",
+      "customize": "To change themes, colors and fonts, open Settings and choose Appearance. Text colors come from the theme: Markdown has no syntax for them."
+    },
+    "done": {
+      "title": "You are all set",
+      "reopen": "You can open this guide again from the Help menu.",
+      "network": "Automatic update checks and remote content remain off until you enable them in Settings."
+    },
+    "news": {
+      "title": "What's new in version {version}",
+      "workspace": "Insert H1–H6 headings from the + button beside the table of contents. The full file path now has its own bar at the bottom, and the A button opens the formatting panel.",
+      "performance": "Large documents and logs open faster and use less memory, and typing in long documents is more responsive.",
+      "updates": "If you turn on automatic update checks, a notice tells you when a new version is available. Nothing is downloaded or installed until you choose.",
+      "icon": "Files associated with Markdown Core have a new document icon."
+    }
+  },
+  "documentLayout": {
+    "document": "Document",
+    "wide": "Wide",
+    "technical": "Technical Editor",
+    "focus": "Focus"
+  },
+  "formatPanel": {
+    "title": "Formatting panel",
+    "hide": "Hide formatting panel",
+    "unavailableHere": "{name}: not available at the cursor",
+    "text": "Text",
+    "paragraph": "Paragraph",
+    "insert": "Insert",
+    "appearance": "Appearance",
+    "blocked": {
+      "readOnly": "Reading mode: editing is off. Appearance settings still work.",
+      "source": "Formatting buttons work in Edit mode, not in Source mode.",
+      "plainText": "Plain-text file: Markdown formatting is not available."
+    },
+    "alignment": "Markdown has no paragraph alignment. To align a table column, use the table toolbar.",
+    "alignLeft": "Align left",
+    "alignCenter": "Align center",
+    "alignRight": "Align right",
+    "widthOverridden": "Wide and Technical layouts use the full width."
+  },
+  "readingPreset": {
+    "title": "Reading preset",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "extended": "Extended reading",
+    "technical": "Technical",
+    "custom": "Custom",
+    "paragraphSpacing": "Paragraph spacing (em)",
+    "pageMargin": "Side margin (px)"
+  },
+  "focusReading": {
+    "title": "Focus reading",
+    "enter": "Enter focus reading",
+    "exit": "Exit focus",
+    "progress": "Reading progress",
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "highlight": "Highlight paragraph"
+  },
+  "navigation": {
+    "title": "Navigation",
+    "menu": "Navigation",
+    "history": "Browsing history",
+    "back": "Back",
+    "forward": "Forward",
+    "bookmarks": "Bookmarks",
+    "addBookmark": "Add bookmark",
+    "noBookmarks": "No bookmarks in this document",
+    "renameBookmark": "Rename bookmark",
+    "removeBookmark": "Remove bookmark",
+    "bookmarkLine": "Line {line}",
+    "bookmarkDefault": "Bookmark {index}",
+    "bookmarkFailed": "A bookmark could not be added here",
+    "goToLine": "Go to Line",
+    "goToLinePlaceholder": "Line number",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Enter a line between 1 and {count}",
+    "goToLineUnavailable": "Go to Line is available in Source mode and text files",
+    "go": "Go",
+    "searchOpenDocuments": "Search Open Documents",
+    "searchScope": "Search scope",
+    "searchScopeFolder": "Folders",
+    "searchScopeOpen": "Open documents",
+    "searchOpenPlaceholder": "Search open documents",
+    "searchOpenResultInfo": "{matchCount} matches in {documentCount} documents",
+    "searchCancelled": "Search cancelled",
+    "searchOpenLimited": "Search limited to the first {count} matches",
+    "untitled": "Untitled",
+    "copySection": "Copy Section as Markdown",
+    "copySectionSuccess": "Section copied as Markdown",
+    "copySectionFailed": "The section could not be copied",
+    "expandSection": "Expand Section",
+    "collapseSection": "Collapse Section"
+  },
+  "logAnalysis": {
+    "title": "Log Analysis",
+    "exit": "Exit Log Analysis",
+    "analyzing": "Analyzing… {percent}%",
+    "totalLines": "{total} lines",
+    "shownLines": "{shown} of {total} lines",
+    "levels": "Filter by level",
+    "noLevels": "No log levels recognized",
+    "noResults": "No lines match the filters",
+    "search": "Search lines",
+    "previous": "Previous occurrence",
+    "next": "Next occurrence",
+    "originalLine": "Go to original line",
+    "originalLineHint": "Show this line with everything around it",
+    "clearFilters": "Clear filters",
+    "showFilters": "Show filters",
+    "hideFilters": "Hide filters",
+    "copyExport": "Copy and export",
+    "copyDocument": "Copy whole document",
+    "copyResults": "Copy filtered results",
+    "exportResults": "Export filtered results…",
+    "exported": "Exported",
+    "exportFailed": "Export failed"
+  }
+}
