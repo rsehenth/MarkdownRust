@@ -1,0 +1,5 @@
+# Markdown Rust logo. 256 units wide, seen from above; parts stack in z.
+# The leaning M keeps the family mark of Markdown Core; the diamond sits in its valley.
+badge = rect2d(232, 232, at=(0.0, 0.0), r=54, segs=24) | extrude2d(0, 2) | mat("badge", color=(0.812, 0.310, 0.122), metallic=0, roughness=1)
+letter = [(-87.16, -62), (-64.84, 62), (-35.84, 62), (3.24, 18), (58.16, 62), (87.16, 62), (64.84, -62), (34.84, -62), (49.96, 22), (-3.78, -21), (-42.04, 22), (-57.16, -62)] | fillet2d(5, segs=6) | extrude2d(2, 4) | mat("letter", color=(0.129, 0.086, 0.075), metallic=0, roughness=1)
+spark = [(-6.12, -34), (11.1, -55), (-13.68, -76), (-30.9, -55)] | extrude2d(2, 4) | mat("spark", color=(1.0, 0.776, 0.471), metallic=0, roughness=1)

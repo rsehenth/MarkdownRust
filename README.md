@@ -1,3 +1,5 @@
+<img src="assets/brand/logo.png" alt="Markdown Rust logo" width="96">
+
 # Markdown Rust
 
 A native Markdown editor for Windows x64, written entirely in Rust, interface and editor included. Markdown Core 1.3.0 is its reference. It is **in development** and does not replace Markdown Core yet.
@@ -18,7 +20,7 @@ sh cargo.sh build --release
 target/release/markdown-rust.exe fixtures/sample.md
 ```
 
-`cargo.sh` keeps the downloaded crates inside `.tools/`. It uses the toolchain given in `MR_RUSTUP_HOME`. Plain `cargo` also works.
+`cargo.sh` keeps the downloaded crates inside `.tools/`. It uses the toolchain given in `MR_RUSTUP_HOME`, or the `cargo` of your computer. Plain `cargo` also works.
 
 Shortcuts are those of 1.3.0 and appear in the menus. Settings, session and unsaved text are kept in `%APPDATA%\Markdown Rust`; `--profile <folder>` uses another folder.
 

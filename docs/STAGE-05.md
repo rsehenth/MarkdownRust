@@ -24,6 +24,18 @@ Version 0.5.0. Delivered 2026-12-27, **waiting for the owner**. The state of eac
 
 It names Markdown Core as the reference project and Lucas Sehnem as the person responsible. The complete notices, MarkText included, stay in `LICENSE` and `THIRD_PARTY_NOTICES.md`, which open from the same window.
 
+## Logo and document icon
+
+Drawn with Sculta 0.5.1 after the mark of Markdown Core, whose files stay as they were. The "M" stays, now leaning forward; rust and ember replace white and teal.
+
+| Logo | Document |
+| --- | --- |
+| <img src="../assets/brand/logo.png" alt="Logo" width="128"> | <img src="../assets/brand/document.png" alt="Document icon" width="128"> |
+
+- Sources, SVG and PNG are in `assets/brand/`. `python tools/icons.py <sculta.mjs>` makes `assets/icon.ico` and `assets/document.ico`, ten sizes from 16 to 256 pixels. The smallest sizes have their own simpler drawing.
+- The logo is resource 1 of the executable: file, window and About. The document icon is resource 2; Windows reads both out of the executable at 16, 32, 48 and 256 pixels.
+- **Pending, stage 6:** no installer or file association exists, so nothing uses the document icon yet. The association the person chooses points to `MarkdownRust.exe,-2`. Not tested in the Explorer.
+
 ## What this stage resolves, and what stays
 
 | Pending before | Now |
@@ -71,7 +83,7 @@ Compared with the approved stage 4 executable, `node tools/versus.mjs <stage 4> 
 | `log-10k.log` | 413 (372-427) → 381 (371-483) | 30.4 (30.2-30.6) → 30.8 (30.5-30.9) | 31.0 (30.5-31.9) → 30.7 (30.4-30.8) | 6.7 (6.2-7.8) → 8.3 (6.7-10.4) | 14.1 (13.9-14.3) → 14.0 (13.7-14.2) |
 | `log-100k.log` | 472 (428-624) → 478 (431-572) | 50.9 (50.8-51.0) → 51.4 (51.3-51.8) | 51.2 (51.0-52.6) → 52.3 (51.0-52.5) | 8.4 (7.2-10.9) → 9.5 (7.2-10.7) | 14.4 (13.9-14.9) → 14.0 (13.7-14.1) |
 
-Executable: 105,311,232 bytes (stage 4) → 107,198,976 bytes.
+Executable: 105,311,232 bytes (stage 4) → 107,623,936 bytes, 0.4 MB of it the icons.
 
 ## Limits
 

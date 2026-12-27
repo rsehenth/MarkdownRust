@@ -96,7 +96,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | About | Name, version, license | `src/about.rs`: a window with version, description, reference project, person responsible, license and the notices | Done | Waiting |
 | Spelling | Marks, suggestions, dictionary | `src/spell.rs`: the checker of Windows, suggestions and own dictionary in the menu. Off by default | Partial: not in Source; the language is chosen, not guessed | Waiting |
 | Screen readers | - | NVDA reads and follows the page; links, tasks and table indices are named; the side panel and its trees are in the tree of Windows | Partial: NVDA and Narrator not used by a person since stage 2 | Approved |
-| Program icon | - | The official icon of 1.3.0 | Done | Approved |
-| Icons and association of file types | - | - | Open, stage 6 | - |
+| Program icon | - | Own logo, after the "M" of Markdown Core: `assets/brand/`, `tools/icons.py` | Done | Waiting |
+| Icons and association of file types | - | The document icon is drawn and is resource 2 of the executable; nothing registers it yet | Open, stage 6 | - |
 | Installer, portable | - | One executable | Open, stage 6 | - |
 | Own signed updates | - | - | Open, stage 6 | - |
