@@ -36,7 +36,12 @@ $licenseFolder = Join-Path $out 'license-material'
 $licenseArchive = Join-Path $out 'THIRD_PARTY_LICENSES.zip'
 & node (Join-Path $PSScriptRoot 'package-licenses.mjs') $licenseFolder
 if ($LASTEXITCODE -ne 0) { throw 'Could not collect third-party license material' }
+# Cargo registry archives can have timestamps from before the ZIP format's 1980 limit.
+Get-ChildItem -LiteralPath $licenseFolder -Recurse -File | ForEach-Object {
+    $_.LastWriteTime = [DateTime]::new(2000, 1, 1)
+}
 Compress-Archive -Path (Join-Path $licenseFolder '*') -DestinationPath $licenseArchive
+if (!(Test-Path -LiteralPath $licenseArchive -PathType Leaf)) { throw 'License archive was not created' }
 Copy-Item -LiteralPath $appExe.FullName -Destination $portable
 & $compiler /WX /V3 "/DVERSION=$version" "/DOUTPUT=$setup" "/DROOT=$root" "/DAPP_EXE=$portable" "/DNSIS_LICENSE=$nsisLicense" "/DLICENSES=$licenseArchive" (Join-Path $root 'installer/setup.nsi')
 if ($LASTEXITCODE -ne 0) { throw 'NSIS compilation failed' }
