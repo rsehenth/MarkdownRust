@@ -9,12 +9,15 @@ A native Markdown editor for **Windows x64**, written entirely in Rust. Markdown
 - Independent product: its own repository, profile folder and identifiers. It never joins the Markdown Core update channel.
 - A feature is **done** only when it does what 1.3.0 does. Showing the source with a notice (Vega, flowchart.js, js-sequence, raw HTML) is a placeholder and stays open in the roadmap.
 - Themes use a native format. Keep the identity and the official themes of Markdown Core as the reference. CSS themes are incompatible; document it wherever themes are described.
-- Interface texts must come from translation files, starting with EN-US and PT-BR and open to the other Markdown Core languages. The texts of the proof are still fixed in the source.
+- The interface has three languages: English, Brazilian Portuguese and Spanish. The owner dropped the others. Every text comes from `assets/locales/`: `en`, `pt` and `es` are the files of 1.3.0, `app.json` holds what is ours. A new text needs all three.
+- Every action is one `Command` in `src/commands.rs`. Menus, buttons and keys use that list, so they cannot disagree.
+- A control appears only when it works. Before finishing an interface change, look at it with `tools/shots.mjs`: light, dark, narrow and one other language.
 
 ## Stages
 
 - Work only on the stage marked open in ROADMAP.md. The next one starts after the owner approves the executable.
-- Update ROADMAP.md in the same commit that changes the state of an item.
+- Update ROADMAP.md and [docs/PARITY.md](docs/PARITY.md) in the same commit that changes the state of an item. Only the owner's approval changes the "Owner" column.
+- A feature of 1.3.0 is dropped only by a decision of the owner, recorded with the date.
 
 ## Safety
 
@@ -34,11 +37,13 @@ The reason for this project. Measure before claiming, and keep these properties:
 - Only visible content is laid out; long documents stay virtual.
 - An edit costs in proportion to the edit. Every change of the text goes through `EditorState::edit`, which records it for undo.
 - Undo keeps the changed text, never copies of the document.
+- After a change that draws or keeps something, compare with the last approved executable: `node tools/versus.mjs <old> <new>`. Stage 2 lost 10 ms per frame and 60 MiB this way before it was measured.
 - Images, diagrams and formulas render outside the interface thread. Caches have a limit and release what is not used.
 
 ## Tests
 
 - Run the tests of what changed. Full suites are for release candidates or when the owner asks.
+- `node tools/session.mjs` after any change to documents, tabs, session or recovery: it ends the program by force and checks every byte.
 - A failing or weakened test is reported, never hidden. State what was not verified.
 - **Rust Anything** may compare pure functions, with inputs written by us and an independent test beside it. "Gate passed" is not proof. Never run its `setup` or install its global integration.
 

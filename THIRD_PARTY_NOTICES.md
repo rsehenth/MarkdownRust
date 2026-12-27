@@ -1,11 +1,11 @@
 # Third-party notices
 
-This is a technical proof and is not distributed. `THIRD_PARTY_CRATES.txt` lists every crate compiled into the Windows x64 program, with its license and source. `node tools/licenses.mjs --write` refreshes it. A published program must also carry the complete license texts.
+This program is not distributed yet. `THIRD_PARTY_CRATES.txt` lists every crate compiled into the Windows x64 program, with its license and source. `node tools/licenses.mjs --write` refreshes it. A published program must also carry the complete license texts.
 
 | Work                                                                                         | Used for                                                             | License           |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------- |
 | [MarkText](https://github.com/marktext/marktext), Luo Ran and MarkText contributors            | Origin of Markdown Core                                              | MIT               |
-| [Markdown Core](https://github.com/rsehenth/markdown-core)                                    | Functional reference; `src/document.rs`, `tools/` and `research/rust-anything/unit/` derive from it | MIT               |
+| [Markdown Core](https://github.com/rsehenth/markdown-core)                                    | Reference; `src/document.rs`, `src/session.rs`, `tools/`, `research/rust-anything/unit/`, the texts in `assets/locales/`, the colors in `assets/themes.json` and the icon derive from it | MIT               |
 | [GPUI](https://github.com/zed-industries/zed), Zed Industries (published as `gpui-pre`)        | Window, text and drawing                                             | Apache-2.0        |
 | [gpui-component](https://github.com/longbridge/gpui-kit), Longbridge                          | Controls and source editor                                           | Apache-2.0        |
 | [zorite-editor](https://github.com/packetThrower/zorite), Will Lehnertz                       | Visual Markdown editor; `vendor/zorite-editor` is a changed copy | MIT               |
@@ -14,5 +14,13 @@ This is a technical proof and is not distributed. `THIRD_PARTY_CRATES.txt` lists
 | [Typst](https://github.com/typst/typst) | PDF export | Apache-2.0 |
 | [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) | Markdown for the PDF | MIT |
 | [merman](https://crates.io/crates/merman)                                                     | Mermaid diagrams                                                     | MIT or Apache-2.0 |
+| [Open Sans](https://github.com/googlefonts/opensans), The Open Sans Project Authors | Document font; license in `assets/fonts/` | Apache-2.0 |
+| [DejaVu Sans Mono](https://dejavu-fonts.github.io/), Bitstream and the DejaVu authors | Code font; license in `assets/fonts/` | Bitstream Vera and public domain |
+| [Lucide](https://lucide.dev), through `gpui-kit-assets` | Interface icons | ISC |
+| [syntect](https://github.com/trishume/syntect) and [two-face](https://github.com/CosmicHorrorDev/two-face) | Code colors and grammars; two-face lists the license of each grammar | MIT, and MIT or Apache-2.0 |
+| [encoding_rs](https://github.com/hsivonen/encoding_rs) and [chardetng](https://github.com/hsivonen/chardetng), Mozilla and Henri Sivonen | Reading and detecting encodings | Apache-2.0 or MIT, encoding_rs also BSD-3-Clause |
+| [embed-resource](https://github.com/nabijaczleweli/rust-embed-resource) | Puts the icon in the executable; not part of it | MIT |
+
+The code themes carry the names of their origins (Nord, Dracula, Solarized, Gruvbox and others). Their colors come from the style sheets of Markdown Core 1.3.0.
 
 The Zorite application is GPL-3.0-or-later. No code of it is used; only the libraries above, which their author publishes under MIT.

@@ -1,6 +1,6 @@
 # Markdown Rust: Plan
 
-Status: option 1 approved on 2026-12-26. Stage 1 is done and waits for the owner: [results](STAGE-01.md). Markdown Core 1.3.0 is the functional and visual reference and is not modified by this project.
+Status: option 1 approved on 2026-12-26. Stage 1 was approved on 2026-12-26 ([results](STAGE-01.md)); stage 2 is done and waits for the owner: [results](STAGE-02.md). Markdown Core 1.3.0 is the functional and visual reference and is not modified by this project.
 
 Scope of the first version: **Windows x64 only**. Linux and macOS are possible later, without a date, and take no part in development, tests or the first publication.
 
@@ -82,6 +82,8 @@ Versions and dates from crates.io on 2026-12-26.
 
 ## 4. Inventory of 1.3.0
 
+The first inventory, kept for its effort and risk. The current state is in the [parity matrix](PARITY.md).
+
 **Ready** component exists · **Build** from known parts · **Gap** no equivalent found. "Proof" means it ran here. Effort: S, M, L, XL.
 
 | Feature                                                 | State  | Work and component                                                                                                                                     | Effort | Risk   |
@@ -107,7 +109,7 @@ Versions and dates from crates.io on 2026-12-26.
 | Folders, watching, search in files                      | Build  | `notify`, and ripgrep's own libraries                                                                                                                  | M      | Low    |
 | Session, recovery, several windows                      | Build  | 3,471 lines of rules in 1.3.0. The most important code for not losing work                                                                              | L      | High   |
 | Settings, shortcuts, command palette, welcome           | Build  | Same files as 1.3.0                                                                                                                                    | L      | Low    |
-| 14 interface languages                                  | Build  | The same JSON files                                                                                                                                    | S      | Low    |
+| 3 interface languages (the owner dropped 11)            | Done   | The same JSON files                                                                                                                                    | S      | Low    |
 | HTML and Pandoc export                                  | Build  | `comrak` for HTML, with diagrams and formulas as SVG                                                                                                   | M      | Medium |
 | **PDF with outline and tags** | Proof | Works: [stage 1](STAGE-01.md). Page options, headers, footers and themes of 1.3.0 remain | L | Medium |
 | **Printing** | Proof | Works through the Windows print system. A real printer was not tried | M | Medium |
@@ -164,24 +166,14 @@ Consequences:
 
 Each stage ends with a working program, its own tests and an owner review. Time is my own working time, including builds. It excludes your reviews and waiting. It extrapolates from this proof and the audit (roughly 500 lines an hour, with builds), so confidence is **low** and it is an order of magnitude, not a commitment.
 
-| Stage                     | Delivers                                                                                                   | My time      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------ |
-| 0. Proof                  | This delivery                                                                                              | Done         |
-| 1. Three risk proofs      | Screen reader on the editor, printing and PDF, editing compared with Muya. **Gate A**                       | Done, waiting for the owner |
-| 2. Safe documents         | Encodings, tabs, session, recovery, external changes, import of 1.x data. **Gate B**                        | 12–30 h      |
-| 3. Editor parity          | Editing behavior, HTML subset, images, diagrams, highlighting, input methods, format panel                  | 25–70 h      |
-| 4. Complete interface     | Settings, themes, layouts, shortcuts, 14 languages, search, bookmarks, folders, Log Analysis                 | 20–45 h      |
-| 5. Output                 | Print, PDF, HTML, Pandoc, spelling                                                                         | 12–35 h      |
-| 6. Windows package        | Installer, portable, associations, updater. **Gate C**                                                      | 8–18 h       |
-| 7. Preview                | Side by side with 1.3.0, corrections. **Gate D**                                                            | 8–25 h       |
-| **Total**                 |                                                                                                            | **93–243 h** |
+The stages and their order are in [ROADMAP.md](../ROADMAP.md), revised in stage 2. The first estimate, for all of them, was 93–243 h.
 
 For comparison, the audit estimated **34–91 h** for Tauri on Windows, also with low confidence, keeping the present interface and editor.
 
 | Gate | Question                                                                                                            | If not                                                                                 |
 | ---- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | A    | Can Narrator and NVDA read and edit a document? Does a page print correctly? Can the Muya differences be closed?     | Stop, or accept a smaller product in writing, or go to Tauri. Cost so far is one stage   |
-| B    | Does no test lose a byte of a document or of unsaved text?                                                          | Stage 3 does not start                                                                 |
+| B    | Does no test lose a byte of a document or of unsaved text? **Passed in stage 2**                                     | Stage 3 does not start                                                                 |
 | C    | Are all criteria of section 9 met, except those the owner removed in writing?                                       | It stays a preview                                                                     |
 | D    | Do upgrade, return to 1.3.0 and uninstall pass on a disposable Windows profile?                                     | Electron stays the main version                                                        |
 
@@ -194,10 +186,10 @@ Pure functions are ported by hand and compared with the TypeScript original on t
 1. **Documents.** Opening and saving without editing leaves every file of the corpus identical. Editing one block changes only that block. Files that cannot be represented are refused with an explanation.
 2. **Unsaved work.** The process is ended by force at any moment and the text returns, up to the last checkpoint interval of 1.3.0.
 3. **Markdown.** The CommonMark and GFM examples produce the same structure as 1.3.0. Every accepted difference is listed.
-4. **Features.** Every row of section 4 is either checked against 1.3.0 or removed by a written owner decision.
+4. **Features.** Every row of the [parity matrix](PARITY.md) is either checked against 1.3.0 or removed by a written owner decision.
 5. **Data.** A profile written by the published 1.3.0 is imported with all bookmarks, positions, tabs, unsaved texts and known preferences. The original folder has the same hashes afterwards.
 6. **Accessibility.** Everything works with the keyboard only. Narrator and NVDA announce text, headings, tables, menus and dialogs, and follow the caret. Contrast is at least that of 1.3.0. High contrast and 200% scale are usable.
-7. **Languages and input.** 14 interface languages. Typing with dead keys, Portuguese, Chinese, Japanese and Korean input methods. Right-to-left text.
+7. **Languages and input.** English, Brazilian Portuguese and Spanish. Typing with dead keys, Portuguese, Chinese, Japanese and Korean input methods. Right-to-left text.
 8. **Output.** Printed pages and PDF compared page by page on the reference documents, including outline, tags, links and page breaks.
 9. **Performance.** In the scenarios of [PROOF.md](PROOF.md), at least 10 alternating pairs, with the complete program: no scenario slower than 1.3.0 beyond the variation, and lower private memory in all of them.
 10. **Security.** Opening a document starts no network access and no program. Updates refuse altered manifests and files. Licenses and advisories are checked in every release.
@@ -205,9 +197,9 @@ Pure functions are ported by hand and compared with the TypeScript original on t
 ## 10. Licenses
 
 - This project: MIT, keeping the notices of MarkText and Markdown Core because it derives rules and text from them.
-- The Windows executable contains 470 third-party crates, all with permissive licenses or MPL-2.0. The four under MPL-2.0 only (`cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext`) are compatible if their notices and source offer are kept and changes to their files are published.
+- The Windows executable contains 601 third-party crates, all with permissive licenses or MPL-2.0. The four under MPL-2.0 only (`cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext`) are compatible if their notices and source offer are kept and changes to their files are published.
 - `merman`'s optional ELK layout is EPL-2.0 and stays off.
-- No known vulnerability. Three crates are marked unmaintained: `instant`, `paste`, `ttf-parser`.
+- Advisories and unmaintained crates for the current build are listed in [stage 2](STAGE-02.md#dependencies).
 - `tools/licenses.mjs` repeats the check and fails on an unknown license. The complete license texts must accompany any published program; that generator is part of stage 6.
 
 ## 11. Risks
@@ -233,19 +225,19 @@ Pure functions are ported by hand and compared with the TypeScript original on t
 
 ## 13. Themes
 
-A theme is a data file with named colors, fonts, sizes and spacing; it cannot run code or load anything. The colors of the official themes convert to it. A user CSS theme of 1.x does not work, because there are no CSS elements to style. An import tool is evaluated in stage 4: it could read the colors and fonts of a CSS theme and list, by name, every rule it dropped. It is not promised.
+A theme is a data file with named colors, fonts, sizes and spacing; it cannot run code or load anything. The colors of the official themes convert to it. A user CSS theme of 1.x does not work, because there are no CSS elements to style. An import tool is evaluated in stage 5: it could read the colors and fonts of a CSS theme and list, by name, every rule it dropped. It is not promised.
 
 ## 14. Performance from the start
 
-Each item is built in the stage that needs it, and only after a measurement shows the need. Results so far: [stage 1](STAGE-01.md).
+Each item is built in the stage that needs it, and only after a measurement shows the need. Results so far: [stage 2](STAGE-02.md#performance).
 
-| Subject | State after stage 1 | Next | Stage |
+| Subject | State after stage 2 | Next | Stage |
 | ------- | ------------------- | ---- | ----- |
-| Long documents | The source view lays out only the visible lines. The visual editor keeps shaped lines but visits every line | Lay out only what is near the screen, with estimated heights for the rest | 3 |
-| Parsing | Every key scans the whole text again | Scan from the edited block to the first unchanged state | 3 |
+| Long documents | The source view lays out only the visible lines. The visual editor keeps shaped lines but visits every line | Lay out only what is near the screen, with estimated heights for the rest | 4 |
+| Parsing | Every key scans the whole text again | Scan from the edited block to the first unchanged state | 4 |
 | Undo | **Done**: recorded changes, at most 1,000 steps and 32 MiB, no copies of the text | - | - |
 | Images, diagrams, formulas | **Done**: rendered outside the interface thread | Cancel what left the screen | 3 |
-| Caches | **Done**: 96 MiB for each kind of picture, oldest released first, graphics memory freed when the document closes | One limit for the whole program, when tabs exist | 2 |
+| Caches | **Done**: 96 MiB for each kind of picture, oldest released first, graphics memory freed when the document closes | **Done in stage 2**: one limit for all documents | - |
 | Startup | Nothing is loaded that the first window does not need. PDF fonts are read at export | Keep below 1.3.0 in every stage | all |
-| Long operations | PDF export and printing run in the background | Opening and saving too, with progress and cancel | 2 |
-| Idle use | No timers of our own | Measure CPU and GPU at rest with several tabs | 2 |
+| Long operations | PDF export and printing run in the background | Opening and saving too, with progress and cancel | 5 |
+| Idle use | No timers of our own | Measure CPU and GPU at rest with several tabs | 3 |

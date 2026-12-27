@@ -54,6 +54,7 @@ byteorder v1.5.1	Unlicense OR MIT	https://github.com/BurntSushi/byteorder
 byteorder-lite v0.1.0	Unlicense OR MIT	https://github.com/image-rs/byteorder-lite
 bytes v1.12.2	MIT	https://github.com/tokio-rs/bytes
 cfg-if v1.0.5	MIT OR Apache-2.0	https://github.com/rust-lang/cfg-if
+chardetng v0.1.17	Apache-2.0 OR MIT	https://github.com/hsivonen/chardetng
 chinese-number v0.7.8	MIT	https://github.com/magiclen/chinese-number
 chinese-variant v1.1.6	MIT	https://github.com/magiclen/chinese-variant
 ciborium v0.2.2	Apache-2.0	https://github.com/enarx/ciborium

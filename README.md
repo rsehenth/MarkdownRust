@@ -1,10 +1,12 @@
 # Markdown Rust
 
-A study of Markdown Core as a native Windows x64 application written entirely in Rust, interface and editor included. This is a **technical proof**, not a replacement for Markdown Core.
+A native Markdown editor for Windows x64, written entirely in Rust, interface and editor included. Markdown Core 1.3.0 is its reference. It is **in development** and does not replace Markdown Core yet.
 
-- [Plan and recommendation](docs/PLAN.md)
-- [Stage 1: results and manual test](docs/STAGE-01.md), [roadmap](ROADMAP.md)
-- [What the proof does, does not do, and the measurements](docs/PROOF.md)
+![The window in the light theme](docs/images/light.png)
+
+- [Roadmap](ROADMAP.md) and [parity with 1.3.0](docs/PARITY.md)
+- [Stage 2: results and manual test](docs/STAGE-02.md), [stage 1](docs/STAGE-01.md)
+- [Plan, gates and risks](docs/PLAN.md), [first measurements](docs/PROOF.md)
 - [License](LICENSE) (MIT) and [third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Build and run
@@ -18,24 +20,21 @@ target/release/markdown-rust.exe fixtures/sample.md
 
 `cargo.sh` keeps the downloaded crates inside `.tools/`. It uses the toolchain given in `MR_RUSTUP_HOME`. Plain `cargo` also works.
 
-| Key              | Action                     |
-| ---------------- | -------------------------- |
-| `Ctrl+O`         | Open                       |
-| `Ctrl+S`         | Save                       |
-| `Ctrl+P`         | Print                      |
-| `Ctrl+E`         | Visual editor or source    |
-| `Ctrl+Shift+T`   | Light or dark theme        |
+Shortcuts are those of 1.3.0 and appear in the menus. Settings, session and unsaved text are kept in `%APPDATA%\Markdown Rust`; `--profile <folder>` uses another folder.
 
 ## Check
 
 ```sh
-sh cargo.sh test --release                 # files, image paths, diagrams, formulas
+sh cargo.sh test --profile fast            # the program; add "-p zorite-editor" for the editor
 sh cargo.sh build --release --manifest-path tools/probe/Cargo.toml --target-dir target/probe
 node tools/look.mjs fixtures/sample.md     # opens a copy, types, saves, compares every byte
+node tools/session.mjs                     # forced ends, recovery, encodings, reading position
+node tools/shots.mjs                       # pictures of the interface in results/shots
+node tools/versus.mjs old.exe new.exe      # speed and memory of two builds, alternating
 node tools/editing/compare.mjs             # editing cases against 1.3.0
 python tools/pdfcheck.py file.pdf          # reads an exported PDF with MuPDF
 node tools/licenses.mjs                    # licenses of all crates in the program
 node tools/bench.mjs small.md 6            # against 1.3.0; needs the files of the audit
 ```
 
-The window tests run on a separate Windows desktop. They do not take the focus, the keyboard or the clipboard.
+The window tests run on a separate Windows desktop. They do not take the focus, the keyboard or the clipboard. `MR_EXE=target/fast/markdown-rust.exe` tests the quick build.
