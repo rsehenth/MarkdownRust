@@ -63,6 +63,12 @@ impl From<std::io::Error> for OpenError {
     }
 }
 
+fn known_kind(path: &Path) -> Option<Kind> {
+    let extension = path.extension()?.to_string_lossy().to_lowercase();
+    let own = EXTENSIONS.iter().find(|(_, own)| own.contains(&extension.as_str()));
+    own.map(|(kind, _)| *kind)
+}
+
 fn digest(bytes: &[u8]) -> [u8; 32] {
     Sha256::digest(bytes).into()
 }
@@ -166,18 +172,12 @@ impl Document {
     }
 
     pub fn kind(&self) -> Kind {
-        let Some(path) = &self.path else {
-            return Kind::Markdown;
-        };
-        let extension = path
-            .extension()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_lowercase();
-        let known = EXTENSIONS
-            .iter()
-            .find(|(_, own)| own.contains(&extension.as_str()));
-        known.map_or(Kind::Text, |(kind, _)| *kind)
+        self.path.as_deref().map_or(Kind::Markdown, Self::kind_of)
+    }
+
+    /// Names of other kinds are read as plain text.
+    pub fn kind_of(path: &Path) -> Kind {
+        known_kind(path).unwrap_or(Kind::Text)
     }
 
     /// "UTF-8", "UTF-8 BOM", "windows-1252"...
@@ -228,16 +228,14 @@ impl Document {
         Ok(())
     }
 
+    /// The same file with the same known content.
+    pub fn same_file(&self, other: &Self) -> bool {
+        self.path == other.path && self.on_disk == other.on_disk
+    }
+
     /// Whether the program opens files with this extension by itself.
     pub fn is_known(path: &Path) -> bool {
-        let extension = path
-            .extension()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_lowercase();
-        EXTENSIONS
-            .iter()
-            .any(|(_, own)| own.contains(&extension.as_str()))
+        known_kind(path).is_some()
     }
 
     /// The person chose to write over what is on the disk now, whatever it is.

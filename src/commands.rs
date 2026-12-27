@@ -1,7 +1,7 @@
 //! Everything the menus, the shortcuts and the buttons can do, in one list.
 use crate::i18n::{self, t};
 use crate::session::Mode;
-use crate::settings::{LAYOUTS, Layout};
+use crate::settings::{LAYOUTS, Layout, Side};
 use crate::workspace::Workspace;
 use crate::{pandoc, theme};
 use gpui::{Action, App, KeyBinding, Menu, MenuItem, SharedString};
@@ -45,6 +45,7 @@ pub enum Output {
 pub enum Command {
     NewTab,
     Open,
+    OpenFolder,
     OpenRecent(usize),
     ClearRecent,
     Save,
@@ -67,6 +68,7 @@ pub enum Command {
     Replace,
     GoToLine,
     SearchOpenDocuments,
+    FindInFolder,
     Palette,
     Preferences,
     ToggleBookmark,
@@ -83,6 +85,7 @@ pub enum Command {
     Layout(Layout),
     FocusReading,
     FullScreen,
+    Sidebar,
     Outline,
     Panel,
     LineGuides,
@@ -116,9 +119,10 @@ pub enum Command {
 use Command::*;
 
 /// The shortcuts of Markdown Core 1.3.0 on Windows.
-pub const KEYS: [(&str, Command); 83] = [
+pub const KEYS: [(&str, Command); 85] = [
     ("ctrl-t", NewTab),
     ("ctrl-o", Open),
+    ("ctrl-shift-o", OpenFolder),
     ("ctrl-s", Save),
     ("ctrl-shift-s", SaveAs),
     ("ctrl-alt-e", Export(Output::Pdf)),
@@ -133,7 +137,8 @@ pub const KEYS: [(&str, Command); 83] = [
     ("shift-f3", FindPrevious),
     ("ctrl-r", Replace),
     ("ctrl-alt-g", GoToLine),
-    ("ctrl-shift-f", SearchOpenDocuments),
+    ("ctrl-shift-f", FindInFolder),
+    ("ctrl-alt-shift-f", SearchOpenDocuments),
     ("ctrl-shift-p", Palette),
     ("f1", Palette),
     ("ctrl-,", Preferences),
@@ -146,7 +151,7 @@ pub const KEYS: [(&str, Command); 83] = [
     ("ctrl-shift-l", ToggleLogAnalysis),
     ("ctrl-shift-f11", FocusReading),
     ("f11", FullScreen),
-    ("ctrl-j", Outline),
+    ("ctrl-j", Sidebar),
     ("ctrl-k", Outline),
     ("ctrl-alt-a", Panel),
     ("ctrl-1", Tab(0)),
@@ -233,6 +238,7 @@ impl Command {
         t(match self {
             NewTab => "menu.file.newTab",
             Open => "menu.file.openFile",
+            OpenFolder => "menu.file.openFolder",
             ClearRecent => "menu.file.clearRecentlyUsed",
             Save => "menu.file.save",
             SaveAs => "menu.file.saveAs",
@@ -259,6 +265,7 @@ impl Command {
             Replace => "menu.edit.replace",
             GoToLine => "navigation.goToLine",
             SearchOpenDocuments => "navigation.searchOpenDocuments",
+            FindInFolder => "menu.edit.findInFolder",
             Palette => "app.palette.title",
             Preferences => "preferences.title",
             ToggleBookmark => "navigation.addBookmark",
@@ -278,6 +285,7 @@ impl Command {
                 .map_or("", |l| l.1),
             FocusReading => "app.view.focus",
             FullScreen => "app.view.fullScreen",
+            Sidebar => "app.view.sidebar",
             Outline => "app.view.outline",
             Panel => "formatPanel.title",
             LineGuides => "app.view.guides",
@@ -384,6 +392,7 @@ pub fn palette_commands() -> Vec<Command> {
     vec![
         NewTab,
         Open,
+        OpenFolder,
         Save,
         SaveAs,
         Export(Output::Pdf),
@@ -395,6 +404,7 @@ pub fn palette_commands() -> Vec<Command> {
         Find,
         Replace,
         GoToLine,
+        FindInFolder,
         SearchOpenDocuments,
         ToggleBookmark,
         Bookmarks,
@@ -404,6 +414,7 @@ pub fn palette_commands() -> Vec<Command> {
         Mode(self::Mode::Editing),
         Mode(self::Mode::Source),
         Mode(self::Mode::LogAnalysis),
+        Sidebar,
         Outline,
         Panel,
         LineGuides,
@@ -475,7 +486,8 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
         let checked = match command {
             Mode(own) => mode == Some(own),
             Layout(own) => settings.layout == own,
-            Outline | Panel => workspace.shows(command),
+            Sidebar | Panel => workspace.shows(command),
+            Outline => workspace.shows(Sidebar) && settings.side == Side::Contents,
             LineGuides => settings.line_guides,
             LineNumbers => settings.line_numbers,
             WrapLines => settings.wrap,
@@ -537,6 +549,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
         Menu::new(t("menu.file.file")).items([
             item(NewTab),
             item(Open),
+            item(OpenFolder),
             MenuItem::submenu(Menu::new(t("menu.file.openRecent")).items(recent)),
             line(),
             item(Save),
@@ -568,6 +581,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             item(FindPrevious),
             item(Replace),
             item(GoToLine),
+            item(FindInFolder),
             item(SearchOpenDocuments),
             line(),
             item(ToggleBookmark),
@@ -588,6 +602,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             item(Mode(self::Mode::Source)),
             item(Mode(self::Mode::LogAnalysis)),
             line(),
+            item(Sidebar),
             item(Outline),
             item(Panel),
             item(LineGuides),

@@ -27,6 +27,7 @@ pub enum Modal {
     OpenSearch(OpenSearchState),
     Bookmarks,
     Preferences(PrefsTab),
+    Compare(crate::compare::Comparison),
     /// With the focus of its Close button.
     About(gpui::FocusHandle),
     Export(ExportState),
@@ -334,6 +335,7 @@ impl Workspace {
             Modal::Preferences(tab) => self.render_preferences(*tab, cx),
             Modal::About(close) => self.render_about(close, cx),
             Modal::Export(state) => self.render_export(state, cx),
+            Modal::Compare(state) => self.render_comparison(state, cx),
         };
         let backdrop = div()
             .id("modal-backdrop")
@@ -356,7 +358,7 @@ impl Workspace {
                     .role(Role::Dialog)
                     .w_full()
                     .max_w(match modal {
-                        Modal::Preferences(_) => px(820.),
+                        Modal::Preferences(_) | Modal::Compare(_) => px(820.),
                         Modal::About(_) => px(480.),
                         _ => px(620.),
                     })

@@ -8,7 +8,7 @@ This is a real Markdown document. Try things here, then close it, or save a copy
 | --- | --- |
 | Read, edit the page, or edit the raw Markdown | **Reading**, **Editing** and **Source** at the top |
 | Jump to a part of the document | The table of contents on the left |
-| Insert a heading | The **+** beside the title of the table of contents |
+| Insert a heading | The **+** at the top of the table of contents |
 | Format text, choose fonts, spacing and themes | The formatting panel, opened by the **A** at the top right |
 | Give a wide table more room | The layout menu at the right end of the status bar |
 

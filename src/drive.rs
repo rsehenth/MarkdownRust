@@ -140,10 +140,11 @@ impl Script {
                 let tabs = this.tabs.iter().map(|tab| {
                     json!({"name": tab.document.name(), "dirty": tab.dirty,
                         "waiting": matches!(tab.body, Body::Waiting), "mode": tab.mode,
-                        "caret": tab.caret(cx), "text": tab.text(cx)})
+                        "caret": tab.caret(cx), "text": tab.text(cx),
+                        "changed": tab.changed_on_disk, "missing": tab.missing.is_some()})
                 });
                 json!({"active": this.active, "message": this.message.to_string(),
-                    "scrolled": this.scrolled(cx), "tabs": tabs.collect::<Vec<_>>()})
+                    "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(), "tabs": tabs.collect::<Vec<_>>()})
             });
             return Ok(state.to_string());
         }

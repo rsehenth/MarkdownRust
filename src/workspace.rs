@@ -6,7 +6,7 @@ use crate::i18n::{self, t, tf};
 use crate::logs::LogState;
 use crate::modals::{Modal, PrefsTab};
 use crate::session::{self, Mode, Place, Profile, Session, Unsaved};
-use crate::settings::{Layout, Settings};
+use crate::settings::{Layout, Settings, Side};
 use crate::text::{self, Analysis, analyze};
 use crate::theme::{self, Look};
 use crate::net::Net;
@@ -58,6 +58,10 @@ pub struct Tab {
     pub dirty: bool,
     pub analysis: Rc<Analysis>,
     pub changed_on_disk: bool,
+    /// The file is gone; `true` when the text had nothing unsaved until then.
+    pub missing: Option<bool>,
+    /// The file is being compared; `true` when it has to be compared again.
+    pub checking: Option<bool>,
     /// Counts the edits.
     pub revision: u64,
     /// Cached Log Analysis state for this tab.
@@ -89,6 +93,8 @@ impl Tab {
             dirty: false,
             analysis: Rc::default(),
             changed_on_disk: false,
+            missing: None,
+            checking: None,
             revision: 0,
             log: None,
             history: None,
@@ -241,6 +247,9 @@ pub struct Workspace {
     pub server: Option<(Entity<input::InputState>, Subscription)>,
     profile: Profile,
     pub session: Session,
+    pub tree: crate::folders::Tree,
+    pub search: crate::search::Search,
+    pub watch: crate::watch::Watch,
     pub focus: FocusHandle,
     pub message: SharedString,
     pub find: Option<Find>,
@@ -300,7 +309,8 @@ impl Workspace {
             cx.observe_window_appearance(window, |this, window, cx| this.restyle(window, cx)),
             cx.observe_window_activation(window, |this, window, cx| {
                 if window.is_window_active() {
-                    this.check_disk(cx);
+                    let tabs: Vec<_> = this.tabs.iter().map(|tab| tab.id).collect();
+                    tabs.into_iter().for_each(|id| this.check_disk(id, window, cx));
                 } else {
                     this.save_session(window, cx);
                 }
@@ -326,6 +336,9 @@ impl Workspace {
             },
             profile,
             settings,
+            tree: Default::default(),
+            search: Default::default(),
+            watch: Default::default(),
             focus: cx.focus_handle(),
             message: SharedString::default(),
             find: None,
@@ -393,9 +406,11 @@ impl Workspace {
                 self.message = t("app.status.recovered");
             }
         }
+        self.load_folders(cx);
         for file in files {
-            self.open_path(file, window, cx);
+            self.open_any(file, window, cx);
         }
+        self.follow_disk(window, cx);
         if files.is_empty() && !self.tabs.is_empty() {
             self.activate(self.active, window, cx);
         }
@@ -959,6 +974,10 @@ impl Workspace {
         if key.modifiers.modified() {
             return false;
         }
+        if key.key == "escape" && self.stop_naming(cx) {
+            self.focus_editor(window, cx);
+            return true;
+        }
         if key.key == "escape" && self.modal.is_some() {
             self.close_modal(window, cx);
             return true;
@@ -1057,6 +1076,7 @@ impl Workspace {
         let tab = &mut self.tabs[index];
         tab.dirty = true;
         tab.revision += 1;
+        tab.missing = tab.missing.map(|_| false);
         let id = tab.id;
         self.message = SharedString::default();
         self.analyze(index, Duration::from_millis(250), window, cx);
@@ -1122,7 +1142,7 @@ impl Workspace {
 
     /// Counts words, finds headings and keeps a copy of unsaved text, outside the interface
     /// thread and at most one at a time per document.
-    fn analyze(&mut self, index: usize, wait: Duration, window: &Window, cx: &mut Context<Self>) {
+    pub fn analyze(&mut self, index: usize, wait: Duration, window: &Window, cx: &mut Context<Self>) {
         let tab = &mut self.tabs[index];
         if std::mem::replace(&mut tab.working, true) {
             return;
@@ -1207,7 +1227,7 @@ impl Workspace {
             self.read_into_active(&path, window, cx);
         } else {
             self.focus_editor(window, cx);
-            self.check_disk(cx);
+            self.check_disk(self.tabs[index].id, window, cx);
             if self.settings.spelling {
                 self.spell(cx);
             }
@@ -1257,6 +1277,54 @@ impl Workspace {
         self.read_into_active(&path, window, cx);
     }
 
+    /// A folder goes to the side panel.
+    pub fn open_any(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
+        if path.is_dir() {
+            self.add_folder(path, window, cx);
+        } else {
+            self.open_path(path, window, cx);
+        }
+    }
+
+    /// Shows what another program wrote, where the person was; undo brings the text from before.
+    pub fn take_text(&mut self, index: usize, document: Document, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        let tab = &mut self.tabs[index];
+        tab.changed_on_disk = false;
+        tab.missing = None;
+        if let Some(place) = tab.place(cx) {
+            self.session.keep_place(place);
+        }
+        if index != self.active {
+            // Read when it is shown.
+            tab.body = Body::Waiting;
+            tab._changes = None;
+            return;
+        }
+        let in_editor = match &tab.body {
+            Body::Live(editor) => {
+                tab.history_text = Some(editor.read(cx).text().to_owned());
+                tab.history = Some(editor.update(cx, |editor, _| editor.take_history()));
+                editor.focus_handle(cx).is_focused(window)
+            }
+            Body::Source(editor) => editor.focus_handle(cx).is_focused(window),
+            Body::Waiting => true,
+        };
+        let focus = window.focused(cx).filter(|_| !in_editor);
+        let place = document.path.as_ref().and_then(|path| self.session.place(path)).cloned();
+        let top = place.as_ref().map(|place| session::resolve_place_offset(&text, place));
+        tab.document = document;
+        self.show_text(text, window, cx);
+        if let Some(place) = place {
+            self.go_to(place.caret, true, window, cx);
+        }
+        if let (Some(top), true) = (top, self.tabs[index].live().is_some()) {
+            self.show_offset(top, cx);
+        }
+        if let Some(focus) = focus {
+            focus.focus(window, cx);
+        }
+    }
+
     /// Reads the file of the active tab. Closes the tab when it cannot be read.
     fn read_into_active(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
         match Document::open(path) {
@@ -1266,6 +1334,7 @@ impl Workspace {
                 tab.document = document;
                 tab.dirty = false;
                 tab.changed_on_disk = false;
+                tab.missing = None;
                 if let Some(place) = &place {
                     tab.mode = place.mode;
                 } else if tab.document.kind() == Kind::Log && self.settings.auto_log_analysis {
@@ -1325,16 +1394,6 @@ impl Workspace {
         cx.spawn(async move |_, _| answer.await).detach();
     }
 
-    /// Looks for changes made by other programs.
-    fn check_disk(&mut self, cx: &mut Context<Self>) {
-        if let Some(tab) = self.tab_mut()
-            && !matches!(tab.body, Body::Waiting)
-        {
-            tab.changed_on_disk = tab.document.changed_on_disk();
-            cx.notify();
-        }
-    }
-
     pub fn reload(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tab) = self.tab() else {
             return;
@@ -1390,6 +1449,7 @@ impl Workspace {
         tab.document.save(&text, overwrite)?;
         tab.dirty = false;
         tab.changed_on_disk = false;
+        tab.missing = None;
         let _ = std::fs::remove_file(file);
         self.message = SharedString::default();
         cx.notify();
@@ -1494,7 +1554,7 @@ impl Workspace {
     }
 
     /// A new name can change the kind of document and the folder of its images.
-    fn take_path(&mut self, id: u64, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn take_path(&mut self, id: u64, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         let Some(index) = self.position(id) else {
             return;
         };
@@ -1556,7 +1616,7 @@ impl Workspace {
         .detach();
     }
 
-    fn remove_tab(&mut self, id: u64, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn remove_tab(&mut self, id: u64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(index) = self.position(id) else {
             return;
         };
@@ -1626,6 +1686,7 @@ impl Workspace {
         if let Err(error) = self.profile.save_session(&self.session) {
             self.message = tf("app.error.settings", &[("error", &error.to_string())]);
         }
+        self.follow_disk(window, cx);
     }
 
     // --- Settings -------------------------------------------------------------------------
@@ -1823,6 +1884,8 @@ impl Workspace {
         match command {
             Command::NewTab => self.new_tab("", window, cx),
             Command::Open => self.choose_files(window, cx),
+            Command::OpenFolder => self.choose_folder(window, cx),
+            Command::FindInFolder => self.open_folder_search(window, cx),
             Command::OpenRecent(index) => {
                 if let Some(path) = self.settings.recent.get(index).cloned() {
                     self.open_path(&path, window, cx);
@@ -1903,7 +1966,14 @@ impl Workspace {
                 cx.notify();
             }
             Command::FullScreen => window.toggle_fullscreen(),
-            Command::Outline | Command::Panel => self.toggle_side(command, window, cx),
+            Command::Outline if !self.shows(Command::Sidebar) || self.settings.side != Side::Contents => {
+                if self.bare() {
+                    self.leave_focus(window, cx);
+                }
+                self.show_side(Side::Contents, cx);
+            }
+            Command::Sidebar | Command::Outline => self.toggle_side(Command::Sidebar, window, cx),
+            Command::Panel => self.toggle_side(command, window, cx),
             Command::LineGuides => self.set(window, cx, |s| s.line_guides = !s.line_guides),
             Command::LineNumbers => self.set(window, cx, |s| s.line_numbers = !s.line_numbers),
             Command::WrapLines => self.set(window, cx, |s| s.wrap = !s.wrap),
@@ -2049,7 +2119,7 @@ impl Render for Workspace {
         let painted = self.painted.clone();
         let this = cx.weak_entity();
         let title_bar = (!self.focus_reading).then(|| self.render_title_bar(window, cx));
-        let outline = (!bare && self.shows(Command::Outline)).then(|| self.render_outline(cx));
+        let outline = (!bare && self.shows(Command::Sidebar)).then(|| self.render_side(cx));
         let panel = (!bare && self.shows(Command::Panel)).then(|| self.render_panel(cx));
         let page = match self.tab().map(|tab| (tab.mode, &tab.body)) {
             None => self.render_empty(cx),
@@ -2115,8 +2185,8 @@ impl Render for Workspace {
                     })),
             )
         });
-        let outline = if narrow && !bare && self.overlay == Some(Command::Outline) {
-            over(Some(self.render_outline(cx)), true)
+        let outline = if narrow && !bare && self.overlay == Some(Command::Sidebar) {
+            over(Some(self.render_side(cx)), true)
         } else {
             None
         };
@@ -2128,9 +2198,7 @@ impl Render for Workspace {
             .track_focus(&self.focus)
             .on_action(cx.listener(Self::run))
             .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
-                for path in paths.paths().iter().filter(|path| path.is_file()) {
-                    this.open_path(path, window, cx);
-                }
+                paths.paths().iter().for_each(|path| this.open_any(path, window, cx));
             }))
             .size_full()
             .bg(cx.theme().background)

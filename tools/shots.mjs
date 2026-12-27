@@ -45,6 +45,12 @@ const SCENES = {
   export: { files: [guide('en.md')], settings: { ...light, export: { page: 'Custom' } }, keys: 'ctrl-alt-e' },
   'export-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt', export: { header: { cells: 'Three' } } }, keys: 'ctrl-alt-e click:717,120' },
   'export-narrow': { files: [guide('es.md')], settings: { ...light, language: 'es', export: { own_font: true } }, size: [480, 640], keys: 'ctrl-alt-p click:103,120' },
+  files: { files: [guide('en.md')], settings: { ...light, side: 'Files' }, tree: true },
+  'files-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt', side: 'Files' }, tree: true, keys: 'rclick:100,108' },
+  'files-narrow': { files: [guide('es.md')], settings: { ...light, language: 'es', side: 'Files' }, size: [760, 720], tree: true, keys: 'ctrl-j' },
+  'files-none': { files: [], settings: { ...light, side: 'Files' } },
+  search: { files: [guide('en.md')], settings: light, tree: true, keys: 'ctrl-shift-f type:garden enter' },
+  'search-dark': { files: [guide('es.md')], settings: { ...dark, language: 'es' }, tree: true, keys: 'ctrl-shift-f type:garden enter' },
   spelling: { files: [guide('pt.md')], settings: { ...light, language: 'pt', outline: false, spelling: true, spelling_language: 'pt-BR' }, keys: 'ctrl-home end enter enter type:Um_teste space type:computadro space type:novo type:. rclick:390,198' },
   privacy: { files: [guide('en.md')], settings: { ...light, plantuml_online: true }, keys: 'ctrl-, click:300,294' },
   'privacy-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, keys: 'ctrl-, click:300,294' },
@@ -59,13 +65,30 @@ const SCENES = {
 // Places are pixels of a 1280 by 840 window at 100 %.
 const CLICKS = { menu: [[1082, 17], [53, 17]], format: [[1159, 17], [1050, 153], [1200, 127]] }
 
+/** Invented documents in folders, for the scenes of the side panel. */
+function sample(folder) {
+  const root = path.join(folder, 'Notes')
+  const write = (name, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true })
+    fs.writeFileSync(path.join(root, name), text)
+  }
+  write('Projects/garden.md', '# Garden\n\nWater the garden before the sun is high.\n')
+  write('Projects/kitchen.md', '# Kitchen\n\nA window to the garden.\n')
+  write('Recipes/bread.md', '# Bread\n')
+  write('ideas.md', '# Ideas\n\n- A path through the garden, with a very long line that does not fit in the panel\n- Garden chairs\n')
+  write('today.txt', 'Buy seeds for the garden\n')
+  write('server.log', '2026-01-01 INFO started\n')
+  const gone = path.join(folder, 'Removed drive')
+  return { folders: [root, gone], unfolded: [root, path.join(root, 'Projects'), gone] }
+}
+
 async function shoot(name) {
-  const { files, settings, size = [1280, 840], keys = '' } = SCENES[name]
+  const { files, settings, size = [1280, 840], keys = '', tree } = SCENES[name]
   const folder = path.join(RESULTS, 'shots', name)
   const profile = path.join(folder, `profile-${process.pid}`)
   fs.mkdirSync(profile, { recursive: true })
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify(settings))
-  fs.writeFileSync(path.join(profile, 'session.json'), JSON.stringify({ bounds: [40, 40, ...size] }))
+  fs.writeFileSync(path.join(profile, 'session.json'), JSON.stringify({ bounds: [40, 40, ...size], ...(tree ? sample(folder) : {}) }))
   const copies = files.map((file) => {
     const copy = path.join(folder, path.basename(file))
     fs.copyFileSync(file, copy)

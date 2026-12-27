@@ -4,11 +4,13 @@ mod about;
 mod chrome;
 mod code;
 mod commands;
+mod compare;
 mod diagrams;
 mod document;
 mod drive;
 mod export;
 mod find;
+mod folders;
 mod format;
 mod html;
 mod i18n;
@@ -22,11 +24,13 @@ mod panels;
 mod pdf;
 mod print;
 mod quick_insert;
+mod search;
 mod session;
 mod settings;
 mod spell;
 mod text;
 mod theme;
+mod watch;
 mod workspace;
 
 use gpui::{

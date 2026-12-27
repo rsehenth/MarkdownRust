@@ -59,6 +59,9 @@ pub struct Session {
     /// Most recent first. Holds the open documents and the last closed ones.
     pub places: Vec<Place>,
     pub bookmarks: Vec<Bookmark>,
+    /// The folders of the side panel, and those open inside them.
+    pub folders: Vec<PathBuf>,
+    pub unfolded: std::collections::BTreeSet<PathBuf>,
 }
 
 const PLACES: usize = 100;

@@ -8,7 +8,7 @@ Este é um documento Markdown de verdade. Experimente aqui e depois feche, ou sa
 | --- | --- |
 | Ler, editar a página ou editar o Markdown puro | **Leitura**, **Edição** e **Código-fonte**, no alto |
 | Ir para uma parte do documento | O índice, à esquerda |
-| Inserir um título | O **+** ao lado do nome do índice |
+| Inserir um título | O **+** no alto do índice |
 | Formatar o texto e escolher fontes, espaços e temas | O painel de formatação, aberto pelo **A** no alto à direita |
 | Dar mais espaço a uma tabela larga | O menu de layout, no fim da barra de status |
 

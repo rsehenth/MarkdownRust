@@ -1,10 +1,10 @@
-//! The outline on the left and the formatting panel on the right.
+//! The panel on the left, with the outline, and the formatting panel on the right.
 use crate::chrome::{icon, icon_button, mini_button, theme_menu, tool};
 use crate::commands::{ALERTS, Command, Run, Wrap};
 use crate::format::Place;
 use crate::i18n::{t, tf};
 use crate::session::Mode;
-use crate::settings::{LAYOUTS, Layout, Settings, Typography, presets};
+use crate::settings::{LAYOUTS, Layout, Settings, Side, Typography, presets};
 use crate::text::Heading;
 use crate::workspace::{Tab, Workspace};
 use gpui::{
@@ -84,7 +84,7 @@ const NUMBERS: [(&str, f32, usize, Value); 6] = [
 ];
 
 impl Workspace {
-    /// Whether the outline or the formatting panel is open.
+    /// Whether the panel on the left or the formatting panel is open.
     pub fn shows(&self, side: Command) -> bool {
         if self.bare() {
             return false;
@@ -93,7 +93,7 @@ impl Workspace {
             return self.overlay == Some(side);
         }
         match side {
-            Command::Outline => self.settings.outline,
+            Command::Sidebar => self.settings.outline,
             _ => self.settings.panel,
         }
     }
@@ -112,7 +112,7 @@ impl Workspace {
             return cx.notify();
         }
         self.set(window, cx, |settings| match side {
-            Command::Outline => settings.outline = !settings.outline,
+            Command::Sidebar => settings.outline = !settings.outline,
             _ => settings.panel = !settings.panel,
         });
     }
@@ -127,7 +127,8 @@ impl Workspace {
             .child(text)
     }
 
-    pub fn render_outline(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// The buttons and the headings of the document.
+    fn render_outline(&mut self, cx: &mut Context<Self>) -> Option<(Vec<AnyElement>, AnyElement)> {
         let tab = self.tab()?;
         let colors = cx.theme().colors;
         let (id, editing) = (tab.id, tab.mode == Mode::Editing);
@@ -299,10 +300,57 @@ impl Workspace {
         )
         .track_scroll(&self.outline_scroll)
         .size_full();
+        let body = if empty {
+            div()
+                .px_3()
+                .text_sm()
+                .text_color(colors.muted_foreground)
+                .child(t("sideBar.toc.empty"))
+                .into_any_element()
+        } else {
+            div()
+                .id("heading-tree")
+                .role(Role::Tree)
+                .aria_label(t("sideBar.toc.title"))
+                .relative()
+                .flex_1()
+                .min_h_0()
+                .px_1p5()
+                .child(list)
+                .vertical_scrollbar(&self.outline_scroll)
+                .into_any_element()
+        };
+        Some((vec![insert.into_any_element(), fold.into_any_element()], body))
+    }
+
+    /// The panel on the left: files, headings or search.
+    pub fn render_side(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let side = self.settings.side;
+        let (buttons, body) = match side {
+            Side::Files => (self.folder_buttons(cx), self.render_files(cx)),
+            Side::Contents => self.render_outline(cx)?,
+            Side::Search => (Vec::new(), self.render_search(cx)),
+        };
+        let colors = cx.theme().colors;
+        let label = |side| match side {
+            Side::Files => t("sideBar.icons.files"),
+            Side::Contents => t("sideBar.toc.title"),
+            Side::Search => t("sideBar.icons.search"),
+        };
+        let sides = [(Side::Files, "folder"), (Side::Contents, "list-tree"), (Side::Search, "search")];
+        let sides = sides.into_iter().enumerate().map(|(index, (own, name))| {
+            let on = own == side;
+            let button = icon_button(("side", index), name, label(own)).toggled(on).selected(on);
+            button.on_click(cx.listener(move |this, _, window, cx| match own {
+                Side::Search => this.open_folder_search(window, cx),
+                _ => this.show_side(own, cx),
+            }))
+        });
+        let sides: Vec<_> = sides.collect();
         let panel = v_flex()
             .id("outline-panel")
             .role(Role::Navigation)
-            .aria_label(t("sideBar.toc.title"))
+            .aria_label(label(side))
             .relative()
             .flex_shrink_0()
             .w(px(self.settings.outline_width))
@@ -314,34 +362,13 @@ impl Workspace {
             .child(
                 h_flex()
                     .h(px(40.))
-                    .pl_3()
-                    .pr_1p5()
-                    .gap_1()
-                    .child(Self::heading(t("sideBar.toc.title")))
-                    .child(insert)
-                    .child(fold)
-                    .child(tool("hide-outline", "chevrons-left", Command::Outline)),
-            )
-            .child(if empty {
-                div()
-                    .px_3()
-                    .text_sm()
-                    .text_color(colors.muted_foreground)
-                    .child(t("sideBar.toc.empty"))
-                    .into_any_element()
-            } else {
-                div()
-                    .id("heading-tree")
-                    .role(Role::Tree)
-                    .aria_label(t("sideBar.toc.title"))
-                    .relative()
-                    .flex_1()
-                    .min_h_0()
                     .px_1p5()
-                    .child(list)
-                    .vertical_scrollbar(&self.outline_scroll)
-                    .into_any_element()
-            })
+                    .children(sides)
+                    .child(div().flex_1())
+                    .children(buttons)
+                    .child(tool("hide-outline", "chevrons-left", Command::Sidebar)),
+            )
+            .child(body)
             .child(
                 div()
                     .id("outline-edge")

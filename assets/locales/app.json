@@ -748,5 +748,95 @@
   "en": "Write an https address, or an http one of this computer. The last valid address stays in use.",
   "pt": "Escreva um endereço https, ou um http deste computador. O último endereço válido continua em uso.",
   "es": "Escribe una dirección https, o una http de este equipo. La última dirección válida sigue en uso."
+ },
+ "view.sidebar": {
+  "en": "Side Panel",
+  "pt": "Painel lateral",
+  "es": "Panel lateral"
+ },
+ "folders.empty": {
+  "en": "No documents here",
+  "pt": "Nenhum documento aqui",
+  "es": "No hay documentos aquí"
+ },
+ "folders.byName": {
+  "en": "Sort files by name",
+  "pt": "Ordenar arquivos por nome",
+  "es": "Ordenar archivos por nombre"
+ },
+ "folders.failed": {
+  "en": "Could not change \"{name}\"",
+  "pt": "Não foi possível alterar \"{name}\"",
+  "es": "No se pudo cambiar \"{name}\""
+ },
+ "folders.badName": {
+  "en": "Windows does not accept this name.",
+  "pt": "O Windows não aceita este nome.",
+  "es": "Windows no acepta este nombre."
+ },
+ "folders.exists": {
+  "en": "There is already an item with this name here.",
+  "pt": "Já existe um item com este nome aqui.",
+  "es": "Ya existe un elemento con este nombre aquí."
+ },
+ "folders.count": {
+  "en": "{count} results in {files} files",
+  "pt": "{count} resultados em {files} arquivos",
+  "es": "{count} resultados en {files} archivos"
+ },
+ "folders.searching": {
+  "en": "Searching…",
+  "pt": "Buscando…",
+  "es": "Buscando…"
+ },
+ "folders.limited": {
+  "en": "There are more results. Write more text to narrow the search.",
+  "pt": "Há mais resultados. Escreva mais para restringir a busca.",
+  "es": "Hay más resultados. Escriba más para acotar la búsqueda."
+ },
+ "folders.partial": {
+  "en": "Some files or folders could not be read.",
+  "pt": "Alguns arquivos ou pastas não puderam ser lidos.",
+  "es": "Algunos archivos o carpetas no se pudieron leer."
+ },
+ "disk.missing": {
+  "en": "This file was moved or deleted. The text is only here: save it to keep it.",
+  "pt": "Este arquivo foi movido ou excluído. O texto só existe aqui: salve para mantê-lo.",
+  "es": "Este archivo se movió o se eliminó. El texto solo está aquí: guárdelo para conservarlo."
+ },
+ "disk.compare": {
+  "en": "Compare",
+  "pt": "Comparar",
+  "es": "Comparar"
+ },
+ "disk.compareTitle": {
+  "en": "Changes in \"{name}\"",
+  "pt": "Diferenças em \"{name}\"",
+  "es": "Diferencias en \"{name}\""
+ },
+ "disk.summary": {
+  "en": "Lines only in the file: {removed} · only here: {added}",
+  "pt": "Linhas só no arquivo: {removed} · só aqui: {added}",
+  "es": "Líneas solo en el archivo: {removed} · solo aquí: {added}"
+ },
+ "disk.inFile": {
+  "en": "In the file",
+  "pt": "No arquivo",
+  "es": "En el archivo"
+ },
+ "disk.inWindow": {
+  "en": "Here",
+  "pt": "Aqui",
+  "es": "Aquí"
+ },
+ "disk.equal": {
+  "en": "The text is the same.",
+  "pt": "O texto é igual.",
+  "es": "El texto es igual."
+ },
+ "disk.unreadable": {
+  "en": "The file on the disk cannot be read as text now.",
+  "pt": "O arquivo no disco não pode ser lido como texto agora.",
+  "es": "Ahora no se puede leer como texto el archivo del disco."
  }
 }

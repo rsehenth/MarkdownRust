@@ -176,13 +176,13 @@ impl Workspace {
                 )
             });
         let panel = self.shows(Command::Panel);
-        let outline = self.shows(Command::Outline);
+        let outline = self.shows(Command::Sidebar);
         let left = h_flex()
             .flex_1()
             .min_w_0()
             .gap(px(2.))
             .child(div().flex_shrink_0().h_full().child(self.menu_bar.clone()))
-            .child(tool("outline", "panel-left", Command::Outline).toggled(outline))
+            .child(tool("outline", "panel-left", Command::Sidebar).toggled(outline))
             .child(tool("new", "file-plus", Command::NewTab))
             .child(tool("open", "folder-open", Command::Open))
             .child(tool("save", "save", Command::Save).disabled(!some))
@@ -579,12 +579,13 @@ impl Workspace {
 
     /// The file on the disk is not the one that was read.
     pub fn render_banner(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.tab().filter(|tab| tab.changed_on_disk)?;
+        let missing = self.tab().filter(|tab| tab.changed_on_disk)?.missing.is_some();
+        let text = t(if missing { "app.disk.missing" } else { "app.disk.changed" });
         let colors = cx.theme().colors;
         let banner = h_flex()
             .id("disk")
             .role(Role::Alert)
-            .aria_label(t("app.disk.changed"))
+            .aria_label(text.clone())
             .flex_shrink_0()
             .gap_2()
             .px_3()
@@ -594,7 +595,17 @@ impl Workspace {
             .border_b_1()
             .border_color(colors.border)
             .child(icon("info").small())
-            .child(div().flex_1().child(t("app.disk.changed")))
+            .child(div().flex_1().child(text));
+        if missing {
+            return Some(banner.into_any_element());
+        }
+        let banner = banner
+            .child(
+                Button::new("compare")
+                    .small()
+                    .label(t("app.disk.compare"))
+                    .on_click(cx.listener(|this, _, window, cx| this.open_comparison(window, cx))),
+            )
             .child(
                 Button::new("reload")
                     .small()
