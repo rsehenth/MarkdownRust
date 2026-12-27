@@ -19,8 +19,8 @@ VIAddVersionKey "FileDescription" "Markdown Rust Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "MIT license"
-Icon "..\assets\icon.ico"
-UninstallIcon "..\assets\icon.ico"
+!define MUI_ICON "..\assets\icon.ico"
+!define MUI_UNICON "..\assets\icon.ico"
 
 Var Selection
 Var Dialog
