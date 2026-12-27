@@ -4,6 +4,7 @@
 Write in visual and source views, read formatted documents, and inspect logs in one workspace.</p>
 
 <p align="center">
+  <a href="https://github.com/rsehenth/MarkdownRust/releases">Releases</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="docs/PARITY.md">Feature parity</a> ·
@@ -25,9 +26,17 @@ Markdown Rust is an independent application with its own Windows profile and upd
 | Logs | Filter by level, search within the result and export the filtered lines. |
 | Output | Export PDF or HTML and use the Windows print dialog. Additional formats require Pandoc. |
 
-## Windows distribution
+## Download and install
 
-See the [Windows package guide](docs/WINDOWS-PACKAGE.md) for the candidate installer, portable ZIP, profile location and file associations. The installer asks for a language for new profiles. Choose default apps in Windows after registering the desired extensions. The production updater is disabled in the preview candidate.
+The first planned public release is **0.5.3 Preview** for Windows x64. The owner tried an earlier 0.5.3 build on Windows 11. Windows 10 compatibility is still unverified. See the [homologation report](docs/HOMOLOGATION-0.5.3.md).
+
+| Package | Use |
+| --- | --- |
+| Setup EXE | Install for your Windows account, choose a language for a new profile and register the file types you want. Choose defaults in Windows Settings. |
+| Portable ZIP | Extract it to a writable folder and open `MarkdownRust.exe`. The ZIP includes the third-party notices and license archive. |
+| Portable EXE | Run the same executable directly. Download the separate license archive or find the notices in this repository. |
+
+Compare each download's SHA-256 with `SHA256SUMS.txt` from the release. The Windows executables lack Authenticode signatures, so SmartScreen may show an unknown publisher warning. The updater in the review build is disabled pending enrollment of the dedicated release key. See the [Windows package guide](docs/WINDOWS-PACKAGE.md) and [update verification](docs/UPDATES.md).
 
 ## Limits
 

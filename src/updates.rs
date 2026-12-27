@@ -21,8 +21,7 @@ const PRODUCT: &str = "com.markdownrust.app";
 const REPOSITORY: &str = "rsehenth/MarkdownRust";
 const MANIFEST: &str = "markdown-rust-update.json";
 const SIGNATURE: &str = "markdown-rust-update.json.sig";
-/// The public half of the key that signs releases, as base64 SPKI. The owner has not made one yet, so
-/// no build can check for updates: without it nothing here reaches the network.
+/// The owner-approved release key, as base64 SPKI. Keep it unset until enrollment.
 const PUBLIC_KEY: Option<&str> = None;
 
 const MANIFEST_LIMIT: u64 = 96 * 1024;
@@ -549,8 +548,21 @@ mod tests {
     }
 
     #[test]
-    fn there_is_no_production_channel_and_a_test_stays_on_this_computer() {
-        assert!(Channel::production().is_none(), "the owner has to approve the key first");
+    fn the_production_channel_requires_a_public_key() {
+        match PUBLIC_KEY {
+            None => assert!(Channel::production().is_none()),
+            Some(key) => {
+                assert!(point(key).is_some(), "expected a P-256 public key in SPKI format");
+                let channel = Channel::production().unwrap();
+                assert_eq!(channel.key, key);
+                assert_eq!(channel.api, "https://api.github.com/repos/rsehenth/MarkdownRust/releases");
+                assert_eq!(channel.assets, "https://github.com/rsehenth/MarkdownRust/releases/download/");
+            }
+        }
+    }
+
+    #[test]
+    fn a_test_channel_stays_on_this_computer() {
         let path = std::env::temp_dir().join(format!("mr-channel-{}", std::process::id()));
         for (place, good) in [("http://127.0.0.1:9/", true), ("https://e.com/", false), ("http://127.0.0.1.e.com/", false)] {
             let text = format!(r#"{{"api":"{place}","assets":"{place}","redirect":"{place}","key":"","wait":1}}"#);

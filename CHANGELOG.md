@@ -8,10 +8,18 @@
 - Setup offers English, Brazilian Portuguese and Spanish. A new profile uses that choice on the Welcome Board. Existing profiles keep their language.
 - Setup can register individual file types. In Preferences → File associations, add more types and see whether Markdown Rust is the current default. Choose defaults in Windows Settings.
 
+### Improvements
+
+- In-app file association labels follow the language set in Preferences.
+- The installer and portable ZIP include the dependency license archive. The Windows executable links the C runtime statically.
+
+### Bug Fixes
+
+- The Updates page stays reachable by keyboard after adding the File associations page.
+
 ### Release status
 
-- The owner tested installation, removal, the portable copies and file associations on Windows 11. See the [0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).
-- The packages carry the license texts of every dependency and of the code and fonts embedded in them.
+- The owner tested installation, removal, the portable copies and file associations on Windows 11 using an earlier 0.5.3 build. See the [0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).
 - Production updates remain disabled until the Markdown Rust signing identity is approved.
 
 ## 0.5.2 · Internal homologation

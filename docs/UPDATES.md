@@ -2,7 +2,7 @@
 
 How Markdown Rust finds, checks and hands over a new version. The rules follow the updater of Markdown Core 1.3.0, read as a reference. Nothing of its channel is used: the product, repository, file names and key are others, and a manifest of one is refused by the other.
 
-**Production is off.** `PUBLIC_KEY` in `src/updates.rs` is `None`. Without it the page in Preferences explains why, its controls are disabled, and the program never asks GitHub for a version.
+**Production is off in the review build.** `PUBLIC_KEY` in `src/updates.rs` is `None`. Without it the page in Preferences explains why, its controls are disabled, and the program never asks GitHub for a version.
 
 ## What the person sees
 
@@ -77,7 +77,7 @@ Changing the product, the repository or the file names after the first release b
 
 **When to put the key in.** The recommendation is before the 0.5.3 Preview. A Preview without a key can never update itself, so every person who installs it has to install a later version by hand. A Preview with the key can receive the next stable release.
 
-**Preview on GitHub.** Mark the release of 0.5.3 as a pre-release. The updater ignores pre-releases, so a second Preview would not be offered either. Only a release without that mark reaches the updater.
+**Preview on GitHub.** Mark `v0.5.3` as a pre-release. Its detached manifest signature can be verified manually. The manifest's `stable` value is part of the signed protocol. GitHub's pre-release flag keeps this release out of automatic update checks.
 
 ## Packaging status
 
@@ -88,43 +88,50 @@ The packages have no Authenticode signature. Windows may show a SmartScreen warn
 ## Owner custody and production signing
 
 Generate a dedicated P-256 key only after approving the identity and its recovery plan. Use a private storage location outside the checkout and release folders. Keep a protected backup under the same custody. The commands below are for the owner to run locally with OpenSSL and PowerShell. Use a new path for the key and enter its passphrase at the local prompt.
-Git for Windows includes OpenSSL. If PowerShell does not find it, run `Set-Alias openssl 'C:\Program Files\Git\usr\bin\openssl.exe'` first.
+If OpenSSL is available only through Git for Windows, run `Set-Alias openssl 'C:\Program Files\Git\usr\bin\openssl.exe'` first. Replace the vault path with an existing, owner-controlled location.
 
 ```powershell
 $privateKey = 'X:\OwnerVault\MarkdownRust-P256.pem'
-$publicDer = Join-Path $PWD 'markdown-rust-public.der'
+$publicDer = Join-Path $env:TEMP ('markdown-rust-public-' + [guid]::NewGuid() + '.der')
+$publicSpki = [IO.Path]::ChangeExtension($publicDer, '.txt')
 if (Test-Path -LiteralPath $privateKey) { throw 'Choose a new key file' }
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -aes-256-cbc -out $privateKey
 if ($LASTEXITCODE) { throw 'Key generation failed' }
 openssl pkey -in $privateKey -pubout -outform DER -out $publicDer
 if ($LASTEXITCODE) { throw 'Public key export failed' }
 [Convert]::ToBase64String([IO.File]::ReadAllBytes($publicDer)) |
-  Set-Content -Encoding ASCII .\markdown-rust-public-spki.txt
-Get-FileHash -Algorithm SHA256 -LiteralPath $publicDer
+  Set-Content -Encoding ASCII -LiteralPath $publicSpki
+Get-Content -LiteralPath $publicSpki
+(Get-FileHash -Algorithm SHA256 -LiteralPath $publicDer).Hash.ToLowerInvariant()
 ```
 
 Review the public SPKI and fingerprint. Approve the public key before embedding its Base64 value in `PUBLIC_KEY` in `src/updates.rs`. Commit that change, then make the [definitive build](#definitive-build). Retain the package hashes, source commit, public fingerprint and manifest bytes for approval. The first build with the key requires a manual installation.
 
-After approving those files, the owner signs the exact manifest bytes. Use the fingerprint verified independently at key enrollment.
+After approving those files, run the signing commands from the Markdown Rust checkout. If using a new PowerShell session, first set `$privateKey` and `$publicSpki` to the same local files as above. Use the public fingerprint from key enrollment and the manifest hash from the approved checksum file.
 
 ```powershell
 $release = 'C:\Path\To\ApprovedRelease'
-$version = '<approved version>'
+$version = '0.5.3'
 $approvedFingerprint = '<approved lower-case SHA-256 of public SPKI DER>'
+$approvedManifestHash = '<approved SHA-256 of markdown-rust-update.json>'
 $manifest = Join-Path $release 'markdown-rust-update.json'
 $signature = "$manifest.sig"
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $manifest).Hash -ne $approvedManifestHash) {
+    throw 'The manifest differs from the approved release'
+}
+if (Test-Path -LiteralPath $signature) { throw 'A signature already exists' }
 $derSignature = Join-Path $env:TEMP ("markdown-rust-signature-" + [guid]::NewGuid() + ".der")
 openssl dgst -sha256 -sign $privateKey -out $derSignature $manifest
 if ($LASTEXITCODE) { throw 'Signing failed' }
 node tools/release-manifest.mjs convert-signature $derSignature $signature
 if ($LASTEXITCODE) { throw 'Signature conversion failed' }
-node tools/release-manifest.mjs verify $release $version .\markdown-rust-public-spki.txt $approvedFingerprint
+node tools/release-manifest.mjs verify $release $version $publicSpki $approvedFingerprint
 if ($LASTEXITCODE) { throw 'Release verification failed' }
 Remove-Item -LiteralPath $derSignature
 Get-FileHash -Algorithm SHA256 -LiteralPath $manifest, $signature
 ```
 
-Keep the private key and passphrase in owner custody. A signing handoff needs the public SPKI, its fingerprint and the detached signature. The release uses the stable tag and exact manifest asset names listed above. Recompute the final checksum file after adding the signature. On release day, verify what GitHub serves against the approved bytes. Rotation after key loss requires a manual installation with a new trusted public key unless clients already trust a replacement.
+Keep the private key and passphrase in owner custody. A signing handoff needs the public SPKI, its fingerprint and the detached signature. Use the tag and exact manifest asset names listed above. Add the signature to the checksum file after verifying it. On release day, verify what GitHub serves against the approved bytes. Rotation after key loss requires a manual installation with a new trusted public key unless clients already trust a replacement.
 
 ## Definitive build
 
@@ -138,8 +145,8 @@ Every step uses one commit. A change of source, notes or key after the approval 
    .\tools\package-windows.ps1 -App .\target\x86_64-pc-windows-msvc\release\markdown-rust.exe -MakeNsis 'C:\Tools\nsis-3.11\makensis.exe' -Output .\results\<new folder>
    ```
 
-3. Run the checks on the packaged portable EXE (`MR_EXE`), and compare its hash with the EXE inside the ZIP.
-4. The owner reviews `BUILD.txt`, `SHA256SUMS.txt`, the manifest and the notes, and installs that Setup once. The test of an earlier build does not count for this one.
+3. Run the relevant checks on the packaged portable EXE (`MR_EXE`). Compare its hash with the payload in Setup and the EXE inside the ZIP.
+4. The owner reviews `BUILD.txt`, `SHA256SUMS.txt`, the manifest and the notes. Verify the lifecycle of that Setup in a disposable Windows VM or Sandbox.
 5. The owner signs the approved manifest with the commands above, and the verification passes.
-6. After an explicit approval to publish: annotated tag `vX.Y.Z` on the commit of `BUILD.txt`, push without force, and a draft release with the files of the approved folder.
-7. Download the draft's files and compare them with the approved hashes. Then publish.
+6. After authorization to send the release to GitHub, confirm the remote state. Create annotated tag `v0.5.3` on the commit in `BUILD.txt`. If the remote is still empty, push only that sanitized history to `main` and push the tag. Use a regular push. If the remote changed, check its ancestry before proceeding.
+7. Create the draft as a pre-release. Attach Setup, the portable EXE and ZIP, the third-party license archive, `BUILD.txt`, `SHA256SUMS.txt`, the manifest and its signature. Use [the release notes](RELEASE-NOTES.md) as the draft body. Compare the draft downloads with the approved hashes before publishing.

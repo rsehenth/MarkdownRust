@@ -12,14 +12,14 @@ Setup and Preferences register Markdown Rust as a candidate for selected types a
 
 ## Build
 
-Use NSIS 3.11 and a clean checkout. Build for x64 with remapped source paths and a static C runtime, then package the matching PE on Windows.
+Use a clean checkout on Windows with Git for Windows, Rust 1.100 or later, the Visual Studio C++ tools, a Windows SDK, Node.js and NSIS 3.11. Verify the toolchain with `./cargo.sh -Vv` from Git Bash. Build for x64 with remapped source paths and a static C runtime, then package the matching PE from that checkout.
 
 ```powershell
 .\tools\build-windows.ps1
 .\tools\package-windows.ps1 -App .\target\x86_64-pc-windows-msvc\release\markdown-rust.exe -MakeNsis 'C:\Tools\nsis-3.11\makensis.exe' -Output .\results\windows-package
 ```
 
-The output includes a build record, SHA-256 checksums and an unsigned canonical manifest. The updater contract names the raw portable EXE and installer. The ZIP is for manual use. See [update signing](UPDATES.md#owner-custody-and-production-signing) for the separate owner custody step.
+The output includes a build record, SHA-256 checksums and an unsigned canonical manifest. Compare the hash of any downloaded asset with its entry in `SHA256SUMS.txt` using `Get-FileHash -Algorithm SHA256 -LiteralPath <file>`. The updater contract names the raw portable EXE and installer. The ZIP is for manual use. See [update signing](UPDATES.md#owner-custody-and-production-signing) for owner custody.
 
 ## Isolated verification
 
