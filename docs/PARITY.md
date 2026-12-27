@@ -18,7 +18,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu | Done | Approved |
 | Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
 | Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
-| Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs`, a menu at the line, by keyboard and mouse | Partial: no table size picker, front matter, HTML block or PlantUML in `/` | Waiting |
+| Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs`, a menu at the line, by keyboard and mouse | Partial: no table size picker, front matter, HTML block or PlantUML in `/` | Approved |
 | Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 6 working categories (General, Editor including auto-pairs and quick insert, Appearance, Log Analysis, Saving and Safety, Shortcuts read-only) | Done | Approved |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
@@ -34,9 +34,9 @@ One row for each feature of the reference. The state changes in the same commit 
 | Light and dark, follow Windows | - | `src/theme.rs` with WCAG AA (4.5:1) contrast enforcement across all 33 complete themes | Done | Approved |
 | Separate themes for interface, document and code | - | 33 themes for interface and document, 35 for code, converted from the style sheets of 1.3.0 to `assets/themes.json` | Done | Approved |
 | Reading presets | Comfortable, Compact, Extended, Technical, Custom | `src/settings.rs` | Done | Approved |
-| Font, sizes, line and paragraph spacing, width, margin | - | Panel, applied at once | Done | Waiting |
-| Line guides, line numbers | - | Guides on the page; numbers in Source | Partial: no numbers in the code blocks of the page | Waiting |
-| Layouts | Document, Wide, Technical Editor, Focus | Status bar and View menu | Done | Waiting |
+| Font, sizes, line and paragraph spacing, width, margin | - | Panel, applied at once | Done | Approved |
+| Line guides, line numbers | - | Guides on the page; numbers in Source | Partial: no numbers in the code blocks of the page | Approved |
+| Layouts | Document, Wide, Technical Editor, Focus | Status bar and View menu | Done | Approved |
 | Typewriter mode, active line, paragraph focus | - | - | Open, stage 4 | - |
 | User themes | CSS files | Impossible: there is no CSS. Import of colors to be evaluated | Open, stage 5 | - |
 
@@ -44,21 +44,21 @@ One row for each feature of the reference. The state changes in the same commit 
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| CommonMark and GFM editing | Same Markdown for the same keys as Muya | 60 of 67 compared cases are equal ([stage 1](STAGE-01.md)) | Partial, stage 4 | Waiting |
-| Bold, italic, underline, strike, highlight, code, link, clear | On and off, shown in the panel | `src/format.rs`, editor | Done | Waiting |
-| Headings, promote, demote | H1 to H6 | Editor, panel, table of contents | Done | Waiting |
-| Lists, tasks, quotes, alerts, rules | - | Editor | Done | Waiting |
-| Tables | Edit in place, add and remove rows and columns, formatting in cells, fit the page | `tables.rs` of the editor. Cells wrap; wider tables scroll | Partial: `<br/>` in a cell shows its source; no picker for the size (`/` and the panel insert 3 by 3) | Waiting |
-| Local images | Show, resize | In the background, 96 MiB for the whole program | Partial, stage 4: no viewer, paste to folder, upload or animated GIF | Waiting |
+| CommonMark and GFM editing | Same Markdown for the same keys as Muya | 60 of 67 compared cases are equal ([stage 1](STAGE-01.md)) | Partial, stage 4 | Approved |
+| Bold, italic, underline, strike, highlight, code, link, clear | On and off, shown in the panel | `src/format.rs`, editor | Done | Approved |
+| Headings, promote, demote | H1 to H6 | Editor, panel, table of contents | Done | Approved |
+| Lists, tasks, quotes, alerts, rules | - | Editor | Done | Approved |
+| Tables | Edit in place, add and remove rows and columns, formatting in cells, fit the page | `tables.rs` of the editor. Cells wrap; wider tables scroll | Partial: `<br/>` in a cell shows its source; no picker for the size (`/` and the panel insert 3 by 3) | Approved |
+| Local images | Show, resize | In the background, 96 MiB for the whole program | Partial, stage 4: no viewer, paste to folder, upload or animated GIF | Approved |
 | Remote images | Off unless allowed | Never loaded | Open, stage 4 | - |
-| Formulas | Inline and block | RaTeX | Partial: not compared with KaTeX | Waiting |
-| Mermaid | All types | `merman` | Partial: not compared type by type | Waiting |
-| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | `src/diagrams.rs`: pure-Rust SVG rendering for `flowchart.js`, `js-sequence`, and inline `Vega-Lite` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`). Remote URLs refused. PlantUML and complex Vega specs remain open | Partial | Waiting |
-| Raw HTML | A safe subset drawn | `vendor/zorite-editor`: inline `<b>`/`<strong>`, `<i>`/`<em>`, `<s>`/`<del>`, `<code>`, `<kbd>`, `<u>`, `<mark>`, `<span>`, `<sup>`, `<sub>`, `<br>`/`<br/>`, `<details>`, `<summary>`, HTML comments. Arbitrary layouts/collapsible details remain open | Partial | Waiting |
-| Front matter, superscript, subscript, emoji names | - | `^sup^`/`~sub~` and `<sup>`/`<sub>` styled inline (without vertical glyph shift yet); front matter and emoji names still literal | Partial | Waiting |
+| Formulas | Inline and block | RaTeX | Partial: not compared with KaTeX | Approved |
+| Mermaid | All types | `merman` | Partial: not compared type by type | Approved |
+| Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | `src/diagrams.rs`: pure-Rust SVG rendering for `flowchart.js`, `js-sequence`, and inline `Vega-Lite` subset (`bar`, `line`, `point`, `circle`, `area`, `arc`, `rule`). Remote URLs refused. PlantUML and complex Vega specs remain open | Partial | Approved |
+| Raw HTML | A safe subset drawn | `vendor/zorite-editor`: inline `<b>`/`<strong>`, `<i>`/`<em>`, `<s>`/`<del>`, `<code>`, `<kbd>`, `<u>`, `<mark>`, `<span>`, `<sup>`, `<sub>`, `<br>`/`<br/>`, `<details>`, `<summary>`, HTML comments. Arbitrary layouts/collapsible details remain open | Partial | Approved |
+| Front matter, superscript, subscript, emoji names | - | `^sup^`/`~sub~` and `<sup>`/`<sub>` styled inline (without vertical glyph shift yet); front matter and emoji names still literal | Partial | Approved |
 | Code colors | By language | `syntect` grammars + native zero-dependency tokenizers for PowerShell and Visual Basic; auto language detection (`src/code.rs`) | Done | Approved |
 | Colors in logs and reports | Levels, dates, addresses, results | `src/logs.rs` semantic level and timestamp highlighting with WCAG AA contrast | Done | Approved |
-| Automatic pairs | Brackets, quotes | `vendor/zorite-editor`: opt-in pairing (`auto_pairs`, on by default), closer skip-over, selection wrap, empty-pair backspace, skips contractions | Done | Waiting |
+| Automatic pairs | Brackets, quotes | `vendor/zorite-editor`: opt-in pairing (`auto_pairs`, on by default), closer skip-over, selection wrap, empty-pair backspace, skips contractions | Done | Approved |
 
 ## Finding and moving
 
@@ -81,8 +81,8 @@ One row for each feature of the reference. The state changes in the same commit 
 | Recovery of unsaved text | Returns after a crash | `src/session.rs`, checked by ending the program by force | Done | Approved |
 | Changed by another program | Never overwritten; reload or keep | Compared at saving and when the window becomes active | Partial, stage 5: no permanent watching or comparison view | Approved |
 | Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Approved |
-| Recent files, drag and drop | - | Menu, empty window, drop | Done | Waiting |
-| Welcome Board and demo | - | Two real documents in each language, Help menu | Done | Waiting |
+| Recent files, drag and drop | - | Menu, empty window, drop | Done | Approved |
+| Welcome Board and demo | - | Two real documents in each language, Help menu | Done | Approved |
 | Import of 1.x data | Copy, never move | - | Open, stage 6 | - |
 
 ## Output and Windows
@@ -93,8 +93,8 @@ One row for each feature of the reference. The state changes in the same commit 
 | PDF | Tags, outline, links | Typst | Partial, stage 5: margins, header, footer, theme, contents | Approved, stage 1 |
 | HTML, Pandoc | - | - | Open, stage 5 | - |
 | Spelling | - | - | Open, stage 5 | - |
-| Screen readers | - | NVDA reads and follows the page; Stage 4 adds viewport-only tree (>400 lines), named `Role::Link` and `Role::CheckBox` nodes, cells as shown, and table row/column indices, checked in the tree of Windows | Partial, stage 4/5: live NVDA/Narrator check pending | Waiting |
-| Program icon | - | The official icon of 1.3.0 | Done | Waiting |
+| Screen readers | - | NVDA reads and follows the page; Stage 4 adds viewport-only tree (>400 lines), named `Role::Link` and `Role::CheckBox` nodes, cells as shown, and table row/column indices, checked in the tree of Windows | Partial, stage 4/5: live NVDA/Narrator check pending | Approved |
+| Program icon | - | The official icon of 1.3.0 | Done | Approved |
 | Icons and association of file types | - | - | Open, stage 6 | - |
 | Installer, portable | - | One executable | Open, stage 6 | - |
 | Own signed updates | - | - | Open, stage 6 | - |

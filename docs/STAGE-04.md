@@ -1,6 +1,6 @@
 # Stage 4: Editor parity
 
-Done on 2026-12-26, corrected on 2026-12-27 after the owner's first test. **Waits for the owner.** Reference: Markdown Core 1.3.0. Stage 3 was approved by the owner on 2026-12-26. The state of every feature is in the [parity matrix](PARITY.md).
+Done on 2026-12-26, corrected on 2026-12-27 after the owner's first test. **Approved by the owner on 2026-12-27.** Reference: Markdown Core 1.3.0. Stage 3 was approved by the owner on 2026-12-26. The state of every feature is in the [parity matrix](PARITY.md).
 
 ![Stage 4 showcase in light theme](images/stage4.png)
 
