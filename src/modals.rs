@@ -4,8 +4,11 @@ use crate::commands::{self, Command, Run};
 use crate::document::Document;
 use crate::find::{SearchOptions, compile_matcher, find_ranges};
 use crate::i18n::{self, t, tf};
+use crate::net::valid_server;
+use crate::output::ExportState;
 use crate::session::Bookmark;
 use crate::settings::{LAYOUTS, presets};
+use crate::spell;
 use crate::workspace::Workspace;
 use gpui::{
     AnyElement, AppContext, Context, Entity, Focusable, FontWeight, InteractiveElement,
@@ -24,6 +27,9 @@ pub enum Modal {
     OpenSearch(OpenSearchState),
     Bookmarks,
     Preferences(PrefsTab),
+    /// With the focus of its Close button.
+    About(gpui::FocusHandle),
+    Export(ExportState),
 }
 
 pub struct PaletteState {
@@ -56,6 +62,8 @@ pub enum PrefsTab {
     Editor,
     Theme,
     Logs,
+    Spelling,
+    Privacy,
     Safety,
     Shortcuts,
 }
@@ -68,6 +76,36 @@ fn line_preview(text: &str, offset: usize) -> (usize, String) {
     let snippet = text[line_start..line_end].trim();
     let preview: String = snippet.chars().take(120).collect();
     (line_no, preview)
+}
+
+/// A name, what it means and its control.
+pub fn setting_row(
+    label: SharedString,
+    desc: Option<SharedString>,
+    control: AnyElement,
+    colors: gpui_component::ThemeColor,
+) -> gpui::Div {
+    h_flex()
+        .w_full()
+        .py_2()
+        .gap_4()
+        .items_center()
+        .border_b_1()
+        .border_color(colors.border.opacity(0.6))
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .gap_0p5()
+                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(label))
+                .children(desc.map(|d| {
+                    div()
+                        .text_xs()
+                        .text_color(colors.muted_foreground)
+                        .child(d)
+                })),
+        )
+        .child(control)
 }
 
 impl Workspace {
@@ -261,7 +299,19 @@ impl Workspace {
         cx.notify();
     }
 
-    pub fn open_preferences(&mut self, tab: PrefsTab, cx: &mut Context<Self>) {
+    pub fn open_preferences(&mut self, tab: PrefsTab, window: &mut Window, cx: &mut Context<Self>) {
+        self.server = (tab == PrefsTab::Privacy).then(|| {
+            let server = self.settings.plantuml_server.clone();
+            let input = cx.new(|cx| InputState::new(window, cx).default_value(server));
+            let changes = cx.subscribe_in(&input, window, |this, input, event, window, cx| {
+                let server = input.read(cx).value().to_string();
+                if let (InputEvent::Change, Some(server)) = (event, valid_server(&server)) {
+                    this.set(window, cx, |settings| settings.plantuml_server = server);
+                }
+                cx.notify();
+            });
+            (input, changes)
+        });
         self.modal = Some(Modal::Preferences(tab));
         cx.notify();
     }
@@ -282,6 +332,8 @@ impl Workspace {
             Modal::OpenSearch(state) => self.render_open_search(state, cx),
             Modal::Bookmarks => self.render_bookmarks(cx),
             Modal::Preferences(tab) => self.render_preferences(*tab, cx),
+            Modal::About(close) => self.render_about(close, cx),
+            Modal::Export(state) => self.render_export(state, cx),
         };
         let backdrop = div()
             .id("modal-backdrop")
@@ -305,6 +357,7 @@ impl Workspace {
                     .w_full()
                     .max_w(match modal {
                         Modal::Preferences(_) => px(820.),
+                        Modal::About(_) => px(480.),
                         _ => px(620.),
                     })
                     .max_h(px(620.))
@@ -635,11 +688,13 @@ impl Workspace {
 
     fn render_preferences(&self, active_tab: PrefsTab, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
-        let cats: [(PrefsTab, &str, &str); 6] = [
+        let cats: [(PrefsTab, &str, &str); 8] = [
             (PrefsTab::General, "settings", "preferences.categories.general"),
             (PrefsTab::Editor, "type", "preferences.categories.editor"),
             (PrefsTab::Theme, "palette", "preferences.categories.appearance"),
             (PrefsTab::Logs, "scroll-text", "logAnalysis.title"),
+            (PrefsTab::Spelling, "spell-check", "app.spelling.title"),
+            (PrefsTab::Privacy, "shield", "app.privacy.title"),
             (PrefsTab::Safety, "save", "app.prefs.safety"),
             (PrefsTab::Shortcuts, "keyboard", "preferences.categories.keybindings"),
         ];
@@ -670,9 +725,8 @@ impl Workspace {
                     .hover(|r| r.bg(colors.accent))
                     .child(icon(icon_name).small())
                     .child(div().truncate().child(t(label)))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.modal = Some(Modal::Preferences(tab));
-                        cx.notify();
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.open_preferences(tab, window, cx);
                     }))
             }));
         let content = self.render_prefs_body(active_tab, cx);
@@ -707,6 +761,7 @@ impl Workspace {
                         div()
                             .id("prefs-body")
                             .flex_1()
+                            .min_w_0()
                             .h_full()
                             .overflow_y_scroll()
                             .p_4()
@@ -719,29 +774,7 @@ impl Workspace {
     fn render_prefs_body(&self, tab: PrefsTab, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
         let settings = &self.settings;
-        let row = |label: SharedString, desc: Option<SharedString>, control: AnyElement| {
-            h_flex()
-                .w_full()
-                .py_2()
-                .gap_4()
-                .items_center()
-                .border_b_1()
-                .border_color(colors.border.opacity(0.6))
-                .child(
-                    v_flex()
-                        .flex_1()
-                        .min_w_0()
-                        .gap_0p5()
-                        .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(label))
-                        .children(desc.map(|d| {
-                            div()
-                                .text_xs()
-                                .text_color(colors.muted_foreground)
-                                .child(d)
-                        })),
-                )
-                .child(control)
-        };
+        let row = |label, desc, control| setting_row(label, desc, control, colors);
         let section_title = |title: SharedString| {
             div()
                 .pb_2()
@@ -1045,6 +1078,87 @@ impl Workspace {
                         .into_any_element(),
                 ))
                 .into_any_element(),
+            PrefsTab::Spelling => {
+                let known = spell::languages();
+                let mut names = vec![t("app.view.systemLanguage")];
+                names.extend(known.iter().map(|tag| SharedString::from(tag.clone())));
+                let chosen = settings.spelling_language.as_ref();
+                let chosen = chosen.and_then(|own| known.iter().position(|tag| tag == own));
+                let menu = Self::choice("spell-language", names, chosen.map_or(0, |at| at + 1), |settings, index| {
+                    let known = index.checked_sub(1).and_then(|at| spell::languages().get(at));
+                    settings.spelling_language = known.cloned();
+                }, cx);
+                let missing = settings.spelling && spell::language(settings).is_none();
+                let words = settings.words.iter().enumerate().map(|(index, word)| {
+                    let label = tf("app.spelling.forget", &[("word", word)]);
+                    h_flex()
+                        .gap_1()
+                        .pl_2()
+                        .rounded_md()
+                        .bg(colors.muted)
+                        .text_sm()
+                        .child(word.clone())
+                        .child(crate::chrome::mini_button(("forget", index), "x", label).on_click(
+                            cx.listener(move |this, _, window, cx| {
+                                this.set(window, cx, |settings| {
+                                    if index < settings.words.len() {
+                                        settings.words.remove(index);
+                                    }
+                                });
+                            }),
+                        ))
+                });
+                let words: Vec<_> = words.collect();
+                let quiet = |key: &str| div().py_2().text_xs().text_color(colors.muted_foreground).child(t(key));
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("app.spelling.title")))
+                    .child(row(
+                        t("app.spelling.on"),
+                        Some(t("app.spelling.onDesc")),
+                        Self::toggle("spell-on", settings.spelling, |s| &mut s.spelling, cx),
+                    ))
+                    .child(row(t("app.spelling.language"), Some(t("app.spelling.languageDesc")), menu))
+                    .when(missing, |page| {
+                        page.child(div().py_2().text_xs().text_color(colors.danger).child(t("app.spelling.missing")))
+                    })
+                    .child(row(
+                        t("app.spelling.hidden"),
+                        None,
+                        Self::toggle("spell-hidden", settings.spelling_hidden, |s| &mut s.spelling_hidden, cx),
+                    ))
+                    .child(div().pt_4().text_sm().font_weight(FontWeight::MEDIUM).child(t("app.spelling.words")))
+                    .child(quiet("app.spelling.wordsDesc"))
+                    .child(h_flex().flex_wrap().gap_2().children(words))
+                    .into_any_element()
+            }
+            PrefsTab::Privacy => {
+                let server = self.server.as_ref().map(|(input, _)| input.clone());
+                let wrong = server.as_ref().is_some_and(|input| valid_server(&input.read(cx).value()).is_none());
+                let field = server.map(|input| {
+                    let label = t("app.privacy.server");
+                    div().w(px(250.)).child(Input::new(&input).small().aria_label(label)).into_any_element()
+                });
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("app.privacy.title")))
+                    .child(div().pb_2().text_xs().text_color(colors.muted_foreground).child(t("app.privacy.desc")))
+                    .child(row(
+                        t("app.privacy.images"),
+                        Some(t("app.privacy.imagesDesc")),
+                        Self::toggle("net-images", settings.remote_images, |s| &mut s.remote_images, cx),
+                    ))
+                    .child(row(
+                        t("app.privacy.plantuml"),
+                        Some(t("app.privacy.plantumlDesc")),
+                        Self::toggle("net-plantuml", settings.plantuml_online, |s| &mut s.plantuml_online, cx),
+                    ))
+                    .children(field.map(|field| row(t("app.privacy.server"), None, field)))
+                    .when(wrong, |page| {
+                        page.child(div().text_xs().text_color(colors.danger).child(t("app.privacy.serverWrong")))
+                    })
+                    .into_any_element()
+            }
             PrefsTab::Safety => {
                 let delay = settings.auto_save_delay;
                 let delay_ctl = h_flex()

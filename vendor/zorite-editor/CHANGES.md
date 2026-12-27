@@ -20,3 +20,4 @@ Origin: `zorite-editor` 0.11.17 from crates.io (MIT, commit `6971721ecfe4dc05150
 - **Formatting**: `toggle_wrap_pair` writes markers on each line of a selection, keeps spaces outside, and does nothing in code, formulas or across cells. `turn_into` leaves tables alone. New `in_table` and `offset_screen_bounds`; bold inside italics is recognized.
 - **Tables**: a blank cell takes text after its first space; columns are one pixel wider than their text, so that a bold part never wraps.
 - **Screen readers**: one named link node for each link with an address, also in cells, lists and headings; cells without hidden markers; named task boxes.
+## Stage 5  - **Spelling menu**: `EditorEvent::Teach(word)` and `Labels.teach`, for an "Add to dictionary" row under the suggestions; the host keeps the words. - **Diagrams**: `plantuml` and `puml` fences are diagrams.

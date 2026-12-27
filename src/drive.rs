@@ -124,7 +124,7 @@ impl Script {
                     }
                     continue;
                 }
-                if key.starts_with("click:") {
+                if key.starts_with("click:") || key.starts_with("rclick:") {
                     // A person clicks what is drawn, however slowly Windows draws.
                     let before = painted.get();
                     workspace.update(cx, |_, cx| cx.notify());
@@ -222,7 +222,7 @@ impl Script {
     }
 }
 
-/// A key name, "type:text", "click:x,y" for the left button, "wait:name" to hold until the script
+/// A key name, "type:text", "click:x,y" for the left button, "rclick:x,y" for the right one, "wait:name" to hold until the script
 /// deletes `<report>.name`, or "ime:step|step|result" for an input-method composition.
 fn press(
     workspace: &Entity<Workspace>,
@@ -248,10 +248,12 @@ fn press(
         }
         return Ok(());
     }
-    if let Some(place) = name.strip_prefix("click:") {
+    let right = name.strip_prefix("rclick:");
+    if let Some(place) = right.or_else(|| name.strip_prefix("click:")) {
         let mut place = place.split(',').filter_map(|n| n.parse().ok()).map(px);
         let position = point(place.next().unwrap_or_default(), place.next().unwrap_or_default());
-        let (button, click_count) = (MouseButton::Left, 1);
+        let button = if right.is_some() { MouseButton::Right } else { MouseButton::Left };
+        let click_count = 1;
         let events = [
             PlatformInput::MouseMove(MouseMoveEvent {
                 position,
@@ -414,16 +416,33 @@ fn write_pdf(file: &Path, output: &Path, print: bool) -> Result<(), String> {
     let file = std::path::absolute(file).map_err(|error| error.to_string())?;
     let folder = file.parent().unwrap_or(&file);
     let (_, text) = crate::document::Document::open(&file).map_err(|error| format!("{error:?}"))?;
+    let options = std::fs::read(output.with_extension("json")).unwrap_or_default();
+    let source = crate::export::Source {
+        text,
+        folder: folder.to_owned(),
+        name: "document".into(),
+        language: "pt".into(),
+        // Options for this file, beside the output: the same form as in the settings.
+        options: serde_json::from_slice(&options).unwrap_or_default(),
+        net: Default::default(),
+    };
+    let kind = output.extension().unwrap_or_default().to_string_lossy();
+    if kind == "html" {
+        let page = crate::html::export(&source, output);
+        return std::fs::write(output, page).map_err(|error| error.to_string());
+    }
+    if let Some(format) = crate::pandoc::FORMATS.iter().find(|format| format.extension == kind) {
+        return crate::pandoc::export(&source, format, output).map(|_| ());
+    }
     if !print {
-        let pdf = crate::pdf::export(&text, folder, "document", "pt", crate::pdf::A4)?;
+        let pdf = crate::pdf::export(&source, None)?;
         return std::fs::write(output, pdf).map_err(|error| error.to_string());
     }
     let print = || -> windows::core::Result<()> {
         let job = Job::to_pdf()?;
-        let pdf =
-            crate::pdf::export(&text, folder, "document", "pt", job.paper).map_err(|error| {
-                windows::core::Error::new(windows::Win32::Foundation::E_FAIL, error)
-            })?;
+        let pdf = crate::pdf::export(&source, Some(job.paper)).map_err(|error| {
+            windows::core::Error::new(windows::Win32::Foundation::E_FAIL, error)
+        })?;
         let mode = (STGM_CREATE | STGM_WRITE).0;
         let stream =
             unsafe { SHCreateStreamOnFileEx(&HSTRING::from(output), mode, 0, true, None)? };

@@ -704,6 +704,8 @@ impl TableMenuAction {
 /// `cx.subscribe(&editor, …)` — e.g. to re-run spell-check after an edit.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EditorEvent {
+    /// The person accepts this flagged word: the host adds it to its dictionary.
+    Teach(String),
     /// The document text changed via a user edit (typing, delete, paste, IME,
     /// applying a suggestion). Not emitted for programmatic `set_text`.
     Changed,
@@ -896,6 +898,8 @@ pub struct Labels {
     pub cut: SharedString,
     pub copy: SharedString,
     pub copy_as_markdown: SharedString,
+    /// Accepts the flagged word under the pointer from now on.
+    pub teach: SharedString,
     pub paste: SharedString,
     /// Code-block / formula chrome.
     pub code_copy: SharedString,
@@ -947,6 +951,7 @@ impl Default for Labels {
             cut: "Cut".into(),
             copy: "Copy".into(),
             copy_as_markdown: "Copy as Markdown".into(),
+            teach: "Add to dictionary".into(),
             paste: "Paste".into(),
             code_copy: "Copy".into(),
             math_copy: "Copy".into(),
@@ -6687,6 +6692,20 @@ impl Render for EditorState {
                         .child(label)
                 };
                 let mut clipboard = div().flex().flex_col().py(px(4.));
+                if !range.is_empty() {
+                    let word = self.content.get(range.clone()).unwrap_or_default().to_owned();
+                    clipboard = clipboard.child(
+                        clip_item("menu-teach", self.labels.teach.clone()).on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
+                                cx.stop_propagation();
+                                editor.menu = None;
+                                cx.emit(EditorEvent::Teach(word.clone()));
+                                cx.notify();
+                            }),
+                        ),
+                    );
+                }
                 if has_sel {
                     clipboard = clipboard
                         .child(

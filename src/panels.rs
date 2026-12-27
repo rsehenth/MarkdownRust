@@ -17,7 +17,6 @@ use gpui_component::menu::{ContextMenuExt, DropdownMenu, PopupMenuItem};
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::switch::Switch;
 use gpui_component::{ActiveTheme, Disableable, Selectable, Sizable, h_flex, v_flex};
-use std::sync::LazyLock;
 use zorite_editor::TurnKind;
 
 /// Marks the drag of the outline's edge.
@@ -44,9 +43,9 @@ fn has_children(headings: &[Heading], index: usize) -> bool {
 }
 
 /// The fonts offered for the document, of those in the program or in Windows.
-fn fonts(cx: &gpui::App) -> &'static [&'static str] {
-    static FONTS: LazyLock<std::sync::OnceLock<Vec<&'static str>>> =
-        LazyLock::new(Default::default);
+pub static FONTS: std::sync::OnceLock<Vec<&'static str>> = std::sync::OnceLock::new();
+
+pub fn fonts(cx: &gpui::App) -> &'static [&'static str] {
     FONTS.get_or_init(|| {
         let known = cx.text_system().all_font_names();
         let mut fonts = vec![

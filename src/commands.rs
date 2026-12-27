@@ -2,8 +2,8 @@
 use crate::i18n::{self, t};
 use crate::session::Mode;
 use crate::settings::{LAYOUTS, Layout};
-use crate::theme;
 use crate::workspace::Workspace;
+use crate::{pandoc, theme};
 use gpui::{Action, App, KeyBinding, Menu, MenuItem, SharedString};
 use zorite_editor::TurnKind;
 
@@ -31,6 +31,16 @@ pub const ALERTS: [(&str, &str); 5] = [
     ("CAUTION", "app.insert.alertCaution"),
 ];
 
+/// The ways a document leaves the program.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Output {
+    Pdf,
+    Html,
+    Print,
+    /// A position in `pandoc::FORMATS`.
+    Pandoc(usize),
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Command {
     NewTab,
@@ -39,8 +49,8 @@ pub enum Command {
     ClearRecent,
     Save,
     SaveAs,
-    ExportPdf,
-    Print,
+    Export(Output),
+    Import,
     CloseTab,
     Quit,
     Undo,
@@ -111,8 +121,8 @@ pub const KEYS: [(&str, Command); 83] = [
     ("ctrl-o", Open),
     ("ctrl-s", Save),
     ("ctrl-shift-s", SaveAs),
-    ("ctrl-alt-e", ExportPdf),
-    ("ctrl-alt-p", Print),
+    ("ctrl-alt-e", Export(Output::Pdf)),
+    ("ctrl-alt-p", Export(Output::Print)),
     ("ctrl-w", CloseTab),
     ("ctrl-f4", CloseTab),
     ("ctrl-q", Quit),
@@ -226,8 +236,13 @@ impl Command {
             ClearRecent => "menu.file.clearRecentlyUsed",
             Save => "menu.file.save",
             SaveAs => "menu.file.saveAs",
-            ExportPdf => "menu.file.exportPdf",
-            Print => "menu.file.print",
+            Export(Output::Pdf) => "menu.file.exportPdf",
+            Export(Output::Html) => "menu.file.exportHtml",
+            Export(Output::Print) => "menu.file.print",
+            Export(Output::Pandoc(index)) => {
+                return pandoc::FORMATS[index.min(pandoc::FORMATS.len() - 1)].name.into();
+            }
+            Import => "app.file.import",
             CloseTab => "menu.file.closeTab",
             Quit => "menu.file.quit",
             Undo => "menu.edit.undo",
@@ -371,8 +386,10 @@ pub fn palette_commands() -> Vec<Command> {
         Open,
         Save,
         SaveAs,
-        ExportPdf,
-        Print,
+        Export(Output::Pdf),
+        Export(Output::Html),
+        Export(Output::Print),
+        Import,
         CloseTab,
         Preferences,
         Find,
@@ -440,7 +457,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
     let item = |command: Command| {
         let enabled = match command {
             _ if command.formats() => mode == Some(self::Mode::Editing),
-            Save | SaveAs | ExportPdf | Print | CloseTab | Copy | CopyAll | SelectAll | Find
+            Save | SaveAs | Export(_) | CloseTab | Copy | CopyAll | SelectAll | Find
             | FindNext | FindPrevious | GoToLine | ToggleBookmark | FocusReading => tab.is_some(),
             Undo | Redo | Cut | Paste | Replace | LineEnding { .. } => {
                 tab.is_some()
@@ -503,6 +520,8 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
     } else {
         recent.extend([line(), item(ClearRecent)]);
     }
+    let mut exports = vec![item(Export(Output::Html)), item(Export(Output::Pdf)), line()];
+    exports.extend((0..pandoc::FORMATS.len()).map(|index| item(Export(Output::Pandoc(index)))));
     let headings = [
         TurnKind::H1,
         TurnKind::H2,
@@ -523,8 +542,9 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             item(Save),
             item(SaveAs),
             line(),
-            item(ExportPdf),
-            item(Print),
+            MenuItem::submenu(Menu::new(t("menu.file.export")).items(exports)),
+            item(Export(Output::Print)),
+            item(Import),
             line(),
             item(CloseTab),
             line(),

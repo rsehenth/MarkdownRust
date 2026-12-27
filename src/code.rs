@@ -19,7 +19,7 @@ static SYNTAXES: Mutex<Option<SyntaxSet>> = Mutex::new(None);
 static USES: AtomicUsize = AtomicUsize::new(0);
 const IDLE: Duration = Duration::from_secs(20);
 
-async fn color(language: String, text: String) -> Tokens {
+pub async fn color(language: String, text: String) -> Tokens {
     match language_name(&language) {
         "powershell" => return tokenize_powershell(&text),
         "vb" => return tokenize_vb(&text),

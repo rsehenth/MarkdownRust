@@ -4316,17 +4316,21 @@ dependencies = [
 
 [[package]]
 name = "markdown-rust"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
+ "base64 0.22.1",
  "chardetng",
  "embed-resource",
  "encoding_rs",
+ "flate2",
  "futures",
  "gpui-component",
  "gpui-kit-assets",
  "gpui-pre",
  "gpui-pre-platform",
+ "ignore",
  "merman",
+ "notify",
  "pulldown-cmark",
  "ratex-gpui",
  "ratex-layout",
@@ -4336,6 +4340,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "similar",
  "syntect",
  "sys-locale",
  "two-face",

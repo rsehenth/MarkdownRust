@@ -1,10 +1,12 @@
 //! Pictures the live preview shows in place of their source: local images, Mermaid and formulas.
+use crate::net::{Net, is_remote};
 use gpui::{App, AsyncApp, Hsla, Image, ImageFormat, RenderImage, SvgRenderer, WeakEntity};
+use regex::{Captures, Regex};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf, Prefix};
 use std::rc::{Rc, Weak};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use zorite_editor::EditorState;
 
@@ -129,8 +131,38 @@ fn release(limit: usize) -> Vec<Arc<RenderImage>> {
     released
 }
 
+/// The format, from the first bytes: a name can lie, and a web address may have none.
+pub fn format(bytes: &[u8]) -> Option<ImageFormat> {
+    let start = String::from_utf8_lossy(&bytes[..bytes.len().min(4096)]);
+    Some(match bytes {
+        [0x89, b'P', b'N', b'G', ..] => ImageFormat::Png,
+        [0xff, 0xd8, 0xff, ..] => ImageFormat::Jpeg,
+        [b'G', b'I', b'F', b'8', ..] => ImageFormat::Gif,
+        [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => ImageFormat::Webp,
+        [b'B', b'M', ..] => ImageFormat::Bmp,
+        _ if start.contains("<svg") => ImageFormat::Svg,
+        _ => return None,
+    })
+}
+
+/// An SVG can name other files, and the renderer opens them, even on another computer. Only what
+/// is inside it stays.
+fn closed(svg: &str) -> String {
+    static LINK: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?i)(href\s*=\s*)("[^"]*"|'[^']*')"#).expect("a fixed, valid pattern")
+    });
+    let own = |found: &Captures| {
+        let value = found[2][1..].trim_start().to_ascii_lowercase();
+        match value.starts_with("data:") || value.starts_with('#') {
+            true => found[0].to_owned(),
+            false => format!("{}\"\"", &found[1]),
+        }
+    };
+    LINK.replace_all(svg, own).into_owned()
+}
+
 fn from_svg(svg: &str, renderer: SvgRenderer) -> Picture {
-    let image = Image::from_bytes(ImageFormat::Svg, svg.as_bytes().to_vec())
+    let image = Image::from_bytes(ImageFormat::Svg, closed(svg).into_bytes())
         .to_image_data(renderer)
         .ok()?;
     let size = image.size(0);
@@ -138,7 +170,7 @@ fn from_svg(svg: &str, renderer: SvgRenderer) -> Picture {
     Some((image, logical(size.width), logical(size.height)))
 }
 
-pub fn mermaid(source: &str, renderer: SvgRenderer, dark: bool) -> Picture {
+pub fn mermaid(source: &str, renderer: SvgRenderer, dark: bool, net: &Net) -> Picture {
     let (kind, body) = crate::diagrams::dispatch(source);
     let svg = if kind == "mermaid" {
         merman::Renderer::new()
@@ -146,6 +178,8 @@ pub fn mermaid(source: &str, renderer: SvgRenderer, dark: bool) -> Picture {
             .ok()?
             .svg()
             .to_owned()
+    } else if kind == "plantuml" {
+        net.plantuml(body)?
     } else {
         crate::diagrams::render_extra_svg(kind, body, dark)?
     };
@@ -199,19 +233,24 @@ pub fn read(path: &Path) -> Option<Vec<u8>> {
     std::fs::read(path).ok()
 }
 
-pub fn image(folder: &Path, source: &str, renderer: SvgRenderer) -> Option<Arc<RenderImage>> {
-    let path = local_image(folder, source)?;
-    let format = match path.extension()?.to_str()?.to_lowercase().as_str() {
-        "png" => ImageFormat::Png,
-        "jpg" | "jpeg" => ImageFormat::Jpeg,
-        "webp" => ImageFormat::Webp,
-        "gif" => ImageFormat::Gif,
-        "bmp" => ImageFormat::Bmp,
-        "svg" => ImageFormat::Svg,
-        _ => return None,
-    };
-    let bytes = read(&path)?;
+/// A picture of the document: a local file, or a web address when the person allowed them.
+pub fn bytes(folder: &Path, source: &str, net: &Net) -> Option<Vec<u8>> {
+    match is_remote(source) {
+        true => net.image(source),
+        false => read(&local_image(folder, source)?),
+    }
+}
+
+pub fn image(
+    folder: &Path,
+    source: &str,
+    renderer: SvgRenderer,
+    net: &Net,
+) -> Option<Arc<RenderImage>> {
+    let bytes = bytes(folder, source, net)?;
+    let format = format(&bytes)?;
     if format == ImageFormat::Svg {
+        let bytes = closed(&String::from_utf8(bytes).ok()?).into_bytes();
         // The editor takes one bitmap pixel for one logical pixel.
         // shortcut: soft on high-density screens until the editor accepts a density (Stage 3).
         return renderer.render_single_frame(&bytes, 1. / SVG_SCALE).ok();
@@ -226,6 +265,7 @@ pub fn install(
     folder: &Path,
     ink: Hsla,
     dark: bool,
+    net: Net,
     cx: &mut gpui::Context<EditorState>,
 ) {
     let cache = || {
@@ -240,14 +280,16 @@ pub fn install(
     let (images, diagrams, formulas) = (cache(), cache(), cache());
     let (svg, renderer) = (cx.svg_renderer(), cx.svg_renderer());
     let folder = folder.to_owned();
+    let picture_net = net.clone();
     editor.set_block_image_provider(move |source| {
         let (folder, name, svg) = (folder.clone(), source.to_owned(), svg.clone());
-        let picture = move || Some((image(&folder, &name, svg)?, 0., 0.));
+        let net = picture_net.clone();
+        let picture = move || Some((image(&folder, &name, svg, &net)?, 0., 0.));
         images.get(source, picture).map(|(image, ..)| image)
     });
     editor.set_block_mermaid_provider(move |source| {
-        let (text, renderer) = (source.to_owned(), renderer.clone());
-        diagrams.get(source, move || mermaid(&text, renderer, dark))
+        let (text, renderer, net) = (source.to_owned(), renderer.clone(), net.clone());
+        diagrams.get(source, move || mermaid(&text, renderer, dark, &net))
     });
     editor.set_block_math_em(FORMULA_EM);
     editor.set_block_math_provider(move |source| {
@@ -280,6 +322,15 @@ mod tests {
         ] {
             assert_eq!(found(source), None, "{source}");
         }
+    }
+
+    #[test]
+    fn a_picture_cannot_open_other_files() {
+        let svg = r##"<svg><image xlink:href="//server/a.png"/><image href = '&#92;&#92;s\a'/><use href="#a"/><image href="data:image/png;base64,AA"/></svg>"##;
+        let kept = r##"<svg><image xlink:href=""/><image href = ""/><use href="#a"/><image href="data:image/png;base64,AA"/></svg>"##;
+        assert_eq!(closed(svg), kept);
+        assert_eq!(format(svg.as_bytes()), Some(ImageFormat::Svg));
+        assert_eq!(format(b"MZ"), None);
     }
 
     #[test]

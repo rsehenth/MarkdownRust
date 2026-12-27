@@ -334,11 +334,6 @@
   "pt": "Sobre o Markdown Rust",
   "es": "Acerca de Markdown Rust"
  },
- "help.aboutText": {
-  "en": "Version {version}. A native Markdown editor written in Rust.\n\nMIT license. Themes, translations and design derive from Markdown Core and MarkText, also under the MIT license. Third-party notices come with the program.",
-  "pt": "Versão {version}. Um editor de Markdown nativo escrito em Rust.\n\nLicença MIT. Temas, traduções e design derivam do Markdown Core e do MarkText, também sob a licença MIT. Os avisos de terceiros acompanham o programa.",
-  "es": "Versión {version}. Un editor de Markdown nativo escrito en Rust.\n\nLicencia MIT. Los temas, las traducciones y el diseño derivan de Markdown Core y MarkText, también bajo la licencia MIT. Los avisos de terceros acompañan al programa."
- },
  "table.rowAbove": {
   "en": "Insert row above",
   "pt": "Inserir linha acima",
@@ -558,5 +553,200 @@
   "en": "Draws simple charts with the data inside the block. Layers, transforms and remote data stay as text.",
   "pt": "Desenha gráficos simples com os dados dentro do bloco. Camadas, transformações e dados remotos ficam como texto.",
   "es": "Dibuja gráficos simples con los datos dentro del bloque. Las capas, transformaciones y datos remotos quedan como texto."
+ },
+ "about.version": {
+  "en": "Version {version}",
+  "pt": "Versão {version}",
+  "es": "Versión {version}"
+ },
+ "about.description": {
+  "en": "A native Markdown editor for Windows, written entirely in Rust.",
+  "pt": "Um editor de Markdown nativo para Windows, escrito inteiramente em Rust.",
+  "es": "Un editor de Markdown nativo para Windows, escrito íntegramente en Rust."
+ },
+ "about.owner": {
+  "en": "Responsible for the project",
+  "pt": "Responsável pelo projeto",
+  "es": "Responsable del proyecto"
+ },
+ "about.reference": {
+  "en": "Reference project",
+  "pt": "Projeto de referência",
+  "es": "Proyecto de referencia"
+ },
+ "about.license": {
+  "en": "License",
+  "pt": "Licença",
+  "es": "Licencia"
+ },
+ "about.licenseName": {
+  "en": "MIT, free and open source",
+  "pt": "MIT, livre e de código aberto",
+  "es": "MIT, libre y de código abierto"
+ },
+ "about.notices": {
+  "en": "Licenses and credits",
+  "pt": "Licenças e créditos",
+  "es": "Licencias y créditos"
+ },
+ "export.legal": {
+  "en": "Legal (8.5 × 14 in)",
+  "pt": "Legal (8,5 × 14 pol.)",
+  "es": "Legal (8,5 × 14 pulg.)"
+ },
+ "export.tabloid": {
+  "en": "Tabloid (11 × 17 in)",
+  "pt": "Tabloide (11 × 17 pol.)",
+  "es": "Tabloide (11 × 17 pulg.)"
+ },
+ "export.notDrawn": {
+  "en": "{name}: shown as code, because this diagram was not drawn",
+  "pt": "{name}: mostrado como código, porque este diagrama não foi desenhado",
+  "es": "{name}: mostrado como código, porque este diagrama no se dibujó"
+ },
+ "export.top": {
+  "en": "Top margin",
+  "pt": "Margem superior",
+  "es": "Margen superior"
+ },
+ "export.right": {
+  "en": "Right margin",
+  "pt": "Margem direita",
+  "es": "Margen derecho"
+ },
+ "export.bottom": {
+  "en": "Bottom margin",
+  "pt": "Margem inferior",
+  "es": "Margen inferior"
+ },
+ "export.left": {
+  "en": "Left margin",
+  "pt": "Margem esquerda",
+  "es": "Margen izquierdo"
+ },
+ "export.line": {
+  "en": "Line between it and the text",
+  "pt": "Linha entre ele e o texto",
+  "es": "Línea entre él y el texto"
+ },
+ "export.pageHint": {
+  "en": "Write {page} for the page number and {pages} for how many there are. Without a footer, the page number stays at the bottom.",
+  "pt": "Escreva {page} para o número da página e {pages} para o total. Sem rodapé, o número da página fica embaixo.",
+  "es": "Escribe {page} para el número de página y {pages} para el total. Sin pie de página, el número queda abajo."
+ },
+ "export.source": {
+  "en": "This file is open here. Choose another name, so the document is not replaced.",
+  "pt": "Este arquivo está aberto aqui. Escolha outro nome, para não substituir o documento.",
+  "es": "Este archivo está abierto aquí. Elige otro nombre, para no reemplazar el documento."
+ },
+ "export.noPandoc": {
+  "en": "Pandoc was not found on this computer. Install it from pandoc.org, or set MARKDOWN_RUST_PANDOC to the full path of pandoc.exe, and open the program again.",
+  "pt": "O Pandoc não foi encontrado neste computador. Instale-o a partir de pandoc.org, ou defina MARKDOWN_RUST_PANDOC com o caminho completo do pandoc.exe, e abra o programa de novo.",
+  "es": "No se encontró Pandoc en este equipo. Instálalo desde pandoc.org, o define MARKDOWN_RUST_PANDOC con la ruta completa de pandoc.exe, y abre el programa de nuevo."
+ },
+ "file.import": {
+  "en": "Import with Pandoc…",
+  "pt": "Importar com o Pandoc…",
+  "es": "Importar con Pandoc…"
+ },
+ "file.importKinds": {
+  "en": "This kind of file cannot be imported. Pandoc brings in: html, docx, odt, latex, tex, rst, org, wiki, dokuwiki, textile, opml, epub.",
+  "pt": "Este tipo de arquivo não pode ser importado. O Pandoc traz: html, docx, odt, latex, tex, rst, org, wiki, dokuwiki, textile, opml, epub.",
+  "es": "Este tipo de archivo no se puede importar. Pandoc trae: html, docx, odt, latex, tex, rst, org, wiki, dokuwiki, textile, opml, epub."
+ },
+ "export.strips": {
+  "en": "Header and footer",
+  "pt": "Cabeçalho e rodapé",
+  "es": "Encabezado y pie"
+ },
+ "spelling.title": {
+  "en": "Spelling",
+  "pt": "Ortografia",
+  "es": "Ortografía"
+ },
+ "spelling.on": {
+  "en": "Check spelling",
+  "pt": "Verificar a ortografia",
+  "es": "Revisar la ortografía"
+ },
+ "spelling.onDesc": {
+  "en": "On the page, while editing. The checker is the one of Windows, and nothing leaves this computer. Right-click a marked word for suggestions.",
+  "pt": "Na página, durante a edição. O verificador é o do Windows, e nada sai deste computador. Clique com o botão direito numa palavra marcada para ver sugestões.",
+  "es": "En la página, durante la edición. El corrector es el de Windows, y nada sale de este equipo. Haz clic derecho en una palabra marcada para ver sugerencias."
+ },
+ "spelling.language": {
+  "en": "Language of the documents",
+  "pt": "Idioma dos documentos",
+  "es": "Idioma de los documentos"
+ },
+ "spelling.languageDesc": {
+  "en": "The languages installed in Windows.",
+  "pt": "Os idiomas instalados no Windows.",
+  "es": "Los idiomas instalados en Windows."
+ },
+ "spelling.missing": {
+  "en": "Windows has no spelling checker for this language. Add the language in the Windows settings, or choose another one.",
+  "pt": "O Windows não tem verificador ortográfico para este idioma. Adicione o idioma nas configurações do Windows ou escolha outro.",
+  "es": "Windows no tiene corrector ortográfico para este idioma. Agrega el idioma en la configuración de Windows o elige otro."
+ },
+ "spelling.hidden": {
+  "en": "Hide the marks",
+  "pt": "Ocultar as marcas",
+  "es": "Ocultar las marcas"
+ },
+ "spelling.words": {
+  "en": "Your words",
+  "pt": "Suas palavras",
+  "es": "Tus palabras"
+ },
+ "spelling.wordsDesc": {
+  "en": "Words you added with the right button. They stay in this program: the dictionary of Windows does not change.",
+  "pt": "Palavras que você adicionou com o botão direito. Elas ficam neste programa: o dicionário do Windows não muda.",
+  "es": "Palabras que agregaste con el botón derecho. Se quedan en este programa: el diccionario de Windows no cambia."
+ },
+ "spelling.forget": {
+  "en": "Remove {word}",
+  "pt": "Remover {word}",
+  "es": "Quitar {word}"
+ },
+ "privacy.title": {
+  "en": "Privacy",
+  "pt": "Privacidade",
+  "es": "Privacidad"
+ },
+ "privacy.desc": {
+  "en": "The program uses the network only for what you turn on here.",
+  "pt": "O programa só usa a rede para o que você ligar aqui.",
+  "es": "El programa solo usa la red para lo que actives aquí."
+ },
+ "privacy.images": {
+  "en": "Show pictures from web addresses",
+  "pt": "Mostrar imagens de endereços da web",
+  "es": "Mostrar imágenes de direcciones web"
+ },
+ "privacy.imagesDesc": {
+  "en": "Opening a document then asks other computers for its pictures, and they learn your address.",
+  "pt": "Abrir um documento passa a pedir as imagens a outros computadores, que ficam sabendo o seu endereço.",
+  "es": "Abrir un documento pide sus imágenes a otros equipos, que conocen tu dirección."
+ },
+ "privacy.plantuml": {
+  "en": "Draw PlantUML through a server",
+  "pt": "Desenhar PlantUML por um servidor",
+  "es": "Dibujar PlantUML con un servidor"
+ },
+ "privacy.plantumlDesc": {
+  "en": "The text of each PlantUML diagram is sent to the server below. Without this, the diagram is shown as code.",
+  "pt": "O texto de cada diagrama PlantUML é enviado ao servidor abaixo. Sem isso, o diagrama aparece como código.",
+  "es": "El texto de cada diagrama PlantUML se envía al servidor de abajo. Sin esto, el diagrama aparece como código."
+ },
+ "privacy.server": {
+  "en": "Address of the server",
+  "pt": "Endereço do servidor",
+  "es": "Dirección del servidor"
+ },
+ "privacy.serverWrong": {
+  "en": "Write an https address, or an http one of this computer. The last valid address stays in use.",
+  "pt": "Escreva um endereço https, ou um http deste computador. O último endereço válido continua em uso.",
+  "es": "Escribe una dirección https, o una http de este equipo. La última dirección válida sigue en uso."
  }
 }

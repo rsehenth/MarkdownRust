@@ -1,6 +1,6 @@
 [package]
 name = "markdown-rust"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
@@ -28,9 +28,10 @@ futures = "0.3"
 windows-core = "0.62.2" # the `implement` macro names this crate
 windows-numerics = "0.3.1"
 windows = { version = "0.62.2", features = [
-  "Data_Pdf", "Foundation", "Storage_Streams", "Win32_Foundation", "Win32_Graphics_Direct2D",
+  "Data_Pdf", "Foundation", "Storage_Streams", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Direct2D",
   "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi",
   "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Graphics_Printing", "Win32_Graphics_Printing_PrintTicket",
+  "Win32_Networking_WinHttp",
   "Win32_Storage_Xps", "Win32_Storage_Xps_Printing", "Win32_System_Com", "Win32_System_Memory", "Win32_System_Ole",
   "Win32_System_Variant", "Win32_System_WinRT", "Win32_System_WinRT_Pdf", "Win32_UI_Controls",
   "Win32_UI_Controls_Dialogs", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell",
@@ -41,6 +42,12 @@ serde_json = { version = "1", features = ["raw_value"] }
 serde = { version = "1", features = ["derive"] }
 encoding_rs = "0.8"
 chardetng = "0.1"
+# Already in the program through other crates.
+base64 = "0.22"
+flate2 = "1.1"
+ignore = "0.4"
+notify = "=9.0.1"
+similar = "2.7"
 syntect = { version = "5.3", default-features = false }
 two-face = { version = "0.4", default-features = false }
 

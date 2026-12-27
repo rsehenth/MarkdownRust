@@ -253,6 +253,8 @@ impl Look {
             colors.scrollbar_thumb = text.opacity(0.22);
             colors.scrollbar_thumb_hover = text.opacity(0.4);
             colors.window_border = line;
+            colors.switch = background.blend(text.opacity(0.3));
+            colors.switch_thumb = background;
         });
     }
 

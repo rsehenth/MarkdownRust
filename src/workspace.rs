@@ -9,8 +9,8 @@ use crate::session::{self, Mode, Place, Profile, Session, Unsaved};
 use crate::settings::{Layout, Settings};
 use crate::text::{self, Analysis, analyze};
 use crate::theme::{self, Look};
-use crate::{chrome, code, format, media, pdf, print};
-use futures::channel::oneshot;
+use crate::net::Net;
+use crate::{chrome, code, export, format, media, spell};
 use gpui::{
     AnyElement, App, AppContext, AsyncWindowContext, ClipboardItem, Context, Entity, FocusHandle,
     Focusable, Keystroke, PathPromptOptions, Pixels, PromptLevel, ScrollHandle, SharedString,
@@ -235,6 +235,10 @@ pub struct Workspace {
     pub active: usize,
     pub settings: Settings,
     pub look: Look,
+    /// What the pictures on the screen were allowed to load.
+    net: Net,
+    /// The address of the PlantUML server, being written in Preferences.
+    pub server: Option<(Entity<input::InputState>, Subscription)>,
     profile: Profile,
     pub session: Session,
     pub focus: FocusHandle,
@@ -274,7 +278,7 @@ fn is_dark(window: &Window) -> bool {
 }
 
 /// Asks and returns the position of the answer; closing the question gives the last one.
-async fn ask(
+pub async fn ask(
     title: &str,
     detail: Option<&str>,
     answers: &[SharedString],
@@ -313,6 +317,8 @@ impl Workspace {
             tabs: Vec::new(),
             active: 0,
             look,
+            net: Net::of(&settings),
+            server: None,
             session: if profile.is_first() {
                 profile.session()
             } else {
@@ -421,6 +427,7 @@ impl Workspace {
             cut: t("menu.edit.cut"),
             copy: t("menu.edit.copy"),
             copy_as_markdown: t("app.edit.copyMarkdown"),
+            teach: t("contextMenu.addToDictionary"),
             paste: t("menu.edit.paste"),
             code_copy: t("menu.edit.copy"),
             math_copy: t("menu.edit.copy"),
@@ -460,6 +467,20 @@ impl Workspace {
         }
     }
 
+    fn spelling(editor: &mut LiveState, settings: &Settings, cx: &mut Context<LiveState>) {
+        if !settings.spelling {
+            return;
+        }
+        let mut marks = zorite_editor::DiagnosticStyle::default();
+        marks.underline = marks.underline.filter(|_| !settings.spelling_hidden);
+        editor.set_diagnostic_style(marks, cx);
+        let language = spell::language(settings);
+        editor.on_suggest(move |word| {
+            let language = language.as_deref();
+            language.map(|own| spell::suggest(own, word)).unwrap_or_default()
+        });
+    }
+
     fn style(
         editor: &mut LiveState,
         settings: &Settings,
@@ -470,11 +491,13 @@ impl Workspace {
         editor.set_markdown_style(look.syntax(settings), cx);
         editor.set_auto_pairs(settings.auto_pairs);
         editor.set_labels(Self::labels(), cx);
+        Self::spelling(editor, settings, cx);
         media::install(
             editor,
             folder,
             look.document.document("text"),
             look.document.dark,
+            Net::of(settings),
             cx,
         );
         code::install(editor, look, cx);
@@ -528,6 +551,7 @@ impl Workspace {
                     cx.notify();
                 }
             }
+            EditorEvent::Teach(word) => self.teach(word.clone(), cx),
             EditorEvent::OpenLink(link) => self.follow_link(link, window, cx),
             // Formulas and properties are edited as text: the caret inside shows their source.
             EditorEvent::EditMath { range, at_end, .. }
@@ -1152,6 +1176,8 @@ impl Workspace {
                 }
                 if again {
                     this.analyze(index, Duration::from_millis(250), window, cx);
+                } else if index == this.active && this.settings.spelling {
+                    this.spell(cx);
                 }
                 cx.notify();
             });
@@ -1182,6 +1208,9 @@ impl Workspace {
         } else {
             self.focus_editor(window, cx);
             self.check_disk(cx);
+            if self.settings.spelling {
+                self.spell(cx);
+            }
         }
         cx.notify();
     }
@@ -1282,7 +1311,7 @@ impl Workspace {
     }
 
     /// A message the person must see.
-    fn tell(
+    pub fn tell(
         &mut self,
         title: SharedString,
         detail: SharedString,
@@ -1615,6 +1644,10 @@ impl Workspace {
             i18n::set(self.settings.language());
         }
         self.restyle(window, cx);
+        let spelling = |s: &Settings| (s.spelling, s.spelling_language.clone(), s.words.clone());
+        if spelling(&self.settings) != spelling(&before) {
+            self.spell(cx);
+        }
         self.save_settings(cx);
     }
 
@@ -1646,7 +1679,10 @@ impl Workspace {
         let before = std::mem::replace(&mut self.look, Look::new(&self.settings, is_dark(window)));
         self.look.apply(cx);
         let (settings, look) = (self.settings.clone(), self.look);
-        let same = look.document.id == before.document.id && look.code.id == before.code.id;
+        let net = Net::of(&settings);
+        let same = look.document.id == before.document.id
+            && look.code.id == before.code.id
+            && std::mem::replace(&mut self.net, net.clone()) == net;
         for tab in &self.tabs {
             match &tab.body {
                 Body::Live(editor) => {
@@ -1657,6 +1693,7 @@ impl Workspace {
                             editor.set_markdown_style(look.syntax(&settings), cx);
                             editor.set_auto_pairs(settings.auto_pairs);
                             editor.set_labels(Self::labels(), cx);
+                            Self::spelling(editor, &settings, cx);
                         } else {
                             Self::style(editor, &settings, look, &folder, cx);
                         }
@@ -1674,18 +1711,22 @@ impl Workspace {
 
     // --- PDF and printing -----------------------------------------------------------------
 
-    /// What the PDF needs from the document: text, folder, name and language.
-    fn pages(&self, cx: &App) -> impl FnOnce((f64, f64)) -> Result<Vec<u8>, String> + Send + use<> {
-        let folder = self.tab().map(Tab::folder).unwrap_or_default();
-        let (text, name) = (self.text(cx), self.title());
+    /// The shown document, ready to leave the program.
+    pub fn outgoing(&self, cx: &App) -> export::Source {
         // shortcut: the document language is the system one until documents can state their own.
         let locale = sys_locale::get_locale().unwrap_or("en".into());
-        let language = locale.split('-').next().unwrap_or("en").to_owned();
-        move |paper| pdf::export(&text, &folder, &name, &language, paper)
+        export::Source {
+            text: self.text(cx),
+            folder: self.tab().map(Tab::folder).unwrap_or_default(),
+            name: self.title(),
+            language: locale.split('-').next().unwrap_or("en").to_owned(),
+            options: self.settings.export.clone(),
+            net: Net::of(&self.settings),
+        }
     }
 
     /// The document name without its extension.
-    fn title(&self) -> String {
+    pub fn title(&self) -> String {
         let name = self
             .tab()
             .map(|tab| tab.document.name())
@@ -1694,83 +1735,11 @@ impl Workspace {
         stem.map_or(name.clone(), |stem| stem.to_string_lossy().into())
     }
 
-    fn say(this: &WeakEntity<Self>, message: SharedString, cx: &mut AsyncWindowContext) {
+    pub fn say(this: &WeakEntity<Self>, message: SharedString, cx: &mut AsyncWindowContext) {
         let _ = this.update(cx, |this, cx| {
             this.message = message;
             cx.notify();
         });
-    }
-
-    fn export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let folder = self.tab().map(Tab::folder).unwrap_or_default();
-        let path = cx.prompt_for_new_path(&folder, Some(&format!("{}.pdf", self.title())));
-        let pages = self.pages(cx);
-        cx.spawn_in(window, async move |this, cx| {
-            let Ok(Ok(Some(path))) = path.await else {
-                return;
-            };
-            Self::say(&this, t("app.status.exporting"), cx);
-            let work = async move {
-                std::fs::write(&path, pages(pdf::A4)?).map_err(|error| error.to_string())?;
-                Ok::<_, String>(path)
-            };
-            match cx.background_executor().spawn(work).await {
-                Ok(path) => {
-                    let path = path.display().to_string();
-                    Self::say(&this, tf("app.status.exported", &[("path", &path)]), cx);
-                }
-                Err(error) => {
-                    Self::say(&this, t("app.error.export"), cx);
-                    ask(
-                        &t("app.error.export"),
-                        Some(&error),
-                        &[t("dialog.close")],
-                        cx,
-                    )
-                    .await;
-                }
-            }
-        })
-        .detach();
-    }
-
-    fn print(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (name, pages) = (self.title(), self.pages(cx));
-        cx.spawn_in(window, async move |this, cx| {
-            let work = async {
-                // Outside an update: the dialog runs its own message loop.
-                let Some(job) = print::choose().map_err(|error| error.to_string())? else {
-                    return Ok(false);
-                };
-                Self::say(&this, t("app.status.printing"), cx);
-                let (sender, done) = oneshot::channel();
-                std::thread::spawn(move || {
-                    let sent = pages(job.paper).and_then(|pdf| {
-                        job.send(&name, &pdf, None)
-                            .map_err(|error| error.to_string())
-                    });
-                    let _ = sender.send(sent);
-                });
-                done.await
-                    .map_err(|_| String::from("the printing task stopped"))??;
-                Ok::<_, String>(true)
-            };
-            match work.await {
-                Ok(true) => Self::say(&this, t("app.status.printed"), cx),
-                Ok(false) => {}
-                Err(error) => {
-                    Self::say(&this, t("app.error.print"), cx);
-                    ask(
-                        &t("app.error.print"),
-                        Some(&error),
-                        &[t("dialog.close")],
-                        cx,
-                    )
-                    .await;
-                }
-            }
-        })
-        .detach();
     }
 
     // --- Commands -------------------------------------------------------------------------
@@ -1869,8 +1838,8 @@ impl Workspace {
                     .detach();
                 }
             }
-            Command::ExportPdf if !self.tabs.is_empty() => self.export(window, cx),
-            Command::Print if !self.tabs.is_empty() => self.print(window, cx),
+            Command::Export(kind) if !self.tabs.is_empty() => self.open_export(kind, window, cx),
+            Command::Import => self.import(window, cx),
             Command::CloseTab => {
                 if let Some(id) = self.tab().map(|tab| tab.id) {
                     self.close_tab(id, window, cx);
@@ -1892,7 +1861,7 @@ impl Workspace {
             Command::GoToLine => self.open_go_to_line(window, cx),
             Command::SearchOpenDocuments => self.open_search_in_docs(window, cx),
             Command::Palette => self.open_palette(window, cx),
-            Command::Preferences => self.open_preferences(PrefsTab::General, cx),
+            Command::Preferences => self.open_preferences(PrefsTab::General, window, cx),
             Command::ToggleBookmark => self.toggle_bookmark(window, cx),
             Command::Bookmarks => self.open_bookmarks(cx),
             Command::GoBack => self.go_back(window, cx),
@@ -1999,19 +1968,7 @@ impl Workspace {
                 };
                 self.new_tab(guides[self.settings.language() as usize], window, cx);
             }
-            Command::About => {
-                let version = [("version", env!("CARGO_PKG_VERSION"))];
-                let (title, detail) = (t("app.help.about"), tf("app.help.aboutText", &version));
-                let close = t("dialog.close");
-                let answer = window.prompt(
-                    PromptLevel::Info,
-                    &title,
-                    Some(&detail),
-                    &[close.as_ref()],
-                    cx,
-                );
-                cx.spawn(async move |_, _| answer.await).detach();
-            }
+            Command::About => self.open_about(window, cx),
             _ => {}
         }
     }

@@ -1,4 +1,5 @@
 //! What the person chose. Kept in `settings.json` in the profile folder.
+use crate::export;
 use crate::i18n::Language;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -80,6 +81,14 @@ pub const LAYOUTS: [(Layout, &str); 4] = [
     (Layout::Focus, "documentLayout.focus"),
 ];
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Side {
+    Files,
+    #[default]
+    Contents,
+    Search,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -112,6 +121,21 @@ pub struct Settings {
     pub auto_pairs: bool,
     /// Offer `/` and `@` quick-insert menus while typing in visual Editing mode.
     pub quick_insert: bool,
+    /// Show the pictures of web addresses. Off, like everything that uses the network.
+    pub remote_images: bool,
+    pub plantuml_online: bool,
+    pub plantuml_server: String,
+    pub spelling: bool,
+    /// A language of Windows, such as `pt-BR`; `None` follows Windows.
+    pub spelling_language: Option<String>,
+    /// Mistakes keep their suggestions, without the line under them.
+    pub spelling_hidden: bool,
+    /// Words the person taught. Never written to the dictionary of Windows.
+    pub words: Vec<String>,
+    /// What the left panel shows.
+    pub side: Side,
+    pub sort_by_name: bool,
+    pub export: export::Options,
     pub recent: Vec<PathBuf>,
 }
 
@@ -139,6 +163,16 @@ impl Default for Settings {
             auto_log_analysis: true,
             auto_pairs: true,
             quick_insert: true,
+            remote_images: false,
+            plantuml_online: false,
+            plantuml_server: crate::net::PLANTUML_SERVER.into(),
+            spelling: false,
+            spelling_language: None,
+            spelling_hidden: false,
+            words: Vec::new(),
+            side: Side::Contents,
+            sort_by_name: false,
+            export: export::Options::default(),
             recent: Vec::new(),
         }
     }
@@ -191,6 +225,10 @@ impl Settings {
         }
         self.outline_width = within(self.outline_width, 180., 480., 260.);
         self.auto_save_delay = self.auto_save_delay.clamp(1, 120);
+        self.export = self.export.sane();
+        if crate::net::valid_server(&self.plantuml_server).is_none() {
+            self.plantuml_server = crate::net::PLANTUML_SERVER.into();
+        }
         self
     }
 

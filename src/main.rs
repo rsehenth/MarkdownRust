@@ -1,23 +1,30 @@
 #![windows_subsystem = "windows"]
 //! Markdown Rust: a native Markdown editor for Windows x64, entirely in Rust.
+mod about;
 mod chrome;
 mod code;
 mod commands;
 mod diagrams;
 mod document;
 mod drive;
+mod export;
 mod find;
 mod format;
+mod html;
 mod i18n;
 mod logs;
 mod media;
 mod modals;
+mod net;
+mod output;
+mod pandoc;
 mod panels;
 mod pdf;
 mod print;
 mod quick_insert;
 mod session;
 mod settings;
+mod spell;
 mod text;
 mod theme;
 mod workspace;

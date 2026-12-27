@@ -1,5 +1,5 @@
 //! What surrounds the document: title bar, tabs, status bar and path bar.
-use crate::commands::{Command, Run, menus};
+use crate::commands::{Command, Output, Run, menus};
 use crate::document::Kind;
 use crate::i18n::{t, tf};
 use crate::session::Mode;
@@ -187,7 +187,7 @@ impl Workspace {
             .child(tool("open", "folder-open", Command::Open))
             .child(tool("save", "save", Command::Save).disabled(!some))
             .when(!narrow, |bar| {
-                bar.child(tool("print", "printer", Command::Print).disabled(!some))
+                bar.child(tool("print", "printer", Command::Export(Output::Print)).disabled(!some))
                     .child(
                         tool("nav-back", "arrow-left", Command::GoBack)
                             .disabled(self.nav_back.is_empty()),

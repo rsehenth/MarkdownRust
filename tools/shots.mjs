@@ -42,6 +42,18 @@ const SCENES = {
   'quick-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt', outline: false }, keys: 'ctrl-end enter enter type:/' },
   'quick-narrow': { files: [guide('en.md')], settings: { ...light, outline: false }, size: [640, 720], keys: 'ctrl-end enter enter type:/table' },
   table: { files: [guide('en.md')], settings: { ...light, outline: false, panel: true }, keys: 'ctrl-end enter enter type:/table enter type:Item tab type:Qty tab type:Notes tab type:Paper' },
+  export: { files: [guide('en.md')], settings: { ...light, export: { page: 'Custom' } }, keys: 'ctrl-alt-e' },
+  'export-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt', export: { header: { cells: 'Three' } } }, keys: 'ctrl-alt-e click:717,120' },
+  'export-narrow': { files: [guide('es.md')], settings: { ...light, language: 'es', export: { own_font: true } }, size: [480, 640], keys: 'ctrl-alt-p click:103,120' },
+  spelling: { files: [guide('pt.md')], settings: { ...light, language: 'pt', outline: false, spelling: true, spelling_language: 'pt-BR' }, keys: 'ctrl-home end enter enter type:Um_teste space type:computadro space type:novo type:. rclick:390,198' },
+  privacy: { files: [guide('en.md')], settings: { ...light, plantuml_online: true }, keys: 'ctrl-, click:300,294' },
+  'privacy-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, keys: 'ctrl-, click:300,294' },
+  'prefs-spelling': { files: [guide('es.md')], settings: { ...light, language: 'es', spelling: true, words: ['Rustáceo', 'markdown'] }, keys: 'ctrl-, click:300,260' },
+  about: { files: [guide('en.md')], settings: light, keys: 'ctrl-shift-p type:about enter' },
+  'about-dark': { files: [guide('en.md')], settings: dark, keys: 'ctrl-shift-p type:about enter' },
+  'about-pt': { files: [guide('pt.md')], settings: { ...light, language: 'pt' }, keys: 'ctrl-shift-p type:sobre enter' },
+  'about-es': { files: [guide('es.md')], settings: { ...dark, language: 'es' }, keys: 'ctrl-shift-p type:acerca enter' },
+  'about-narrow': { files: [guide('en.md')], settings: light, size: [480, 640], keys: 'ctrl-shift-p type:about enter' },
 }
 
 // Places are pixels of a 1280 by 840 window at 100 %.

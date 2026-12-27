@@ -2013,6 +2013,7 @@ pub(crate) fn diagram_kind(info: &str) -> Option<&'static str> {
         "sequence" | "seq" => Some("sequence"),
         "vega" => Some("vega"),
         "vega-lite" => Some("vega-lite"),
+        "plantuml" | "puml" => Some("plantuml"),
         _ => None,
     }
 }
