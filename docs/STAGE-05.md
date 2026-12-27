@@ -43,15 +43,39 @@ The open items are in [ROADMAP.md](../ROADMAP.md) as "After 5": no later stage c
 
 ## Checks
 
-@CHECKS@
+On the release executable of 2026-12-27, except the unit tests and clippy.
+
+| Check | Result |
+| --- | --- |
+| `markdown-rust` unit tests | **62 passed, 0 failed**, with Pandoc 3.6.4 for its tests. 3 ignored: two measurements and one that needs a checkout of 1.3.0, which passed when run apart |
+| `zorite-editor` unit tests | **107 passed, 0 failed** |
+| `cargo clippy --bin markdown-rust -- -D warnings` | **0 warnings** |
+| `node tools/flows.mjs` | **47 of 47** |
+| `node tools/session.mjs` | **8 runs, all as expected** |
+| `node tools/folders.mjs` (new) | **11 of 11**: a file changed, replaced, removed and brought back while open, with and without unsaved text; undo after it; the tree follows the disk; new file; rename; search; a log that grows |
+| `node tools/network.mjs` (new) | **4 of 4**: nothing is asked with the options off; each option asks only for its own |
+| `node tools/screenreader.mjs` | The document gives the same tree as stage 4; the three sides of the panel are named |
+| `node tools/shots.mjs` | About, files, search, spelling, privacy, export and themes, looked at in light, dark, narrow and three languages |
+| `node tools/licenses.mjs --write` | 601 crates, none refused |
+
+Pandoc was downloaded from its official releases to the ignored `.tools/`, only for these tests. It was not installed.
 
 ## Performance
 
-@PERF@
+Compared with the approved stage 4 executable, `node tools/versus.mjs <stage 4> <stage 5> 5`: medians of 5 alternating pairs, lowest and highest in parentheses. The ranges overlap in every column, so no loss was measured. The comparison ran on the build before one last change, the names in the report of the theme import.
+
+| Document | Ready (ms) | Rest (MiB) | Used (MiB) | Key (ms) | Scroll p95 (ms) |
+| --- | --- | --- | --- | --- | --- |
+| `small.md` | 376 (365-560) → 394 (369-402) | 35.8 (35.7-37.2) → 36.1 (36.0-36.4) | 36.7 (36.6-36.8) → 36.6 (36.6-36.9) | 9.5 (9.3-9.9) → 8.3 (7.5-9.8) | 14.3 (13.9-14.4) → 14.3 (14.1-14.7) |
+| `large.md` | 944 (754-1205) → 759 (648-776) | 68.5 (66.2-77.9) → 68.9 (66.8-75.7) | 82.9 (72.5-87.8) → 72.0 (70.7-81.4) | 19.9 (14.3-22.3) → 20.6 (19.7-23.3) | 15.1 (14.1-45.6) → 14.9 (13.8-15.2) |
+| `log-10k.log` | 413 (372-427) → 381 (371-483) | 30.4 (30.2-30.6) → 30.8 (30.5-30.9) | 31.0 (30.5-31.9) → 30.7 (30.4-30.8) | 6.7 (6.2-7.8) → 8.3 (6.7-10.4) | 14.1 (13.9-14.3) → 14.0 (13.7-14.2) |
+| `log-100k.log` | 472 (428-624) → 478 (431-572) | 50.9 (50.8-51.0) → 51.4 (51.3-51.8) | 51.2 (51.0-52.6) → 52.3 (51.0-52.5) | 8.4 (7.2-10.9) → 9.5 (7.2-10.7) | 14.4 (13.9-14.9) → 14.0 (13.7-14.1) |
+
+Executable: 105,311,232 bytes (stage 4) → 107,198,976 bytes.
 
 ## Limits
 
-- A search reads the files in one thread. @SEARCH@
+- A search reads the files in one thread. 5,000 invented documents, 52 MiB, took 0.8 s here.
 - When another program changes an open file, the find bar closes, because the text is another.
 - While a folder is open here, Windows does not let other programs rename the folders above it.
 - Spelling needs the language installed in Windows. This computer has only Portuguese, so only `pt-BR` was tried.
