@@ -51,6 +51,8 @@ const SCENES = {
   'files-none': { files: [], settings: { ...light, side: 'Files' } },
   search: { files: [guide('en.md')], settings: light, tree: true, keys: 'ctrl-shift-f type:garden enter' },
   'search-dark': { files: [guide('es.md')], settings: { ...dark, language: 'es' }, tree: true, keys: 'ctrl-shift-f type:garden enter' },
+  'theme-import': { files: [guide('en.md')], settings: light, keys: 'theme:Sea.theme.css' },
+  'theme-own': { files: [guide('pt.md')], settings: { ...light, language: 'pt' }, keys: 'theme:Sea.theme.css ctrl-, click:300,192' },
   spelling: { files: [guide('pt.md')], settings: { ...light, language: 'pt', outline: false, spelling: true, spelling_language: 'pt-BR' }, keys: 'ctrl-home end enter enter type:Um_teste space type:computadro space type:novo type:. rclick:390,198' },
   privacy: { files: [guide('en.md')], settings: { ...light, plantuml_online: true }, keys: 'ctrl-, click:300,294' },
   'privacy-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, keys: 'ctrl-, click:300,294' },
@@ -64,6 +66,10 @@ const SCENES = {
 
 // Places are pixels of a 1280 by 840 window at 100 %.
 const CLICKS = { menu: [[1082, 17], [53, 17]], format: [[1159, 17], [1050, 153], [1200, 127]] }
+
+const SEA = `:root { --editorBgColor: #06283d; --editorColor: #dff6ff; --themeColor: #47b5ff; --sideBarBgColor: #041d2d;
+  --floatBgColor: #0a3550; --headingColor: #ffd36e; --codeBgColor: #0a3550; --codeBlockBgColor: #041d2d; }
+.token.keyword { color: #ffd36e } .mu-editor h1 { letter-spacing: 1px }`
 
 /** Invented documents in folders, for the scenes of the side panel. */
 function sample(folder) {
@@ -96,6 +102,7 @@ async function shoot(name) {
   })
   if (files.length) fs.copyFileSync(fixture('picture.svg'), path.join(folder, 'picture.svg'))
   const report = path.join(profile, 'report.json')
+  if (keys.includes('theme:')) fs.writeFileSync(path.join(profile, 'Sea.theme.css'), SEA)
   const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', keys)
   if (keys.startsWith('wait:drawn')) {
     // The place of the end is only known after the diagrams are drawn.

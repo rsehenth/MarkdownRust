@@ -92,6 +92,7 @@ pub enum Command {
     LineNumbers,
     WrapLines,
     FollowSystem,
+    ImportTheme,
     /// Positions in `theme::all()`.
     InterfaceTheme(usize),
     DocumentTheme(Option<usize>),
@@ -292,6 +293,7 @@ impl Command {
             LineNumbers => "statusBar.viewLineNumbers",
             WrapLines => "statusBar.viewWrap",
             FollowSystem => "app.theme.system",
+            ImportTheme => "app.theme.import",
             DocumentTheme(None) => "app.theme.sameInterface",
             CodeTheme(None) => "app.theme.sameDocument",
             Language(None) => "app.view.systemLanguage",
@@ -427,6 +429,7 @@ pub fn palette_commands() -> Vec<Command> {
         FocusReading,
         FullScreen,
         FollowSystem,
+        ImportTheme,
         CopyAll,
         SelectAll,
         Duplicate,
@@ -631,6 +634,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             themes("app.theme.code", vec![CodeTheme(None)], true, |i| {
                 CodeTheme(Some(i))
             }),
+            item(ImportTheme),
             group(
                 "app.view.language",
                 [None, Some(0), Some(1), Some(2)].map(Language).to_vec(),

@@ -124,6 +124,13 @@ impl Script {
                     }
                     continue;
                 }
+                // The dialog of Windows that chooses the file cannot be driven.
+                if let Some(name) = key.strip_prefix("theme:") {
+                    let file = self.report.with_file_name(name);
+                    let done = workspace.update_in(cx, |this, window, cx| this.import_theme(&file, window, cx));
+                    done.map_err(|error| error.to_string())?;
+                    continue;
+                }
                 if key.starts_with("click:") || key.starts_with("rclick:") {
                     // A person clicks what is drawn, however slowly Windows draws.
                     let before = painted.get();
@@ -224,7 +231,7 @@ impl Script {
 }
 
 /// A key name, "type:text", "click:x,y" for the left button, "rclick:x,y" for the right one, "wait:name" to hold until the script
-/// deletes `<report>.name`, or "ime:step|step|result" for an input-method composition.
+/// deletes `<report>.name`, "theme:file" to import a style sheet beside the report, or "ime:step|step|result" for an input-method composition.
 fn press(
     workspace: &Entity<Workspace>,
     name: &'static str,

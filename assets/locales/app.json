@@ -460,9 +460,9 @@
   "es": "{count} archivos recientes recordados."
  },
  "prefs.themeNote": {
-  "en": "Native themes replace CSS stylesheets. Colors are automatically adjusted to maintain WCAG AA (4.5:1) contrast.",
-  "pt": "Temas nativos substituem folhas CSS. As cores são ajustadas automaticamente para manter contraste WCAG AA (4,5:1).",
-  "es": "Los temas nativos reemplazan las hojas CSS. Los colores se ajustan automáticamente para mantener el contraste WCAG AA (4,5:1)."
+  "en": "Colors are adjusted so that text keeps a WCAG AA contrast (4.5:1).",
+  "pt": "As cores são ajustadas para o texto manter contraste WCAG AA (4,5:1).",
+  "es": "Los colores se ajustan para que el texto mantenga un contraste WCAG AA (4,5:1)."
  },
  "prefs.autoLog": {
   "en": "Open .log files in Log Analysis",
@@ -838,5 +838,55 @@
   "en": "The file on the disk cannot be read as text now.",
   "pt": "O arquivo no disco não pode ser lido como texto agora.",
   "es": "Ahora no se puede leer como texto el archivo del disco."
+ },
+ "theme.import": {
+  "en": "Import theme from CSS…",
+  "pt": "Importar tema de CSS…",
+  "es": "Importar tema de CSS…"
+ },
+ "theme.own": {
+  "en": "Your themes",
+  "pt": "Seus temas",
+  "es": "Sus temas"
+ },
+ "theme.ownDesc": {
+  "en": "Brings the colors of a CSS theme of Markdown Core. Fonts, spacing and other rules do not come.",
+  "pt": "Traz as cores de um tema CSS do Markdown Core. Fontes, espaços e outras regras não vêm.",
+  "es": "Trae los colores de un tema CSS de Markdown Core. Las fuentes, los espacios y otras reglas no vienen."
+ },
+ "theme.remove": {
+  "en": "Remove \"{name}\"",
+  "pt": "Remover \"{name}\"",
+  "es": "Quitar \"{name}\""
+ },
+ "theme.removeFailed": {
+  "en": "Could not remove \"{name}\"",
+  "pt": "Não foi possível remover \"{name}\"",
+  "es": "No se pudo quitar \"{name}\""
+ },
+ "theme.imported": {
+  "en": "Theme \"{name}\" imported",
+  "pt": "Tema \"{name}\" importado",
+  "es": "Tema \"{name}\" importado"
+ },
+ "theme.importReport": {
+  "en": "{taken} of {all} colors came from the file; the others come from the official theme closest to it. {dropped} rules that are not colors of a theme were left out.",
+  "pt": "{taken} de {all} cores vieram do arquivo; as outras vêm do tema oficial mais próximo. {dropped} regras que não são cores de um tema ficaram de fora.",
+  "es": "{taken} de {all} colores vinieron del archivo; los demás vienen del tema oficial más cercano. Quedaron fuera {dropped} reglas que no son colores de un tema."
+ },
+ "theme.importFailed": {
+  "en": "Could not import \"{name}\"",
+  "pt": "Não foi possível importar \"{name}\"",
+  "es": "No se pudo importar \"{name}\""
+ },
+ "theme.importNothing": {
+  "en": "The file has none of the colors that themes of Markdown Core use, such as --editorBgColor and --themeColor.",
+  "pt": "O arquivo não tem nenhuma das cores que os temas do Markdown Core usam, como --editorBgColor e --themeColor.",
+  "es": "El archivo no tiene ninguno de los colores que usan los temas de Markdown Core, como --editorBgColor y --themeColor."
+ },
+ "theme.importUnreadable": {
+  "en": "The file is not a text of up to 1 MB.",
+  "pt": "O arquivo não é um texto de até 1 MB.",
+  "es": "El archivo no es un texto de hasta 1 MB."
  }
 }

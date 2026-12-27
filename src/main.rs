@@ -5,6 +5,7 @@ mod chrome;
 mod code;
 mod commands;
 mod compare;
+mod css;
 mod diagrams;
 mod document;
 mod drive;

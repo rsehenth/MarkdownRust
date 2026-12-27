@@ -5,7 +5,8 @@ use gpui::{App, Hsla, font, hsla, px, rgba};
 use gpui_component::highlighter::HighlightTheme;
 use gpui_component::{Theme, ThemeMode};
 use serde_json::{Value, json};
-use std::sync::{Arc, LazyLock};
+use std::path::Path;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 use zorite_editor::SyntaxStyle;
 
 pub const CODE_FONT: &str = "DejaVu Sans Mono";
@@ -98,9 +99,17 @@ pub struct Palette {
     colors: Value,
 }
 
-static ALL: LazyLock<Vec<Palette>> = LazyLock::new(|| {
+type Themes = &'static [&'static Palette];
+
+static OFFICIAL: LazyLock<Themes> = LazyLock::new(|| {
     let themes: Vec<Value> = serde_json::from_str(include_str!("../assets/themes.json"))
         .unwrap_or_else(|error| panic!("themes.json: {error}"));
+    palettes(themes).leak()
+});
+/// The official themes and those of the person.
+static ALL: LazyLock<RwLock<Themes>> = LazyLock::new(|| RwLock::new(*OFFICIAL));
+
+fn palettes(themes: Vec<Value>) -> Vec<&'static Palette> {
     let text = |theme: &Value, key: &str| theme[key].as_str().unwrap_or_default().to_owned();
     let palette = |theme: Value| Palette {
         id: text(&theme, "id"),
@@ -108,8 +117,17 @@ static ALL: LazyLock<Vec<Palette>> = LazyLock::new(|| {
         dark: theme["dark"] == true,
         colors: theme,
     };
-    themes.into_iter().map(palette).collect()
-});
+    // Themes are used everywhere until the program ends.
+    // shortcut: each import leaves the few kilobytes of the themes it replaces; count users when that matters.
+    themes.into_iter().map(|theme| &*Box::leak(Box::new(palette(theme)))).collect()
+}
+
+/// Reads again the themes that the person brought.
+pub fn load(folder: &Path) {
+    let mut themes = OFFICIAL.to_vec();
+    themes.extend(palettes(crate::css::kept(folder)));
+    *ALL.write().unwrap_or_else(PoisonError::into_inner) = themes.leak();
+}
 
 impl Palette {
     /// Two entries only color code.
@@ -117,8 +135,13 @@ impl Palette {
         self.colors["ui"].is_object()
     }
 
+    /// `#rrggbbaa`
+    pub fn text(&self, group: &str, key: &str) -> Option<&str> {
+        self.colors[group][key].as_str()
+    }
+
     fn find(&self, group: &str, key: &str) -> Option<Hsla> {
-        let text = self.colors[group][key].as_str()?;
+        let text = self.text(group, key)?;
         Some(rgba(u32::from_str_radix(text.strip_prefix('#')?, 16).ok()?).into())
     }
 
@@ -139,12 +162,12 @@ impl Palette {
     }
 }
 
-pub fn all() -> &'static [Palette] {
-    &ALL
+pub fn all() -> Themes {
+    *ALL.read().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn find(id: &str) -> Option<&'static Palette> {
-    ALL.iter().find(|theme| theme.id == id)
+pub fn find(id: &str) -> Option<&'static Palette> {
+    all().iter().copied().find(|theme| theme.id == id)
 }
 
 /// The three themes in use.
@@ -168,7 +191,7 @@ impl Look {
             (&settings.light_theme, "light")
         };
         let complete = |id: &str| find(id).filter(|theme| theme.is_complete());
-        let interface = complete(id).or_else(|| find(fallback)).unwrap_or(&ALL[0]);
+        let interface = complete(id).or_else(|| find(fallback)).unwrap_or(all()[0]);
         let document = settings
             .document_theme
             .as_deref()

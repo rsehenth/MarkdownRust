@@ -982,6 +982,13 @@ impl Workspace {
                 let (ui_id, follow) = (self.look.interface.id.clone(), settings.follow_system);
                 let doc_cur = settings.document_theme.clone();
                 let code_cur = settings.code_theme.clone();
+                let own = Self::own_themes().enumerate().map(|(index, (id, name))| {
+                    let label = tf("app.theme.remove", &[("name", &name)]);
+                    let forget = crate::chrome::mini_button(("forget-theme", index), "x", label);
+                    let forget = forget.on_click(cx.listener(move |this, _, window, cx| this.remove_theme(&id, window, cx)));
+                    h_flex().gap_1().pl_2().rounded_md().bg(colors.muted).text_sm().child(name).child(forget)
+                });
+                let own: Vec<_> = own.collect();
                 let ui_btn = Button::new("pref-ui-theme")
                     .outline()
                     .small()
@@ -1055,6 +1062,17 @@ impl Workspace {
                     .child(row(t("app.theme.interface"), None, ui_btn.into_any_element()))
                     .child(row(t("app.theme.document"), None, doc_btn.into_any_element()))
                     .child(row(t("app.theme.code"), None, code_btn.into_any_element()))
+                    .child(row(
+                        t("app.theme.own"),
+                        Some(t("app.theme.ownDesc")),
+                        Button::new("import-theme")
+                            .outline()
+                            .small()
+                            .label(t("app.theme.import"))
+                            .on_click(cx.listener(|this, _, window, cx| this.choose_theme(window, cx)))
+                            .into_any_element(),
+                    ))
+                    .child(h_flex().flex_wrap().gap_2().py_1().children(own))
                     .child(
                         div()
                             .pt_3()

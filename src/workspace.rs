@@ -245,7 +245,7 @@ pub struct Workspace {
     net: Net,
     /// The address of the PlantUML server, being written in Preferences.
     pub server: Option<(Entity<input::InputState>, Subscription)>,
-    profile: Profile,
+    pub profile: Profile,
     pub session: Session,
     pub tree: crate::folders::Tree,
     pub search: crate::search::Search,
@@ -300,6 +300,7 @@ pub async fn ask(
 
 impl Workspace {
     pub fn new(profile: Profile, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        theme::load(&profile.themes());
         let settings = profile.settings();
         i18n::set(settings.language());
         let look = Look::new(&settings, is_dark(window));
@@ -1741,8 +1742,8 @@ impl Workspace {
         self.look.apply(cx);
         let (settings, look) = (self.settings.clone(), self.look);
         let net = Net::of(&settings);
-        let same = look.document.id == before.document.id
-            && look.code.id == before.code.id
+        let same = std::ptr::eq(look.document, before.document)
+            && std::ptr::eq(look.code, before.code)
             && std::mem::replace(&mut self.net, net.clone()) == net;
         for tab in &self.tabs {
             match &tab.body {
@@ -2001,6 +2002,7 @@ impl Workspace {
                     *slot = theme.id.clone();
                 });
             }
+            Command::ImportTheme => self.choose_theme(window, cx),
             Command::DocumentTheme(index) => {
                 let id = index.map(|index| theme::all()[index].id.clone());
                 self.set(window, cx, |settings| settings.document_theme = id);

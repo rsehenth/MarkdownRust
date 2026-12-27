@@ -171,6 +171,11 @@ impl Profile {
         }
     }
 
+    /// Where the themes brought by the person are kept.
+    pub fn themes(&self) -> PathBuf {
+        self.folder.join("themes")
+    }
+
     pub fn is_first(&self) -> bool {
         self.first.is_some()
     }
