@@ -1071,52 +1071,52 @@
  },
  "associations.title": {
   "en": "File associations",
-  "pt": "Associa??es de arquivos",
+  "pt": "Associações de arquivos",
   "es": "Asociaciones de archivos"
  },
  "associations.add": {
   "en": "Add file type",
   "pt": "Adicionar tipo",
-  "es": "A?adir tipo"
+  "es": "Añadir tipo"
  },
  "associations.open": {
   "en": "Open Windows default apps",
-  "pt": "Abrir aplicativos padr?o do Windows",
+  "pt": "Abrir aplicativos padrão do Windows",
   "es": "Abrir aplicaciones predeterminadas de Windows"
  },
  "associations.instructions": {
   "en": "Add a file type to list Markdown Rust as an option. In Windows Default apps, choose Markdown Rust for each type you want it to open by default.",
-  "pt": "Adicione um tipo de arquivo para oferecer o Markdown Rust como op??o. Nos aplicativos padr?o do Windows, escolha o Markdown Rust para cada tipo que deseja abrir com ele.",
-  "es": "A?ade un tipo de archivo para ofrecer Markdown Rust como opci?n. En las aplicaciones predeterminadas de Windows, elige Markdown Rust para cada tipo que quieras abrir con ?l."
+  "pt": "Adicione um tipo de arquivo para oferecer o Markdown Rust como opção. Nos aplicativos padrão do Windows, escolha o Markdown Rust para cada tipo que deseja abrir com ele.",
+  "es": "Añade un tipo de archivo para ofrecer Markdown Rust como opción. En las aplicaciones predeterminadas de Windows, elige Markdown Rust para cada tipo que quieras abrir con él."
  },
  "associations.portable": {
   "en": "Install Markdown Rust to add file types from this page.",
-  "pt": "Instale o Markdown Rust para adicionar tipos de arquivo nesta p?gina.",
-  "es": "Instala Markdown Rust para a?adir tipos de archivo desde esta p?gina."
+  "pt": "Instale o Markdown Rust para adicionar tipos de arquivo nesta página.",
+  "es": "Instala Markdown Rust para añadir tipos de archivo desde esta página."
  },
  "associations.unavailable": {
   "en": "Registration requires installation",
-  "pt": "O registro requer instala??o",
-  "es": "El registro requiere instalaci?n"
+  "pt": "O registro requer instalação",
+  "es": "El registro requiere instalación"
  },
  "associations.unlisted": {
   "en": "Not registered",
-  "pt": "N?o registrado",
+  "pt": "Não registrado",
   "es": "Sin registrar"
  },
  "associations.listed": {
   "en": "Available in Windows. Choose it to make it the default.",
-  "pt": "Dispon?vel no Windows. Selecione para torn?-lo o padr?o.",
-  "es": "Disponible en Windows. Selecci?nalo para usarlo por defecto."
+  "pt": "Disponível no Windows. Selecione para torná-lo o padrão.",
+  "es": "Disponible en Windows. Selecciónalo para usarlo por defecto."
  },
  "associations.default": {
   "en": "Current Windows default",
-  "pt": "Padr?o atual do Windows",
+  "pt": "Padrão atual do Windows",
   "es": "Predeterminado actual de Windows"
  },
  "associations.error": {
   "en": "Could not register this file type. Try again or rerun Setup.",
-  "pt": "N?o foi poss?vel registrar este tipo. Tente novamente ou execute o instalador.",
-  "es": "No se pudo registrar este tipo. Int?ntalo de nuevo o ejecuta el instalador."
+  "pt": "Não foi possível registrar este tipo. Tente novamente ou execute o instalador.",
+  "es": "No se pudo registrar este tipo. Inténtalo de nuevo o ejecuta el instalador."
  }
 }

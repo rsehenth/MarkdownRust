@@ -5,16 +5,17 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { drive, runCases } from './launch.mjs'
-import { PROBE, RUST_EXE } from './paths.mjs'
+import { PROBE, ROOT, RUST_EXE } from './paths.mjs'
 import { fileName, newKey, serve } from './updatekit.mjs'
 
 const portable = Buffer.alloc(2_000_000, 'an invented program ')
 const setup = fs.readFileSync(PROBE)
 const files = { nsis: setup, portable }
-// Preferences on its Updates page, with the keyboard on that name; two steps ahead is the first button of the page.
+const currentVersion = /^version = "(.+)"/m.exec(fs.readFileSync(path.join(ROOT, 'Cargo.toml'), 'utf8'))[1]
+// Updates is followed by Shortcuts and File associations before the page buttons.
 // Disabled buttons are not steps, and leaving the page takes the question back.
 const PAGE = 'ctrl-, click:300,362'
-const press = (button) => `click:300,362 ${'tab '.repeat(1 + button)}enter`
+const press = (button) => `click:300,362 ${'tab '.repeat(2 + button)}enter`
 const CHECK = `${PAGE} ${press(1)}`
 const NEXT = press(2)
 const kill = (app) => app.ask('kill', 'killed')
@@ -70,7 +71,7 @@ await runCases('updates', {
     await kill(app)
     server.close()
   },
-  current: refused({ version: '0.5.1' }, 'Current'),
+  current: refused({ version: currentVersion }, 'Current'),
   older: refused({ version: '0.5.0' }, 'Current'),
   'no-release': refused({ releases: [] }, 'NoRelease'),
   'server-error': refused({ status: 500 }, 'Failed(Network)'),
