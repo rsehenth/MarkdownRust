@@ -14,7 +14,7 @@ use std::sync::{Arc, LazyLock};
 const OWNER: (&str, &str) = ("Lucas Sehnem", "https://github.com/rsehenth");
 const REFERENCE: (&str, &str) = ("Markdown Core", "https://github.com/rsehenth/markdown-core");
 
-fn logo() -> Arc<Image> {
+pub fn logo() -> Arc<Image> {
     static LOGO: LazyLock<Arc<Image>> = LazyLock::new(|| {
         let icon = include_bytes!("../assets/icon.ico").to_vec();
         Arc::new(Image::from_bytes(ImageFormat::Ico, icon))

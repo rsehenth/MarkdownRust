@@ -59,6 +59,17 @@ const SCENES = {
   privacy: { files: [guide('en.md')], settings: { ...light, plantuml_online: true }, keys: 'ctrl-, click:300,294' },
   'privacy-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, keys: 'ctrl-, click:300,294' },
   'prefs-spelling': { files: [guide('es.md')], settings: { ...light, language: 'es', spelling: true, words: ['Rustáceo', 'markdown'] }, keys: 'ctrl-, click:300,260' },
+  board: { files: [], settings: light, guide: 'board' },
+  'board-dark': { files: [], settings: { ...dark, language: 'pt' }, guide: 'board' },
+  'board-es': { files: [guide('es.md')], settings: { ...light, language: 'es' }, guide: 'board' },
+  'board-narrow': { files: [], settings: light, size: [640, 720], guide: 'board' },
+  'board-small': { files: [], settings: { ...dark, language: 'es' }, size: [480, 480], guide: 'board' },
+  news: { files: [guide('en.md')], settings: light, guide: 'news' },
+  'news-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, guide: 'news' },
+  'news-narrow': { files: [guide('es.md')], settings: { ...light, language: 'es' }, size: [480, 640], guide: 'news' },
+  'prefs-updates': { files: [guide('en.md')], settings: light, keys: 'ctrl-, click:300,362' },
+  'prefs-updates-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt' }, keys: 'ctrl-, click:300,362' },
+  'prefs-updates-narrow': { files: [guide('es.md')], settings: { ...light, language: 'es' }, size: [640, 720], keys: 'ctrl-, click:100,362' },
   about: { files: [guide('en.md')], settings: light, keys: 'ctrl-shift-p type:about enter' },
   'about-dark': { files: [guide('en.md')], settings: dark, keys: 'ctrl-shift-p type:about enter' },
   'about-pt': { files: [guide('pt.md')], settings: { ...light, language: 'pt' }, keys: 'ctrl-shift-p type:sobre enter' },
@@ -91,12 +102,13 @@ function sample(folder) {
 }
 
 async function shoot(name) {
-  const { files, settings, size = [1280, 840], keys = '', tree } = SCENES[name]
+  const { files, settings, size = [1280, 840], keys = '', tree, guide } = SCENES[name]
   const folder = path.join(RESULTS, 'shots', name)
   const profile = path.join(folder, `profile-${process.pid}`)
   fs.mkdirSync(profile, { recursive: true })
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify(settings))
   fs.writeFileSync(path.join(profile, 'session.json'), JSON.stringify({ bounds: [40, 40, ...size], ...(tree ? sample(folder) : {}) }))
+  if (guide === 'board') fs.writeFileSync(path.join(profile, 'guide.json'), '{}')
   const copies = files.map((file) => {
     const copy = path.join(folder, path.basename(file))
     fs.copyFileSync(file, copy)
@@ -105,7 +117,7 @@ async function shoot(name) {
   if (files.length) fs.copyFileSync(fixture('picture.svg'), path.join(folder, 'picture.svg'))
   const report = path.join(profile, 'report.json')
   if (keys.includes('theme:')) fs.writeFileSync(path.join(profile, 'Sea.theme.css'), SEA)
-  const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', keys)
+  const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', keys, ...(guide ? ['--guide'] : []))
   if (keys.startsWith('wait:drawn')) {
     // The place of the end is only known after the diagrams are drawn.
     const mark = path.join(profile, 'report.drawn')

@@ -888,5 +888,95 @@
   "en": "The file is not a text of up to 1 MB.",
   "pt": "O arquivo não é um texto de até 1 MB.",
   "es": "El archivo no es un texto de hasta 1 MB."
+ },
+ "guide.setup": {
+  "en": "Make it yours",
+  "pt": "Deixe do seu jeito",
+  "es": "Ajústalo a tu gusto"
+ },
+ "guide.tools": {
+  "en": "Find your way",
+  "pt": "Encontre o que precisa",
+  "es": "Encuentra lo que necesitas"
+ },
+ "guide.more": {
+  "en": "More in Preferences",
+  "pt": "Mais em Preferências",
+  "es": "Más en Preferencias"
+ },
+ "guide.preferences": {
+  "en": "The gear in the top bar. Everything you set here can be changed there.",
+  "pt": "A engrenagem na barra superior. Tudo o que você ajusta aqui pode ser mudado lá.",
+  "es": "El engranaje de la barra superior. Todo lo que ajustas aquí se puede cambiar allí."
+ },
+ "guide.panel": {
+  "en": "The A in the top bar opens and closes it. While editing, type / on an empty line to insert blocks.",
+  "pt": "O A na barra superior abre e fecha o painel. Durante a edição, digite / em uma linha vazia para inserir blocos.",
+  "es": "La A de la barra superior lo abre y lo cierra. Al editar, escribe / en una línea vacía para insertar bloques."
+ },
+ "guide.modes": {
+  "en": "Read, edit visually or work on the source, with the buttons of the top bar.",
+  "pt": "Leia, edite visualmente ou trabalhe no código-fonte, pelos botões da barra superior.",
+  "es": "Lee, edita visualmente o trabaja en el código fuente, con los botones de la barra superior."
+ },
+ "guide.sidebar": {
+  "en": "Your folders, the table of contents and the search.",
+  "pt": "Suas pastas, o sumário e a pesquisa.",
+  "es": "Tus carpetas, la tabla de contenido y la búsqueda."
+ },
+ "guide.palette": {
+  "en": "Find any command by its name.",
+  "pt": "Encontre qualquer comando pelo nome.",
+  "es": "Encuentra cualquier comando por su nombre."
+ },
+ "guide.demoNote": {
+  "en": "Opens as a new, unsaved document. No file of yours changes.",
+  "pt": "Abre como um documento novo, ainda não salvo. Nenhum arquivo seu é alterado.",
+  "es": "Se abre como un documento nuevo, sin guardar. Ningún archivo tuyo cambia."
+ },
+ "guide.continue": {
+  "en": "Continue",
+  "pt": "Continuar",
+  "es": "Continuar"
+ },
+ "guide.english": {
+  "en": "These notes are only available in English.",
+  "pt": "Estas notas estão disponíveis apenas em inglês.",
+  "es": "Estas notas solo están disponibles en inglés."
+ },
+ "guide.reinstalled": {
+  "en": "Markdown Rust {version} was installed again. Your settings and documents were kept.",
+  "pt": "O Markdown Rust {version} foi instalado novamente. Suas preferências e documentos foram mantidos.",
+  "es": "Markdown Rust {version} se instaló de nuevo. Tus preferencias y documentos se conservaron."
+ },
+ "updates.unavailable": {
+  "en": "Markdown Rust has no signing key for releases yet, so this version cannot check for updates and never contacts GitHub for it.",
+  "pt": "O Markdown Rust ainda não tem uma chave de assinatura para as versões. Por isso, esta versão não pode verificar atualizações e nunca acessa o GitHub para isso.",
+  "es": "Markdown Rust todavía no tiene una clave de firma para las versiones. Por eso, esta versión no puede buscar actualizaciones y nunca contacta con GitHub para ello."
+ },
+ "updates.idle": {
+  "en": "No check was made since the program was opened.",
+  "pt": "Nenhuma verificação foi feita desde que o programa foi aberto.",
+  "es": "No se ha hecho ninguna comprobación desde que se abrió el programa."
+ },
+ "updates.otherWindows": {
+  "en": "Close the other windows of Markdown Rust before installing the update.",
+  "pt": "Feche as outras janelas do Markdown Rust antes de instalar a atualização.",
+  "es": "Cierra las otras ventanas de Markdown Rust antes de instalar la actualización."
+ },
+ "updates.kept": {
+  "en": "The update was not installed: a document is still open or changed.",
+  "pt": "A atualização não foi instalada: um documento continua aberto ou foi alterado.",
+  "es": "La actualización no se instaló: un documento sigue abierto o cambió."
+ },
+ "updates.portable": {
+  "en": "Copy the verified executable to the folder of the current one. Close Markdown Rust before you replace the old file, then open the new one. Your settings stay in your Windows user folder.",
+  "pt": "Copie o executável verificado para a pasta do atual. Feche o Markdown Rust antes de substituir o arquivo antigo e depois abra o novo. Suas preferências ficam na sua pasta de usuário do Windows.",
+  "es": "Copia el ejecutable verificado a la carpeta del actual. Cierra Markdown Rust antes de reemplazar el archivo antiguo y después abre el nuevo. Tus preferencias se guardan en tu carpeta de usuario de Windows."
+ },
+ "guide.system": {
+  "en": "Follow Windows",
+  "pt": "Seguir o Windows",
+  "es": "Seguir a Windows"
  }
 }

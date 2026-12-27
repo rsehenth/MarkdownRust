@@ -112,8 +112,11 @@ pub enum Command {
     NextTab,
     PreviousTab,
     Tab(usize),
+    /// The Welcome Board; `Welcome` is the guide as a document.
+    Board,
     Welcome,
     Demo,
+    CheckUpdates,
     About,
 }
 
@@ -330,8 +333,10 @@ impl Command {
             Table => "menu.paragraph.table",
             Alert(kind) => ALERTS[kind.min(ALERTS.len() - 1)].1,
             Rule => "menu.paragraph.horizontalRule",
+            Board => "menu.help.welcome",
             Welcome => "app.help.welcome",
             Demo => "app.help.demo",
+            CheckUpdates => "menu.help.checkUpdates",
             About => "app.help.about",
             InterfaceTheme(index) | DocumentTheme(Some(index)) | CodeTheme(Some(index)) => {
                 return theme::all()
@@ -342,6 +347,34 @@ impl Command {
             Language(Some(index)) => return i18n::LANGUAGES[index.min(2)].2.into(),
             OpenRecent(_) | NextTab | PreviousTab | Tab(_) => return SharedString::default(),
         })
+    }
+
+    /// Works while a window of the program covers the document; anything else waits until it closes.
+    pub fn works_over_document(self) -> bool {
+        matches!(
+            self,
+            ClearRecent
+                | Layout(_)
+                | LineGuides
+                | LineNumbers
+                | WrapLines
+                | FollowSystem
+                | InterfaceTheme(_)
+                | DocumentTheme(_)
+                | CodeTheme(_)
+                | ImportTheme
+                | Language(_)
+                | FullScreen
+                | Quit
+        ) || self.opens_window()
+    }
+
+    /// Changes one window over the document for another.
+    pub fn opens_window(self) -> bool {
+        matches!(
+            self,
+            Palette | Preferences | Bookmarks | SearchOpenDocuments | Board | CheckUpdates | About
+        )
     }
 
     /// Needs a document in visual editing.
@@ -455,8 +488,10 @@ pub fn palette_commands() -> Vec<Command> {
         Table,
         Rule,
         ClearFormat,
+        Board,
         Welcome,
         Demo,
+        CheckUpdates,
         About,
         Quit,
     ]
@@ -675,7 +710,15 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
                 (0..ALERTS.len()).map(Alert).collect(),
             ),
         ]),
-        Menu::new(t("menu.help.help")).items([item(Welcome), item(Demo), line(), item(About)]),
+        Menu::new(t("menu.help.help")).items([
+            item(Board),
+            item(Welcome),
+            item(Demo),
+            line(),
+            item(CheckUpdates),
+            line(),
+            item(About),
+        ]),
     ];
     if folded {
         return vec![Menu::new("Menu").items(menus.into_iter().map(MenuItem::submenu))];

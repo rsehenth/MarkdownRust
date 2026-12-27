@@ -9,6 +9,7 @@ node_modules/
 __pycache__/
 /results/
 /homologation/
+/graphify-out/
 /perfil/
 /profile/
 /research/rust-anything/.home/

@@ -19,7 +19,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
 | Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
 | Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs`, a menu at the line, by keyboard and mouse | Partial: no table size picker, front matter, HTML block or PlantUML in `/` | Approved |
-| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 8 working categories. New in stage 5: Spelling, Privacy, and the themes of the person in Appearance | Done | Waiting |
+| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 9 categories. New in stage 5: Spelling, Privacy, and the themes of the person in Appearance; in 0.5.1: Updates | Done | Waiting |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
 
@@ -82,7 +82,9 @@ One row for each feature of the reference. The state changes in the same commit 
 | Changed by another program | Never overwritten; reload or keep | `src/watch.rs`: told by Windows at once. Without unsaved text the new version appears, and undo brings the old one; with it, reload, keep or compare line by line (`src/compare.rs`); a removed file leaves its text as unsaved | Done | Waiting |
 | Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Approved |
 | Recent files, drag and drop | - | Menu, empty window, drop | Done | Approved |
-| Welcome Board and demo | - | Two real documents in each language, Help menu | Done | Approved |
+| Welcome documents and demo | - | Two real documents in each language, Help menu | Done | Approved |
+| Welcome Board | First run of a new profile: settings, a tour, a demo; again from Help | `src/guide.rs`: one page with language, theme, reading preset and automatic saving, the main tools and the demo as an unsaved document. Ends by a button or Escape; returns if the program closes before | Partial: one page instead of steps; no file associations (stage 6) nor syntax guide, which stays in the welcome document | Waiting |
+| News of a version | Once after an update, in the language of the person | `src/guide.rs`, `assets/news.json`: over the session or the document given at the start; English with a notice when a translation is missing | Done | Waiting |
 | Import of 1.x data | Copy, never move | - | Open, stage 6 | - |
 
 ## Output and Windows
@@ -99,4 +101,4 @@ One row for each feature of the reference. The state changes in the same commit 
 | Program icon | - | Own logo, after the "M" of Markdown Core: `assets/brand/`, `tools/icons.py` | Done | Waiting |
 | Icons and association of file types | - | The document icon is drawn and is resource 2 of the executable; nothing registers it yet | Open, stage 6 | - |
 | Installer, portable | - | One executable | Open, stage 6 | - |
-| Own signed updates | - | - | Open, stage 6 | - |
+| Own signed updates | Check by hand or by choice once a day, signed manifest, verified download, installer or portable | `src/updates.rs`, `src/update_panel.rs`: all of it, with a test key and server. **Off in this version**: there is no production key | Partial, stage 6: no key, installer, portable package or release ([UPDATES.md](UPDATES.md)) | Waiting |

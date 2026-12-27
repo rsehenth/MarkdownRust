@@ -1,5 +1,5 @@
 //! Interface texts. `assets/locales/{en,pt,es}.json` come from Markdown Core 1.3.0 unchanged;
-//! `app.json` holds the texts that only this application has, in the same three languages.
+//! `es-own.json` has the Spanish of what is still in English there, and `app.json` holds the texts that only this application has, in the same three languages.
 use gpui::SharedString;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -46,6 +46,13 @@ fn load(language: Language) -> Texts {
     let mut texts = Texts::new();
     if let Ok(shared) = serde_json::from_str(shared) {
         flatten("", &shared, &mut texts);
+        // There the program speaks of itself.
+        texts.values_mut().for_each(|text| *text = text.replace("Markdown Core", "Markdown Rust"));
+    }
+    if language == Language::Spanish
+        && let Ok(own) = serde_json::from_str(include_str!("../assets/locales/es-own.json"))
+    {
+        flatten("", &own, &mut texts);
     }
     let code = LANGUAGES[language as usize].1;
     for (key, values) in own.as_object().into_iter().flatten() {
@@ -117,6 +124,7 @@ mod tests {
                     "search",
                     "navigation",
                     "preferences",
+                    "welcome",
                 ];
                 if piece.contains('.')
                     && groups.contains(&group)

@@ -1,0 +1,17 @@
+# The project graph is for finding code and decisions: no pictures, test inputs, license texts or generated data.
+docs/images/
+assets/brand/
+assets/fonts/
+assets/themes.json
+assets/licenses/
+fixtures/
+THIRD_PARTY_NOTICES.md
+*.lock
+*.png
+*.ico
+*.svg
+assets/locales/
+assets/welcome/
+research/
+THIRD_PARTY_CRATES.txt
+vendor/accesskit_windows/CHANGELOG.md

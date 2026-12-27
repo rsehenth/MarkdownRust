@@ -138,6 +138,8 @@ pub struct Profile {
     own: PathBuf,
     _own_lock: Option<File>,
     first: Option<File>,
+    /// An earlier run of the program left its files here.
+    pub used: bool,
 }
 
 fn lock(path: &Path) -> io::Result<File> {
@@ -163,7 +165,9 @@ impl Profile {
             .join("recovery")
             .join(format!("{started}-{}", std::process::id()));
         let _ = fs::create_dir_all(&own);
+        let used = ["settings.json", "session.json"].iter().any(|name| folder.join(name).exists());
         Self {
+            used,
             _own_lock: lock(&own.join("lock")).ok(),
             first: lock(&folder.join("session.lock")).ok(),
             folder,
@@ -174,6 +178,27 @@ impl Profile {
     /// Where the themes brought by the person are kept.
     pub fn themes(&self) -> PathBuf {
         self.folder.join("themes")
+    }
+
+    /// Where the files of new versions are kept until they are used.
+    pub fn updates(&self) -> PathBuf {
+        self.folder.join("updates")
+    }
+
+    /// What the person already saw; see `guide.rs`.
+    pub fn seen(&self) -> Option<crate::guide::Seen> {
+        read(&self.folder.join("guide.json"))
+    }
+
+    pub fn save_seen(&self, seen: &crate::guide::Seen) -> io::Result<()> {
+        document::write(&self.folder.join("guide.json"), &serde_json::to_vec(seen)?)
+    }
+
+    /// Another window of the program is using this profile.
+    pub fn is_shared(&self) -> bool {
+        let folders = fs::read_dir(self.folder.join("recovery")).into_iter().flatten().flatten();
+        let locks = folders.filter(|entry| entry.path() != self.own).map(|entry| entry.path().join("lock"));
+        self.first.is_none() || locks.filter(|path| path.exists()).any(|path| lock(&path).is_err())
     }
 
     pub fn is_first(&self) -> bool {

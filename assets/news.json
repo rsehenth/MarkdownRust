@@ -1,0 +1,70 @@
+{
+ "0.5.1": {
+  "en": [
+   [
+    "Buttons that always answer",
+    "The gear and the A button of the top bar now also work with no document open and after a search in the side panel is hidden."
+   ],
+   [
+    "Welcome Board",
+    "New profiles start with the main settings and a short tour. Open it at any time from Help, Welcome Guide."
+   ],
+   [
+    "What is new, once",
+    "After an update, this window shows the notes of the installed version. It returns only for the next one."
+   ],
+   [
+    "Updates in Preferences",
+    "The new page shows the version and how it was installed. Checking is off in this version: Markdown Rust has no signing key for releases yet."
+   ],
+   [
+    "Windows that keep the keyboard",
+    "While Preferences or another window is open over a document, keys and shortcuts no longer change the text behind it."
+   ]
+  ],
+  "pt": [
+   [
+    "Botões que sempre respondem",
+    "A engrenagem e o botão A da barra superior agora também funcionam sem documento aberto e depois que uma pesquisa no painel lateral é ocultada."
+   ],
+   [
+    "Welcome Board",
+    "Perfis novos começam com os principais ajustes e um passeio curto. Abra quando quiser em Ajuda, Guia de boas-vindas."
+   ],
+   [
+    "Novidades, uma vez só",
+    "Depois de uma atualização, esta janela mostra as notas da versão instalada. Ela só volta na próxima."
+   ],
+   [
+    "Atualizações em Preferências",
+    "A nova página mostra a versão e como ela foi instalada. A verificação está desativada nesta versão: o Markdown Rust ainda não tem uma chave de assinatura para as versões."
+   ],
+   [
+    "Janelas que ficam com o teclado",
+    "Enquanto Preferências ou outra janela está aberta sobre um documento, teclas e atalhos não alteram mais o texto atrás dela."
+   ]
+  ],
+  "es": [
+   [
+    "Botones que siempre responden",
+    "El engranaje y el botón A de la barra superior ahora también funcionan sin documentos abiertos y después de ocultar una búsqueda del panel lateral."
+   ],
+   [
+    "Welcome Board",
+    "Los perfiles nuevos empiezan con los ajustes principales y un recorrido corto. Ábrelo cuando quieras en Ayuda, Guía de bienvenida."
+   ],
+   [
+    "Novedades, una sola vez",
+    "Después de una actualización, esta ventana muestra las notas de la versión instalada. Solo vuelve con la siguiente."
+   ],
+   [
+    "Actualizaciones en Preferencias",
+    "La nueva página muestra la versión y cómo se instaló. La comprobación está desactivada en esta versión: Markdown Rust todavía no tiene una clave de firma para las versiones."
+   ],
+   [
+    "Ventanas que se quedan con el teclado",
+    "Mientras Preferencias u otra ventana está abierta sobre un documento, las teclas y los atajos ya no cambian el texto que hay detrás."
+   ]
+  ]
+ }
+}

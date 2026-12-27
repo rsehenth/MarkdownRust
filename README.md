@@ -7,6 +7,7 @@ A native Markdown editor for Windows x64, written entirely in Rust, interface an
 ![The window in the light theme](docs/images/light.png)
 
 - [Roadmap](ROADMAP.md) and [parity with 1.3.0](docs/PARITY.md)
+- [Version 0.5.1: buttons, Welcome Board, news and updates](docs/UPDATE-0.5.1.md); [how updates work](docs/UPDATES.md)
 - [Stage 5: results and manual test](docs/STAGE-05.md); [4](docs/STAGE-04.md), [3](docs/STAGE-03.md), [2](docs/STAGE-02.md), [1](docs/STAGE-01.md)
 - [Plan, gates and risks](docs/PLAN.md), [first measurements](docs/PROOF.md)
 - [License](LICENSE) (MIT) and [third-party notices](THIRD_PARTY_NOTICES.md)
@@ -34,6 +35,9 @@ node tools/session.mjs                     # forced ends, recovery, encodings, r
 node tools/flows.mjs                       # editing by keyboard and mouse, saved and opened again
 node tools/folders.mjs                     # folders, search, files changed by other programs
 node tools/network.mjs                     # nothing is asked from the network unless turned on
+node tools/buttons.mjs                     # the gear and the A of the title bar; windows keep the keys
+node tools/guide.mjs                       # Welcome Board and news: first run, update, reinstallation
+node tools/updates.mjs                     # updates with a test key and a server on this computer
 node tools/shots.mjs                       # pictures of the interface in results/shots
 node tools/versus.mjs old.exe new.exe      # speed and memory of two builds, alternating
 node tools/editing/compare.mjs             # editing cases against 1.3.0

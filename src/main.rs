@@ -13,6 +13,7 @@ mod export;
 mod find;
 mod folders;
 mod format;
+mod guide;
 mod html;
 mod i18n;
 mod logs;
@@ -31,6 +32,8 @@ mod settings;
 mod spell;
 mod text;
 mod theme;
+mod update_panel;
+mod updates;
 mod watch;
 mod workspace;
 
@@ -173,6 +176,28 @@ fn main() {
                     }
                     !ask
                 })
+            });
+            // Without anything drawn with the focus, a command starts at the root of the window and the
+            // workspace, deeper, never hears it. Then it comes here.
+            let (handle, idle) = (window.window_handle(), workspace.downgrade());
+            cx.on_action(move |run: &commands::Run, cx| {
+                let (run, idle) = (run.clone(), idle.clone());
+                cx.defer(move |cx| {
+                    let _ = handle.update(cx, |_, window, cx| {
+                        let _ = idle.update(cx, |this, cx| this.run(&run, window, cx));
+                    });
+                });
+            });
+            // A test sees the guide and the updates only when it asks for them.
+            let (guide, channel) = match &drive {
+                Some(script) => (script.guide, script.channel.as_deref().and_then(updates::Channel::test)),
+                None => (true, updates::Channel::production()),
+            };
+            workspace.update(cx, |this, cx| {
+                this.start_updates(channel, cx);
+                if guide {
+                    this.greet(window, cx);
+                }
             });
             if let Some(script) = drive {
                 script.run(workspace.clone(), window, cx);

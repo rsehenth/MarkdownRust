@@ -1,5 +1,6 @@
-//! The only network access of the program: remote images and the PlantUML server. Both are off until
-//! the person turns them on in Preferences, as in Markdown Core 1.3.0, and nothing here runs otherwise.
+//! The only network access of the program: remote images, the PlantUML server and the updates of
+//! `updates.rs`. The first two are off until the person turns them on in Preferences, as in Markdown
+//! Core 1.3.0; updates run when the person asks, or once a day if they choose so.
 use crate::settings::Settings;
 use flate2::{Compression, write::DeflateEncoder};
 use std::ffi::c_void;
@@ -82,12 +83,26 @@ impl Drop for Handle {
     }
 }
 
-/// Downloads one picture, without cookies, credentials or, unless `redirects`, another address.
+/// What the server said, besides the body.
+pub struct Answer {
+    pub status: u32,
+    pub location: Option<String>,
+}
+
+/// Asks for one address, without cookies, credentials or, unless `redirects`, another address. The
+/// body of a good answer goes to `take` in parts; `false` from it ends the transfer.
 /// Blocks: call it outside the interface thread.
-fn fetch(address: &str, redirects: bool) -> Option<Vec<u8>> {
+pub fn get(
+    address: &str,
+    redirects: bool,
+    headers: &str,
+    longest: Duration,
+    take: &mut dyn FnMut(&[u8]) -> bool,
+) -> Option<Answer> {
     let address = parse(address)?;
     let begin = Instant::now();
     let milliseconds = TIMEOUT.as_millis() as i32;
+    let headers: Vec<u16> = headers.encode_utf16().collect();
     unsafe {
         let session = Handle::new(WinHttpOpen(
             w!("Markdown Rust"),
@@ -114,7 +129,8 @@ fn fetch(address: &str, redirects: bool) -> Option<Vec<u8>> {
             off |= WINHTTP_DISABLE_REDIRECTS;
         }
         WinHttpSetOption(Some(request.0), WINHTTP_OPTION_DISABLE_FEATURE, Some(&off.to_ne_bytes())).ok()?;
-        WinHttpSendRequest(request.0, None, None, 0, 0, 0).ok()?;
+        let headers = (!headers.is_empty()).then_some(headers.as_slice());
+        WinHttpSendRequest(request.0, headers, None, 0, 0, 0).ok()?;
         WinHttpReceiveResponse(request.0, std::ptr::null_mut()).ok()?;
         let (mut status, mut size) = (0u32, 4u32);
         WinHttpQueryHeaders(
@@ -127,22 +143,40 @@ fn fetch(address: &str, redirects: bool) -> Option<Vec<u8>> {
         )
         .ok()?;
         if status != 200 {
-            return None;
+            let mut text = vec![0u16; 8192];
+            let mut size = text.len() as u32 * 2;
+            let found = WinHttpQueryHeaders(
+                request.0,
+                WINHTTP_QUERY_LOCATION,
+                PCWSTR::null(),
+                Some(text.as_mut_ptr().cast()),
+                &mut size,
+                std::ptr::null_mut(),
+            );
+            let location = found.is_ok().then(|| String::from_utf16_lossy(&text[..size as usize / 2]));
+            return Some(Answer { status, location });
         }
-        let mut data = Vec::new();
         let mut part = vec![0u8; 64 * 1024];
         loop {
             let mut read = 0;
             WinHttpReadData(request.0, part.as_mut_ptr().cast(), part.len() as u32, &mut read).ok()?;
             if read == 0 {
-                return Some(data);
+                return Some(Answer { status, location: None });
             }
-            data.extend(&part[..read as usize]);
-            if data.len() > LARGEST || begin.elapsed() > TIMEOUT * 2 {
+            if !take(&part[..read as usize]) || begin.elapsed() > longest {
                 return None;
             }
         }
     }
+}
+
+fn fetch(address: &str, redirects: bool) -> Option<Vec<u8>> {
+    let mut data = Vec::new();
+    let answer = get(address, redirects, "", TIMEOUT * 2, &mut |part| {
+        data.extend(part);
+        data.len() <= LARGEST
+    })?;
+    (answer.status == 200).then_some(data)
 }
 
 /// The form of a diagram that a PlantUML server reads: raw deflate in its own base 64.

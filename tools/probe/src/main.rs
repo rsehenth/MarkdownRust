@@ -1,6 +1,6 @@
 //! Starts an application, reports when its window becomes visible, and measures the memory of
 //! its whole process tree on request. Same instrument for Electron and Tauri.
-//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "click <x> <y>" presses the left button there in the window, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "answer <n>" picks the n-th button of an open question, "click <x> <y>" presses the left button there in the window, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
 mod uia;
 
 use std::collections::HashSet;
@@ -57,6 +57,39 @@ fn click(window: HWND, x: i32, y: i32) -> u32 {
         }
         hit
     }
+}
+
+unsafe extern "system" fn visit_question(window: HWND, data: LPARAM) -> i32 {
+    let search = &mut *(data as *mut Search);
+    let (mut owner, mut class) = (0, [0u16; 8]);
+    GetWindowThreadProcessId(window, &mut owner);
+    let length = GetClassNameW(window, class.as_mut_ptr(), 8) as usize;
+    if owner == search.pid && IsWindowVisible(window) != 0 && String::from_utf16_lossy(&class[..length]) == "#32770" {
+        search.found = window;
+        return 0;
+    }
+    1
+}
+
+/// Waits for the question of the program, a dialog of Windows, saves its picture and answers it.
+/// GPUI numbers the buttons -1, -2, -3.
+fn answer(pid: u32, button: i32, path: Option<&str>) -> bool {
+    const TDM_CLICK_BUTTON: u32 = WM_USER + 102;
+    let begin = Instant::now();
+    while begin.elapsed() < Duration::from_secs(10) {
+        let mut search = Search { pid, found: std::ptr::null_mut() };
+        unsafe { EnumWindows(Some(visit_question), &raw mut search as LPARAM) };
+        if !search.found.is_null() {
+            std::thread::sleep(Duration::from_millis(400));
+            if let Some(path) = path {
+                let _ = picture(search.found, path);
+            }
+            unsafe { SendMessageW(search.found, TDM_CLICK_BUTTON, -button as usize, 0) };
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    false
 }
 
 /// The root and its descendants. Parents always start before children, so a few passes settle it.
@@ -177,6 +210,11 @@ fn relaunch_on_private_desktop() {
 }
 
 fn main() {
+    // In place of an installer, for `tools/updates.mjs`: it only leaves a mark that it was started.
+    if std::env::args().nth(1).as_deref() == Some("--updated") {
+        let program = std::env::current_exe().expect("program");
+        return std::fs::write(program.with_extension("ran"), "").expect("mark");
+    }
     if std::env::var_os("MC_POC_ON_DESKTOP").is_none() {
         return relaunch_on_private_desktop();
     }
@@ -231,6 +269,11 @@ fn main() {
                 let mut place = line[6..].split(' ').filter_map(|n| n.parse().ok());
                 let hit = click(window, place.next().unwrap_or(0), place.next().unwrap_or(0));
                 say(format!("{{\"event\":\"click\",\"hit\":{hit}}}"));
+            }
+            line if line.starts_with("answer ") => {
+                let mut parts = line[7..].splitn(2, ' ');
+                let button = parts.next().and_then(|n| n.parse().ok()).unwrap_or(0);
+                say(format!("{{\"event\":\"answer\",\"done\":{}}}", answer(pid, button, parts.next())));
             }
             // Only the foreground of the private desktop changes; the visible one has its own.
             "focus" => {

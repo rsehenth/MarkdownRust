@@ -254,6 +254,9 @@ pub struct Workspace {
     pub message: SharedString,
     pub find: Option<Find>,
     pub modal: Option<Modal>,
+    /// The focus of the open modal, so its keys do not reach the document.
+    pub modal_focus: FocusHandle,
+    pub updates: crate::update_panel::Updates,
     pub quick: Option<crate::quick_insert::QuickInsert>,
     pub nav_back: Vec<NavPoint>,
     pub nav_forward: Vec<NavPoint>,
@@ -344,6 +347,8 @@ impl Workspace {
             message: SharedString::default(),
             find: None,
             modal: None,
+            modal_focus: cx.focus_handle(),
+            updates: Default::default(),
             quick: None,
             nav_back: Vec::new(),
             nav_forward: Vec::new(),
@@ -412,7 +417,9 @@ impl Workspace {
             self.open_any(file, window, cx);
         }
         self.follow_disk(window, cx);
-        if files.is_empty() && !self.tabs.is_empty() {
+        if self.tabs.is_empty() {
+            self.focus_editor(window, cx);
+        } else if files.is_empty() {
             self.activate(self.active, window, cx);
         }
     }
@@ -983,7 +990,7 @@ impl Workspace {
             self.close_modal(window, cx);
             return true;
         }
-        if self.quick.is_some() {
+        if self.quick.is_some() && self.modal.is_none() {
             match key.key.as_str() {
                 "escape" => {
                     self.quick = None;
@@ -1577,7 +1584,7 @@ impl Workspace {
     }
 
     /// Asks about unsaved text. `true` means the document can close.
-    async fn may_close(this: &WeakEntity<Self>, id: u64, cx: &mut AsyncWindowContext) -> bool {
+    pub async fn may_close(this: &WeakEntity<Self>, id: u64, cx: &mut AsyncWindowContext) -> bool {
         let state = this.update_in(cx, |this, window, cx| {
             let index = this.position(id)?;
             if this.tabs[index].dirty && index != this.active {
@@ -1656,16 +1663,18 @@ impl Workspace {
                     return;
                 }
             }
-            let _ = this.update_in(cx, |this, window, cx| {
-                this.save_session(window, cx);
-                for id in ids {
-                    let _ = std::fs::remove_file(this.profile.unsaved_file(id));
-                }
-                this.tabs.clear();
-                window.remove_window();
-            });
+            let _ = this.update_in(cx, |this, window, cx| this.leave(window, cx));
         })
         .detach();
+    }
+
+    /// Closes the window. The person already answered for each unsaved document.
+    pub fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.flush(window, cx);
+        for tab in self.tabs.drain(..) {
+            let _ = std::fs::remove_file(self.profile.unsaved_file(tab.id));
+        }
+        window.remove_window();
     }
 
     pub fn has_unsaved(&self) -> bool {
@@ -1712,6 +1721,9 @@ impl Workspace {
         let spelling = |s: &Settings| (s.spelling, s.spelling_language.clone(), s.words.clone());
         if spelling(&self.settings) != spelling(&before) {
             self.spell(cx);
+        }
+        if self.settings.automatic_updates != before.automatic_updates {
+            self.schedule_updates(cx);
         }
         self.save_settings(cx);
     }
@@ -1881,6 +1893,11 @@ impl Workspace {
 
     pub fn run(&mut self, run: &Run, window: &mut Window, cx: &mut Context<Self>) {
         let command = run.0;
+        if self.modal.is_some()
+            && (!command.works_over_document() || (self.guide_is_open() && command.opens_window()))
+        {
+            return;
+        }
         if command.formats() && command != Command::Duplicate && command != Command::Image {
             return self.format(command, window, cx);
         }
@@ -1930,7 +1947,7 @@ impl Workspace {
             Command::Palette => self.open_palette(window, cx),
             Command::Preferences => self.open_preferences(PrefsTab::General, window, cx),
             Command::ToggleBookmark => self.toggle_bookmark(window, cx),
-            Command::Bookmarks => self.open_bookmarks(cx),
+            Command::Bookmarks => self.open_bookmarks(window, cx),
             Command::GoBack => self.go_back(window, cx),
             Command::GoForward => self.go_forward(window, cx),
             Command::LineEnding { crlf } => {
@@ -2043,6 +2060,11 @@ impl Workspace {
                 };
                 self.new_tab(guides[self.settings.language() as usize], window, cx);
             }
+            Command::Board => self.open_board(window, cx),
+            Command::CheckUpdates => {
+                self.open_preferences(PrefsTab::Updates, window, cx);
+                self.check_updates(false, cx);
+            }
             Command::About => self.open_about(window, cx),
             _ => {}
         }
@@ -2102,7 +2124,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The window is going away without a question, for the test scripts.
+    /// Writes what is still waiting, before the window goes away.
     pub fn flush(&mut self, window: &Window, cx: &mut Context<Self>) {
         self.save_session(window, cx);
         self.write_settings(cx);
@@ -2218,7 +2240,8 @@ impl Render for Workspace {
                 page.children(self.render_status(cx))
                     .children(self.render_path(cx))
             })
-            .children(self.render_modal(cx))
+            .children(self.render_modal(window, cx))
+            .children(self.render_update_notice(cx))
             .children(self.render_quick_insert(cx))
             .child(
                 canvas(

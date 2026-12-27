@@ -6,7 +6,7 @@ use crate::print::Job;
 use crate::session::Mode;
 use crate::workspace::{Body, Workspace};
 use gpui::{
-    App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, MouseButton, MouseDownEvent,
+    App, AsyncWindowContext, Entity, EntityInputHandler, KeyUpEvent, Keystroke, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, PlatformInput, Window, point, px,
 };
 use serde_json::{Value, json};
@@ -30,6 +30,10 @@ pub struct Script {
     keys: Option<OsString>,
     /// A file with editing cases to run instead of the measurement.
     cases: Option<OsString>,
+    /// Show the Welcome Board or the news as a normal start does.
+    pub guide: bool,
+    /// A file with the update channel of the test; see `tools/updatekit.mjs`.
+    pub channel: Option<PathBuf>,
 }
 
 const KEYS: usize = 20;
@@ -59,6 +63,8 @@ impl Script {
             play: value("--play"),
             keys: value("--keys"),
             cases: value("--cases"),
+            guide: has("--guide"),
+            channel: value("--channel").map(PathBuf::from),
         })
     }
 
@@ -118,9 +124,19 @@ impl Script {
                 if let Some(name) = key.strip_prefix("wait:") {
                     pause(cx, 500).await;
                     let mark = self.report.with_extension(name);
-                    std::fs::write(&mark, "").map_err(|error| error.to_string())?;
+                    std::fs::write(&mark, state(workspace, cx)).map_err(|error| error.to_string())?;
                     while mark.exists() {
                         pause(cx, 20).await;
+                    }
+                    continue;
+                }
+                if let Some(phase) = key.strip_prefix("until:") {
+                    let begin = Instant::now();
+                    while workspace.read_with(cx, |this, _| this.updates_state()["phase"] != phase) {
+                        if begin.elapsed() > Duration::from_secs(20) {
+                            return Err(format!("never {phase}: {}", state(workspace, cx)));
+                        }
+                        pause(cx, 10).await;
                     }
                     continue;
                 }
@@ -143,18 +159,7 @@ impl Script {
                 pause(cx, 120).await;
             }
             pause(cx, 1000).await;
-            let state = workspace.read_with(cx, |this, cx| {
-                let tabs = this.tabs.iter().map(|tab| {
-                    json!({"name": tab.document.name(), "dirty": tab.dirty,
-                        "waiting": matches!(tab.body, Body::Waiting), "mode": tab.mode,
-                        "caret": tab.caret(cx), "text": tab.text(cx),
-                        "changed": tab.changed_on_disk, "missing": tab.missing.is_some()})
-                });
-                json!({"active": this.active, "message": this.message.to_string(),
-                    "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(),
-                    "log": this.tab().and_then(|tab| Some(tab.log.as_ref()?.view.visible.len())), "tabs": tabs.collect::<Vec<_>>()})
-            });
-            return Ok(state.to_string());
+            return Ok(state(workspace, cx));
         }
         // The parent process samples the memory at rest during this pause.
         pause(cx, 5000).await;
@@ -172,7 +177,10 @@ impl Script {
         for _ in 0..KEYS {
             let begin = Instant::now();
             painted.set(None);
-            press(workspace, "x", cx)?;
+            // Without the key-up of `press`: GPUI draws before it, which would hide the wait for the frame.
+            let key = Keystroke::parse("x").map_err(|error| error.to_string())?;
+            cx.update(|window, cx| window.dispatch_keystroke(key, cx))
+                .map_err(|error| error.to_string())?;
             let handled = begin.elapsed();
             while painted.get().is_none() {
                 if begin.elapsed() > Duration::from_secs(20) {
@@ -231,17 +239,37 @@ impl Script {
     }
 }
 
+/// What a test can know about the window.
+fn state(workspace: &Entity<Workspace>, cx: &AsyncWindowContext) -> String {
+    let state = workspace.read_with(cx, |this, cx| {
+        let tabs = this.tabs.iter().map(|tab| {
+            json!({"name": tab.document.name(), "dirty": tab.dirty,
+                "waiting": matches!(tab.body, Body::Waiting), "mode": tab.mode,
+                "caret": tab.caret(cx), "text": tab.text(cx),
+                "changed": tab.changed_on_disk, "missing": tab.missing.is_some()})
+        });
+        json!({"modal": this.modal_name(), "panel": this.shows(Command::Panel), "updates": this.updates_state(),
+            "active": this.active, "message": this.message.to_string(),
+            "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(),
+            "log": this.tab().and_then(|tab| Some(tab.log.as_ref()?.view.visible.len())), "tabs": tabs.collect::<Vec<_>>()})
+    });
+    state.to_string()
+}
+
 /// A key name, "type:text", "click:x,y" for the left button, "rclick:x,y" for the right one, "wait:name" to hold until the script
-/// deletes `<report>.name`, "theme:file" to import a style sheet beside the report, or "ime:step|step|result" for an input-method composition.
+/// deletes `<report>.name`, which has the state, "until:Phase" for a phase of the updates, "theme:file" to import a style sheet beside the report, or "ime:step|step|result" for an input-method composition.
 fn press(
     workspace: &Entity<Workspace>,
     name: &'static str,
     cx: &mut AsyncWindowContext,
 ) -> Result<(), String> {
-    let send = |key, cx: &mut AsyncWindowContext| {
-        cx.update(|window, cx| window.dispatch_keystroke(key, cx))
-            .map(|_| ())
-            .map_err(|error| error.to_string())
+    let send = |key: Keystroke, cx: &mut AsyncWindowContext| {
+        cx.update(|window, cx| {
+            window.dispatch_keystroke(key.clone(), cx);
+            // A button answers when the key goes up.
+            window.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke: key }), cx);
+        })
+        .map_err(|error| error.to_string())
     };
     if let Some(text) = name.strip_prefix("type:") {
         for character in text.chars() {

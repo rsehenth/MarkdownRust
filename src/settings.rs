@@ -137,6 +137,12 @@ pub struct Settings {
     pub sort_by_name: bool,
     pub export: export::Options,
     pub recent: Vec<PathBuf>,
+    /// Look for a new version about once a day.
+    pub automatic_updates: bool,
+    /// Seconds since 1970 of the last answer; 0 is never.
+    pub updates_checked: u64,
+    /// The version whose notice was closed.
+    pub update_dismissed: Option<String>,
 }
 
 impl Default for Settings {
@@ -174,6 +180,9 @@ impl Default for Settings {
             sort_by_name: false,
             export: export::Options::default(),
             recent: Vec::new(),
+            automatic_updates: false,
+            updates_checked: 0,
+            update_dismissed: None,
         }
     }
 }

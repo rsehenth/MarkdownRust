@@ -13,13 +13,13 @@ use crate::workspace::Workspace;
 use gpui::{
     AnyElement, AppContext, Context, Entity, Focusable, FontWeight, InteractiveElement,
     IntoElement, MouseButton, ParentElement, Role, SharedString, StatefulInteractiveElement,
-    Styled, Subscription, Window, div, prelude::FluentBuilder, px,
+    Styled, Subscription, Window, WindowControlArea, div, prelude::FluentBuilder, px,
 };
 use gpui_component::button::Button;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_component::switch::Switch;
-use gpui_component::{ActiveTheme, Disableable, Selectable, Sizable, h_flex, v_flex};
+use gpui_component::{ActiveTheme, Disableable, FocusTrapElement, Selectable, Sizable, TITLE_BAR_HEIGHT, h_flex, v_flex};
 use std::path::PathBuf;
 
 pub enum Modal {
@@ -31,6 +31,10 @@ pub enum Modal {
     /// With the focus of its Close button.
     About(gpui::FocusHandle),
     Export(ExportState),
+    /// The Welcome Board and the news of a version, with the focus of their main button.
+    /// `true` when it was opened again, from the Help menu.
+    Welcome(gpui::FocusHandle, bool),
+    News(gpui::FocusHandle),
 }
 
 pub struct PaletteState {
@@ -66,6 +70,7 @@ pub enum PrefsTab {
     Spelling,
     Privacy,
     Safety,
+    Updates,
     Shortcuts,
 }
 
@@ -111,6 +116,7 @@ pub fn setting_row(
 
 impl Workspace {
     pub fn close_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.guide_seen();
         if self.modal.take().is_some() {
             self.focus_editor(window, cx);
             cx.notify();
@@ -264,8 +270,9 @@ impl Workspace {
         cx.notify();
     }
 
-    pub fn open_bookmarks(&mut self, cx: &mut Context<Self>) {
+    pub fn open_bookmarks(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.modal = Some(Modal::Bookmarks);
+        self.modal_focus.focus(window, cx);
         cx.notify();
     }
 
@@ -313,8 +320,27 @@ impl Workspace {
             });
             (input, changes)
         });
-        self.modal = Some(Modal::Preferences(tab));
+        self.updates.confirm = false;
+        // Going from one page to another keeps the keyboard where it is.
+        if !matches!(self.modal.replace(Modal::Preferences(tab)), Some(Modal::Preferences(_))) {
+            self.modal_focus.focus(window, cx);
+        }
         cx.notify();
+    }
+
+    /// For the test scripts.
+    pub fn modal_name(&self) -> Option<&'static str> {
+        Some(match self.modal.as_ref()? {
+            Modal::Palette(_) => "palette",
+            Modal::OpenSearch(_) => "open-search",
+            Modal::Bookmarks => "bookmarks",
+            Modal::Preferences(_) => "preferences",
+            Modal::Compare(_) => "compare",
+            Modal::About(_) => "about",
+            Modal::Export(_) => "export",
+            Modal::Welcome(..) => "welcome",
+            Modal::News(_) => "news",
+        })
     }
 
     pub fn modal_has_focus(&self, window: &Window, cx: &gpui::App) -> bool {
@@ -325,7 +351,7 @@ impl Workspace {
         }
     }
 
-    pub fn render_modal(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn render_modal(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let modal = self.modal.as_ref()?;
         let colors = cx.theme().colors;
         let card = match modal {
@@ -336,33 +362,64 @@ impl Workspace {
             Modal::About(close) => self.render_about(close, cx),
             Modal::Export(state) => self.render_export(state, cx),
             Modal::Compare(state) => self.render_comparison(state, cx),
+            Modal::Welcome(start, again) => self.render_board(start, *again, window, cx),
+            Modal::News(done) => self.render_news(done, cx),
         };
+        let guide = self.guide_is_open();
+        // The guide has more to show, so it may use the whole height.
+        let (top, tallest) = match guide {
+            true => (px(44.), (window.viewport_size().height - px(56.)).min(px(760.))),
+            false => (px(56.), px(620.)),
+        };
+        // Everything behind goes dark, but the window still moves and closes: only its own buttons,
+        // at the right of the title bar, stay within reach.
+        let shade = div().absolute().inset_0().bg(gpui::black().opacity(0.35));
+        let grip = div()
+            .id("modal-grip")
+            .absolute()
+            .top_0()
+            .left_0()
+            .right(px(if self.focus_reading { 0. } else { 102. }))
+            .h(TITLE_BAR_HEIGHT)
+            .occlude()
+            .window_control_area(WindowControlArea::Drag);
         let backdrop = div()
             .id("modal-backdrop")
             .absolute()
-            .inset_0()
+            .top(TITLE_BAR_HEIGHT)
+            .left_0()
+            .right_0()
+            .bottom_0()
             .flex()
             .items_start()
             .justify_center()
-            .pt(px(56.))
+            .pt(top - TITLE_BAR_HEIGHT)
             .px_4()
-            .bg(gpui::black().opacity(0.35))
             .occlude()
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(|this, _, window, cx| this.close_modal(window, cx)),
+                // The guide ends only with one of its buttons or Escape, not with a stray click.
+                cx.listener(move |this, _, window, cx| match guide {
+                    true => window.prevent_default(),
+                    false => this.close_modal(window, cx),
+                }),
             )
             .child(
                 div()
                     .id("modal-card")
+                    .focus_trap("modal", &self.modal_focus)
                     .role(Role::Dialog)
                     .w_full()
                     .max_w(match modal {
                         Modal::Preferences(_) | Modal::Compare(_) => px(820.),
+                        Modal::Welcome(..) => px(900.),
+                        Modal::News(_) => px(560.),
                         Modal::About(_) => px(480.),
                         _ => px(620.),
                     })
-                    .max_h(px(620.))
+                    .max_h(tallest)
+                    // The buttons of the guide stay in sight and what is above them scrolls.
+                    .when(guide, |card| card.flex().flex_col())
                     .bg(colors.popover)
                     .text_color(colors.popover_foreground)
                     .border_1()
@@ -373,7 +430,8 @@ impl Workspace {
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .child(card),
             );
-        Some(backdrop.into_any_element())
+        let all = div().absolute().inset_0().child(shade).child(grip).child(backdrop);
+        Some(all.into_any_element())
     }
 
     fn render_palette(&self, state: &PaletteState, cx: &mut Context<Self>) -> AnyElement {
@@ -690,7 +748,7 @@ impl Workspace {
 
     fn render_preferences(&self, active_tab: PrefsTab, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
-        let cats: [(PrefsTab, &str, &str); 8] = [
+        let cats: [(PrefsTab, &str, &str); 9] = [
             (PrefsTab::General, "settings", "preferences.categories.general"),
             (PrefsTab::Editor, "type", "preferences.categories.editor"),
             (PrefsTab::Theme, "palette", "preferences.categories.appearance"),
@@ -698,6 +756,7 @@ impl Workspace {
             (PrefsTab::Spelling, "spell-check", "app.spelling.title"),
             (PrefsTab::Privacy, "shield", "app.privacy.title"),
             (PrefsTab::Safety, "save", "app.prefs.safety"),
+            (PrefsTab::Updates, "refresh-cw", "preferences.categories.updates"),
             (PrefsTab::Shortcuts, "keyboard", "preferences.categories.keybindings"),
         ];
         let nav = v_flex()
@@ -713,6 +772,11 @@ impl Workspace {
                 let on = tab == active_tab;
                 h_flex()
                     .id(("pref-cat", tab as usize))
+                    .role(Role::Button)
+                    .aria_label(t(label))
+                    .aria_selected(on)
+                    .tab_index(0)
+                    .focus_visible(|r| r.bg(colors.accent))
                     .w_full()
                     .h(px(32.))
                     .px_2p5()
@@ -1230,6 +1294,7 @@ impl Workspace {
                     ))
                     .into_any_element()
             }
+            PrefsTab::Updates => self.render_updates(cx),
             PrefsTab::Shortcuts => {
                 let rows = commands::shortcuts().into_iter().map(|(cmd, key)| {
                     h_flex()
