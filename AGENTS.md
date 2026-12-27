@@ -8,7 +8,7 @@ A native Markdown editor for **Windows x64**, written entirely in Rust. Markdown
 - If a framework limit is structural, look for a native Rust alternative before proposing another architecture.
 - Independent product: its own repository, profile folder and identifiers. It never joins the Markdown Core update channel.
 - A feature is **done** only when it does what 1.3.0 does. Showing the source with a notice (Vega, flowchart.js, js-sequence, raw HTML) is a placeholder and stays open in the roadmap.
-- Themes use a native format. Keep the identity and the official themes of Markdown Core as the reference. CSS themes are incompatible; document it wherever themes are described.
+- Themes use a native format. Keep the identity and the official themes of Markdown Core as the reference. CSS themes are not supported as such: importing one (`src/css.rs`) brings only its colors into a native theme and reports the rules left behind. Document it wherever themes are described.
 - The interface has three languages: English, Brazilian Portuguese and Spanish. The owner dropped the others. Every text comes from `assets/locales/`: `en`, `pt` and `es` are the files of 1.3.0, `app.json` holds what is ours. A new text needs all three.
 - Every action is one `Command` in `src/commands.rs`. Menus, buttons and keys use that list, so they cannot disagree.
 - A control appears only when it works. Before finishing an interface change, look at it with `tools/shots.mjs`: light, dark, narrow and one other language.

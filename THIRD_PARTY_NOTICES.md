@@ -10,11 +10,11 @@ This program is not distributed yet. `THIRD_PARTY_CRATES.txt` lists every crate 
 | [gpui-component](https://github.com/longbridge/gpui-kit), Longbridge                          | Controls and source editor                                           | Apache-2.0        |
 | [zorite-editor](https://github.com/packetThrower/zorite), Will Lehnertz                       | Visual Markdown editor; `vendor/zorite-editor` is a changed copy | MIT               |
 | [ratex-gpui](https://crates.io/crates/ratex-gpui), Will Lehnertz, and RaTeX                    | Formulas                                                             | MIT               |
-| [AccessKit](https://github.com/AccessKit/accesskit) | Screen readers; `vendor/accesskit_windows` is a changed copy | MIT or Apache-2.0 |
+| [AccessKit](https://github.com/AccessKit/accesskit) | Screen readers; `vendor/accesskit_windows` is a changed copy. Its `src/node.rs` derives from Chromium: license in `LICENSE.chromium` there | MIT or Apache-2.0, and BSD-3-Clause |
 | [Typst](https://github.com/typst/typst) | PDF export | Apache-2.0 |
 | [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) | Markdown for the PDF and the HTML | MIT |
 | [merman](https://crates.io/crates/merman)                                                     | Mermaid diagrams                                                     | MIT or Apache-2.0 |
-| [Open Sans](https://github.com/googlefonts/opensans), The Open Sans Project Authors | Document font; license in `assets/fonts/` | Apache-2.0 |
+| [Open Sans 3.000](https://github.com/googlefonts/opensans), The Open Sans Project Authors | Document font; license in `assets/fonts/` | OFL-1.1 |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/), Bitstream and the DejaVu authors | Code font; license in `assets/fonts/` | Bitstream Vera and public domain |
 | [Lucide](https://lucide.dev), through `gpui-kit-assets` | Interface icons | ISC |
 | [syntect](https://github.com/trishume/syntect) and [two-face](https://github.com/CosmicHorrorDev/two-face) | Code colors and grammars; two-face lists the license of each grammar | MIT, and MIT or Apache-2.0 |
@@ -23,6 +23,8 @@ This program is not distributed yet. `THIRD_PARTY_CRATES.txt` lists every crate 
 | [ignore](https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore), Andrew Gallant | Search in folders, respecting `.gitignore` | Unlicense or MIT |
 | [similar](https://github.com/mitsuhiko/similar), Armin Ronacher | Comparison with the file on the disk | Apache-2.0 |
 | [embed-resource](https://github.com/nabijaczleweli/rust-embed-resource) | Puts the icon in the executable; not part of it | MIT |
+| [Rust Anything](https://github.com/erkamyaman/rust-anything) 6.4.0, Erkam Yaman | Generated the support code of `research/rust-anything/unit/rust/facade-rs`; not part of the program. License in `research/rust-anything/` | MIT |
+| [Sculta](https://www.npmjs.com/package/sculta-3d) 0.5.1 | Drew the logo and the document icon; not part of the program or of this repository | GPL-3.0-or-later, the tool only |
 
 The code themes carry the names of their origins (Nord, Dracula, Solarized, Gruvbox and others). Their colors come from the style sheets of Markdown Core 1.3.0.
 
