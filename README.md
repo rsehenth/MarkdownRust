@@ -1,49 +1,52 @@
-<img src="assets/brand/logo.png" alt="Markdown Rust logo" width="96">
+<h1 align="center"><img src="assets/brand/logo.png" width="112" alt=""><br>Markdown Rust</h1>
 
-# Markdown Rust
+<p align="center"><strong>A native Markdown editor for Windows x64, written in Rust.</strong><br>
+Write in visual and source views, read formatted documents, and inspect logs in one workspace.</p>
 
-A native Markdown editor for Windows x64, written entirely in Rust, interface and editor included. Markdown Core 1.3.0 is its reference. It is **in development** and does not replace Markdown Core yet.
+<p align="center">
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="docs/PARITY.md">Feature parity</a> ·
+  <a href="docs/UPDATES.md">Updates and verification</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-![The window in the light theme](docs/images/light.png)
+![Visual editing with the document outline and formatting panel](docs/images/light.png)
 
-- [Roadmap](ROADMAP.md) and [parity with 1.3.0](docs/PARITY.md)
-- [Version 0.5.1: buttons, Welcome Board, news and updates](docs/UPDATE-0.5.1.md); [how updates work](docs/UPDATES.md)
-- [Stage 5: results and manual test](docs/STAGE-05.md); [4](docs/STAGE-04.md), [3](docs/STAGE-03.md), [2](docs/STAGE-02.md), [1](docs/STAGE-01.md)
-- [Plan, gates and risks](docs/PLAN.md), [first measurements](docs/PROOF.md)
-- [License](LICENSE) (MIT) and [third-party notices](THIRD_PARTY_NOTICES.md)
+## Overview
 
-## Build and run
+Markdown Rust is an independent application with its own Windows profile and update channel. Markdown Core 1.3.0 is its functional and visual reference. The project is preparing its first Windows preview.
 
-Needs Rust 1.100 or later and the Visual Studio C++ tools.
+| Area | What you can do |
+| --- | --- |
+| Editor | Work in tabs with visual editing, Reading or Source. Use the formatting panel, outline, find and replace, bookmarks and the command palette. |
+| Files and recovery | Open a folder, search its documents and compare external edits. Restore tabs and unsaved text after a crash. Auto-save is optional. |
+| Appearance | Use English, Brazilian Portuguese or Spanish. Choose separate interface, document and code themes, and preview them before committing. |
+| Logs | Filter by level, search within the result and export the filtered lines. |
+| Output | Export PDF or HTML and use the Windows print dialog. Additional formats require Pandoc. |
+
+## Windows distribution
+
+See the [Windows package guide](docs/WINDOWS-PACKAGE.md) for the candidate installer, portable ZIP, profile location and file associations. The installer asks for a language for new profiles. Choose default apps in Windows after registering the desired extensions. The production updater is disabled in the preview candidate.
+
+## Limits
+
+- UTF-32 is unsupported. The editor preserves the encoding, BOM and uniform LF or CRLF in supported files when it can write them safely. A file with mixed endings is normalized on save. See the [parity matrix](docs/PARITY.md) for document handling.
+- On the page, raw HTML and Vega-Lite are supported in subsets. PlantUML requires an optional server. Remote images are off by default.
+- The CSS importer converts colors to native themes. CSS layouts, fonts and spacing do not carry over.
+- Live screen reader checks, complete parity and the Windows setup lifecycle are pending. See the [roadmap](ROADMAP.md) for their current status.
+
+## Build and check
+
+Use Rust 1.100 or later, the Visual Studio C++ tools and a Windows SDK.
 
 ```sh
-sh cargo.sh build --release
-target/release/markdown-rust.exe fixtures/sample.md
-```
-
-`cargo.sh` keeps the downloaded crates inside `.tools/`. It uses the toolchain given in `MR_RUSTUP_HOME`, or the `cargo` of your computer. Plain `cargo` also works.
-
-Shortcuts are those of 1.3.0 and appear in the menus. Settings, session and unsaved text are kept in `%APPDATA%\Markdown Rust`; `--profile <folder>` uses another folder.
-
-## Check
-
-```sh
-sh cargo.sh test --profile fast            # the program; add "-p zorite-editor" for the editor
+sh cargo.sh build --release --locked
 sh cargo.sh build --release --manifest-path tools/probe/Cargo.toml --target-dir target/probe
-node tools/look.mjs fixtures/sample.md     # opens a copy, types, saves, compares every byte
-node tools/session.mjs                     # forced ends, recovery, encodings, reading position
-node tools/flows.mjs                       # editing by keyboard and mouse, saved and opened again
-node tools/folders.mjs                     # folders, search, files changed by other programs
-node tools/network.mjs                     # nothing is asked from the network unless turned on
-node tools/buttons.mjs                     # the gear and the A of the title bar; windows keep the keys
-node tools/guide.mjs                       # Welcome Board and news: first run, update, reinstallation
-node tools/updates.mjs                     # updates with a test key and a server on this computer
-node tools/shots.mjs                       # pictures of the interface in results/shots
-node tools/versus.mjs old.exe new.exe      # speed and memory of two builds, alternating
-node tools/editing/compare.mjs             # editing cases against 1.3.0
-python tools/pdfcheck.py file.pdf          # reads an exported PDF with MuPDF
-node tools/licenses.mjs                    # licenses of all crates in the program
-node tools/bench.mjs small.md 6            # against 1.3.0; needs the files of the audit
+node tools/session.mjs
+node tools/install-language.mjs
 ```
 
-The window tests run on a separate Windows desktop. They do not take the focus, the keyboard or the clipboard. `MR_EXE=target/fast/markdown-rust.exe` tests the quick build.
+The graphical checks use a separate Windows desktop and disposable documents and profiles. The [Windows package guide](docs/WINDOWS-PACKAGE.md) describes how to build the local packages and verify them in an isolated Windows VM.
+
+The source is available under the [MIT license](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.md) and [crate inventory](THIRD_PARTY_CRATES.txt) cover the included components.

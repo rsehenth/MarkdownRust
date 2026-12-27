@@ -65,8 +65,48 @@ The news are in `assets/news.json`, by version and language. A version without a
 2. **The names.** `com.markdownrust.app`, the repository and the file names above are proposals. Changing them after the first release breaks the updates of who already has it.
 3. **Releases.** The repository is public and has no release. The first version with a key cannot update anyone: it has to be installed by hand.
 
-## Not ready (stage 6)
+## Packaging status
 
-- **There is no installer.** It has to accept `--updated`, wait until the program ends, write a new text to `markdown-rust-installed` beside the executable at each installation, and never touch the files or registry entries of Markdown Core.
-- **There is no portable package** for distribution. Today's executable runs by itself and counts as portable, but its profile stays in `%APPDATA%\Markdown Rust`.
-- **No Authenticode signature.** Windows may show a SmartScreen warning, as with Markdown Core.
+The local installer accepts `--updated` and retries replacement while the app exits. It keeps the user's current language and file-type registrations. The portable EXE stays compatible with the updater's format. A ZIP with the same EXE and the notices is also available for manual distribution. See the [Windows package guide](WINDOWS-PACKAGE.md) for the remaining VM checks.
+
+The packages have no Authenticode signature. Windows may show a SmartScreen warning. The update signature authenticates manifest bytes for Markdown Rust and serves a separate purpose from Authenticode.
+
+## Owner custody and production signing
+
+Generate a dedicated P-256 key only after approving the identity and its recovery plan. Use a private storage location outside the checkout and release folders. Keep a protected backup under the same custody. The commands below are for the owner to run locally with OpenSSL and PowerShell. Use a new path for the key and enter its passphrase at the local prompt.
+
+```powershell
+$privateKey = 'X:\OwnerVault\MarkdownRust-P256.pem'
+$publicDer = Join-Path $PWD 'markdown-rust-public.der'
+if (Test-Path -LiteralPath $privateKey) { throw 'Choose a new key file' }
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -aes-256-cbc -out $privateKey
+if ($LASTEXITCODE) { throw 'Key generation failed' }
+openssl pkey -in $privateKey -pubout -outform DER -out $publicDer
+if ($LASTEXITCODE) { throw 'Public key export failed' }
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($publicDer)) |
+  Set-Content -Encoding ASCII .\markdown-rust-public-spki.txt
+Get-FileHash -Algorithm SHA256 -LiteralPath $publicDer
+```
+
+Review the public SPKI and fingerprint. Approve the public key before embedding its Base64 value in `PUBLIC_KEY` in `src/updates.rs`. Rebuild the exact approved commit with that public key and regenerate the manifest using the rebuilt packages. Retain the package hashes, source commit, public fingerprint and manifest bytes for approval. The first build with the key requires a manual installation.
+
+After approving those files, the owner signs the exact manifest bytes. Use the fingerprint verified independently at key enrollment.
+
+```powershell
+$release = 'C:\Path\To\ApprovedRelease'
+$version = '<approved version>'
+$approvedFingerprint = '<approved lower-case SHA-256 of public SPKI DER>'
+$manifest = Join-Path $release 'markdown-rust-update.json'
+$signature = "$manifest.sig"
+$derSignature = Join-Path $env:TEMP ("markdown-rust-signature-" + [guid]::NewGuid() + ".der")
+openssl dgst -sha256 -sign $privateKey -out $derSignature $manifest
+if ($LASTEXITCODE) { throw 'Signing failed' }
+node tools/release-manifest.mjs convert-signature $derSignature $signature
+if ($LASTEXITCODE) { throw 'Signature conversion failed' }
+node tools/release-manifest.mjs verify $release $version .\markdown-rust-public-spki.txt $approvedFingerprint
+if ($LASTEXITCODE) { throw 'Release verification failed' }
+Remove-Item -LiteralPath $derSignature
+Get-FileHash -Algorithm SHA256 -LiteralPath $manifest, $signature
+```
+
+Keep the private key and passphrase in owner custody. A signing handoff needs the public SPKI, its fingerprint and the detached signature. The release uses the stable tag and exact manifest asset names listed above. Recompute the final checksum file after adding the signature. On release day, verify what GitHub serves against the approved bytes. Rotation after key loss requires a manual installation with a new trusted public key unless clients already trust a replacement.

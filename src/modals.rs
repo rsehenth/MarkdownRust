@@ -75,6 +75,7 @@ pub enum PrefsTab {
     Safety,
     Updates,
     Shortcuts,
+    Associations,
 }
 
 fn line_preview(text: &str, offset: usize) -> (usize, String) {
@@ -330,6 +331,10 @@ impl Workspace {
     }
 
     pub fn open_preferences(&mut self, tab: PrefsTab, window: &mut Window, cx: &mut Context<Self>) {
+        if tab == PrefsTab::Associations {
+            self.associations = crate::associations::states();
+            self.association_error = false;
+        }
         self.server = (tab == PrefsTab::Privacy).then(|| {
             let server = self.settings.plantuml_server.clone();
             let input = cx.new(|cx| InputState::new(window, cx).default_value(server));
@@ -792,7 +797,7 @@ impl Workspace {
 
     fn render_preferences(&self, active_tab: PrefsTab, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let colors = cx.theme().colors;
-        let cats: [(PrefsTab, &str, &str); 9] = [
+        let cats: [(PrefsTab, &str, &str); 10] = [
             (PrefsTab::General, "settings", "preferences.categories.general"),
             (PrefsTab::Editor, "type", "preferences.categories.editor"),
             (PrefsTab::Theme, "palette", "preferences.categories.appearance"),
@@ -802,6 +807,7 @@ impl Workspace {
             (PrefsTab::Safety, "save", "app.prefs.safety"),
             (PrefsTab::Updates, "refresh-cw", "preferences.categories.updates"),
             (PrefsTab::Shortcuts, "keyboard", "preferences.categories.keybindings"),
+            (PrefsTab::Associations, "file-text", "app.associations.title"),
         ];
         let nav = v_flex()
             .id("prefs-nav")
@@ -1328,6 +1334,45 @@ impl Workspace {
                     .into_any_element()
             }
             PrefsTab::Updates => self.render_updates(cx),
+            PrefsTab::Associations => {
+                use crate::associations::{EXTENSIONS, State};
+                let controls = EXTENSIONS.into_iter().zip(self.associations).enumerate().map(
+                    |(index, (extension, status))| {
+                        let label = match status {
+                            State::Unavailable => t("app.associations.unavailable"),
+                            State::NotRegistered => t("app.associations.unlisted"),
+                            State::Listed => t("app.associations.listed"),
+                            State::Default => t("app.associations.default"),
+                        };
+                        let add = Command::RegisterFileType(index);
+                        let control = if status == State::NotRegistered {
+                            Button::new(("register-extension", index)).small()
+                                .label(add.label())
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.run(&Run(add), window, cx);
+                                })).into_any_element()
+                        } else {
+                            div().into_any_element()
+                        };
+                        row(extension.into(), Some(label), control)
+                    }
+                );
+                v_flex().gap_2()
+                    .child(section_title(t("app.associations.title")))
+                    .child(div().text_sm().child(t("app.associations.instructions")))
+                    .when(self.associations[0] == State::Unavailable, |page| {
+                        page.child(div().text_sm().child(t("app.associations.portable")))
+                    })
+                    .when(self.association_error, |page| {
+                        page.child(div().text_sm().child(t("app.associations.error")))
+                    })
+                    .child(Button::new("open-default-apps").small().label(Command::OpenDefaultApps.label())
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.run(&Run(Command::OpenDefaultApps), window, cx);
+                        })))
+                    .children(controls)
+                    .into_any_element()
+            }
             PrefsTab::Shortcuts => {
                 let rows = commands::shortcuts().into_iter().map(|(cmd, key)| {
                     h_flex()

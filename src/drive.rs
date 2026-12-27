@@ -140,6 +140,12 @@ impl Script {
                     }
                     continue;
                 }
+                if key == "prefs:associations" {
+                    workspace.update_in(cx, |this, window, cx| {
+                        this.open_preferences(crate::modals::PrefsTab::Associations, window, cx);
+                    }).map_err(|error| error.to_string())?;
+                    continue;
+                }
                 // The dialog of Windows that chooses the file cannot be driven.
                 if let Some(name) = key.strip_prefix("theme:") {
                     let file = self.report.with_file_name(name);
@@ -256,6 +262,7 @@ fn state(workspace: &Entity<Workspace>, cx: &mut AsyncWindowContext) -> String {
         let look = [this.look.interface, this.look.document, this.look.code].map(|theme| &theme.id);
         json!({"look": look, "guide": guide, "drawn": drawn, "modal": this.modal_name(), "panel": this.shows(Command::Panel), "updates": this.updates_state(),
             "active": this.active, "message": this.message.to_string(),
+            "language": crate::i18n::LANGUAGES[this.settings.language() as usize].1,
             "scrolled": this.scrolled(cx), "tree": this.tree_names(), "found": this.found_names(),
             "log": this.tab().and_then(|tab| Some(tab.log.as_ref()?.view.visible.len())), "tabs": tabs.collect::<Vec<_>>()})
     });

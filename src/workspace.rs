@@ -260,6 +260,8 @@ pub struct Workspace {
     /// The address of the PlantUML server, being written in Preferences.
     pub server: Option<(Entity<input::InputState>, Subscription)>,
     pub profile: Profile,
+    pub associations: [crate::associations::State; crate::associations::EXTENSIONS.len()],
+    pub association_error: bool,
     pub session: Session,
     pub tree: crate::folders::Tree,
     pub search: crate::search::Search,
@@ -331,6 +333,10 @@ impl Workspace {
             cx.observe_window_bounds(window, |this, window, cx| this.fit_scale(window, cx)),
             cx.observe_window_activation(window, |this, window, cx| {
                 if window.is_window_active() {
+                    if matches!(this.modal, Some(Modal::Preferences(PrefsTab::Associations))) {
+                        this.associations = crate::associations::states();
+                        cx.notify();
+                    }
                     let tabs: Vec<_> = this.tabs.iter().map(|tab| tab.id).collect();
                     tabs.into_iter().for_each(|id| this.check_disk(id, window, cx));
                 } else {
@@ -359,6 +365,8 @@ impl Workspace {
                 Session::default()
             },
             profile,
+            associations: [crate::associations::State::Unavailable; crate::associations::EXTENSIONS.len()],
+            association_error: false,
             settings,
             tree: Default::default(),
             search: Default::default(),
@@ -2030,6 +2038,12 @@ impl Workspace {
             Command::SearchOpenDocuments => self.open_search_in_docs(window, cx),
             Command::Palette => self.open_palette(window, cx),
             Command::Preferences => self.open_preferences(PrefsTab::General, window, cx),
+            Command::RegisterFileType(index) => {
+                self.association_error = !crate::associations::add(index);
+                self.associations = crate::associations::states();
+                cx.notify();
+            }
+            Command::OpenDefaultApps => cx.open_url(crate::associations::DEFAULT_APPS),
             Command::ToggleBookmark => self.toggle_bookmark(window, cx),
             Command::Bookmarks => self.open_bookmarks(window, cx),
             Command::GoBack => self.go_back(window, cx),

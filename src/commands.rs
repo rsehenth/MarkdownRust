@@ -119,6 +119,8 @@ pub enum Command {
     Welcome,
     Demo,
     CheckUpdates,
+    RegisterFileType(usize),
+    OpenDefaultApps,
     About,
 }
 
@@ -341,6 +343,8 @@ impl Command {
             Welcome => "app.help.welcome",
             Demo => "app.help.demo",
             CheckUpdates => "menu.help.checkUpdates",
+            RegisterFileType(_) => "app.associations.add",
+            OpenDefaultApps => "app.associations.open",
             About => "app.help.about",
             InterfaceTheme(index) | DocumentTheme(Some(index)) | CodeTheme(Some(index)) => {
                 return theme::all()
@@ -369,6 +373,8 @@ impl Command {
                 | ImportTheme
                 | ResetScale
                 | Language(_)
+                | RegisterFileType(_)
+                | OpenDefaultApps
                 | FullScreen
                 | Quit
         ) || self.opens_window()

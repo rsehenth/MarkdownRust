@@ -215,6 +215,20 @@ impl Profile {
         settings.unwrap_or_else(Settings::default).sane()
     }
 
+    /// Use the setup choice once, before the Welcome Board initializes its language.
+    pub fn seed_install_language(&self, code: &str) {
+        if self.is_first()
+            && !self.used
+            && !self.folder.join("guide.json").exists()
+            && crate::i18n::LANGUAGES.iter().any(|(_, id, _)| *id == code)
+        {
+            let _ = self.save_settings(&Settings {
+                language: Some(code.into()),
+                ..Settings::default()
+            });
+        }
+    }
+
     pub fn save_settings(&self, settings: &Settings) -> io::Result<()> {
         document::write(
             &self.folder.join("settings.json"),

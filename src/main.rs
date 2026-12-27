@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 //! Markdown Rust: a native Markdown editor for Windows x64, entirely in Rust.
 mod about;
+mod associations;
 mod chrome;
 mod code;
 mod commands;
@@ -126,6 +127,12 @@ fn window_bounds(session: &Session, cx: &App) -> WindowBounds {
 
 fn main() {
     let list: Vec<OsString> = std::env::args_os().skip(1).collect();
+    if let [flag, selection] = &list[..]
+        && flag == "--setup-register"
+    {
+        let done = selection.to_str().is_some_and(associations::setup_register);
+        std::process::exit(if done { 0 } else { 1 });
+    }
     // For the test scripts: `<file> --pdf|--print <output>` works without a window.
     if let [file, kind, output] = &list[..]
         && (kind == "--pdf" || kind == "--print")
@@ -139,6 +146,12 @@ fn main() {
         drive,
     } = arguments(list.into_iter());
     let profile = Profile::open(profile_folder(profile));
+    if let Some(code) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| std::fs::read_to_string(exe.with_file_name("markdown-rust-language")).ok())
+    {
+        profile.seed_install_language(code.trim());
+    }
     let application = gpui_platform::application().with_assets(gpui_kit_assets::AllAssets);
     application.run(move |cx: &mut App| {
         gpui_component::init(cx);

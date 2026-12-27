@@ -89,5 +89,25 @@
    ["Acciones para archivos y secciones", "Haz clic con el botón derecho en un archivo o título para ver sus acciones. Quitar texto de una sección y eliminar un archivo requieren confirmaciones distintas."],
    ["Escala de la interfaz", "Elige una escala del 50% al 150% en Preferencias. Usa el botón de restablecer o Ctrl+Alt+0 para volver al 100%."]
   ]
+ },
+ "0.5.3": {
+  "en": [
+   [
+    "Windows installer",
+    "Setup lets you choose a language for new profiles. Choose the default app for each registered type in Windows Settings."
+   ]
+  ],
+  "pt": [
+   [
+    "Instalador do Windows",
+    "O instalador permite escolher o idioma de perfis novos. Escolha o aplicativo padr?o de cada tipo registrado nas Configura??es do Windows."
+   ]
+  ],
+  "es": [
+   [
+    "Instalador de Windows",
+    "El instalador permite elegir el idioma para perfiles nuevos. Elige la aplicaci?n predeterminada para cada tipo registrado en la Configuraci?n de Windows."
+   ]
+  ]
  }
 }

@@ -100,6 +100,6 @@ One row for each feature of the reference. The state changes in the same commit 
 | Spelling | Marks, suggestions, dictionary | `src/spell.rs`: the checker of Windows, suggestions and own dictionary in the menu. Off by default | Partial: not in Source; the language is chosen, not guessed | Waiting |
 | Screen readers | - | NVDA reads and follows the page; links, tasks and table indices are named; the side panel and its trees are in the tree of Windows | Partial: NVDA and Narrator not used by a person since stage 2 | Approved |
 | Program icon | - | Own logo, after the "M" of Markdown Core: `assets/brand/`, `tools/icons.py` | Done | Waiting |
-| Icons and association of file types | - | The document icon is drawn and is resource 2 of the executable; nothing registers it yet | Open, stage 6 | - |
-| Installer, portable | - | One executable | Open, stage 6 | - |
+| Icons and association of file types | Register selected types with the document icon | Per-user setup and Preferences list file types. Windows owns the final default choice. Explorer and Windows confirmation await isolated testing | Partial, stage 6 | - |
+| Installer, portable | Install, remove, choose language or run an unpacked copy | Local NSIS x64 payload and portable ZIP. Actual install and removal await isolated Windows testing | Partial, stage 6 | - |
 | Own signed updates | Check by hand or by choice once a day, signed manifest, verified download, installer or portable | `src/updates.rs`, `src/update_panel.rs`: all of it, with a test key and server. **Off in this version**: there is no production key | Partial, stage 6: no key, installer, portable package or release ([UPDATES.md](UPDATES.md)) | Waiting |
