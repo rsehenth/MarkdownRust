@@ -26,6 +26,7 @@ This program is not distributed yet. `THIRD_PARTY_CRATES.txt` lists every crate 
 | [Rust Anything](https://github.com/erkamyaman/rust-anything) 6.4.0, Erkam Yaman | Generated the support code of `research/rust-anything/unit/rust/facade-rs`; not part of the program. License in `research/rust-anything/` | MIT |
 | [Sculta](https://www.npmjs.com/package/sculta-3d) 0.5.1 | Drew the logo and the document icon; not part of the program or of this repository | GPL-3.0-or-later, the tool only |
 | [NSIS](https://nsis.sourceforge.io/Download) 3.11 | Unicode Windows installer and uninstaller runtime with zlib compression. The package includes the upstream `COPYING` file as `NSIS-LICENSE.txt`. | zlib/libpng |
+| [Microsoft Visual C++ 14.51 runtime](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files) | C runtime linked into the Windows distribution binary by the Microsoft C++ build tools. | Microsoft Visual Studio license terms |
 
 The code themes carry the names of their origins (Nord, Dracula, Solarized, Gruvbox and others). Their colors come from the style sheets of Markdown Core 1.3.0.
 

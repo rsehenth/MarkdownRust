@@ -10,9 +10,9 @@ $oldFlags = $env:CARGO_ENCODED_RUSTFLAGS
 $remaps = @($root, $root.Replace('\', '/'), "\\?\$root") | ForEach-Object {
     "--remap-path-prefix=$_=markdown-rust"
 }
-$env:CARGO_ENCODED_RUSTFLAGS = ($remaps + @('-C', 'link-arg=/PDBALTPATH:%_PDB%')) -join [char]31
+$env:CARGO_ENCODED_RUSTFLAGS = ($remaps + @('-C', 'link-arg=/PDBALTPATH:%_PDB%', '-C', 'target-feature=+crt-static')) -join [char]31
 try {
-    & $Bash (Join-Path $root 'cargo.sh') build --profile $BuildProfile --locked --jobs $Jobs
+    & $Bash (Join-Path $root 'cargo.sh') build --target x86_64-pc-windows-msvc --profile $BuildProfile --locked --jobs $Jobs
     if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
 } finally {
     $env:CARGO_ENCODED_RUSTFLAGS = $oldFlags
