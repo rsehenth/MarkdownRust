@@ -12,7 +12,7 @@ use gpui::{
     div, prelude::FluentBuilder, px, uniform_list,
 };
 use gpui_component::button::Button;
-use gpui_component::menu::{DropdownMenu, PopupMenuItem};
+use gpui_component::menu::{ContextMenuExt, DropdownMenu, PopupMenuItem};
 use gpui_component::scroll::ScrollableElement;
 use gpui_component::switch::Switch;
 use gpui_component::{ActiveTheme, Disableable, Selectable, Sizable, h_flex, v_flex};
@@ -190,6 +190,7 @@ impl Workspace {
             }));
         let empty = rows.is_empty();
         let count = rows.len();
+        let this_row = cx.weak_entity();
         let list = uniform_list(
             "headings",
             count,
@@ -248,6 +249,39 @@ impl Workspace {
                             this.overlay = None;
                             this.show_heading(index, window, cx);
                         }))
+                        .context_menu({
+                            let this_menu = this_row.clone();
+                            move |menu, _, _| {
+                                let t_copy = this_menu.clone();
+                                let mut menu = menu.item(
+                                    PopupMenuItem::new(t("navigation.copySection")).on_click(
+                                        move |_, _, cx| {
+                                            let _ = t_copy.update(cx, |this, cx| {
+                                                this.copy_section(index, cx);
+                                            });
+                                        },
+                                    ),
+                                );
+                                if parent {
+                                    let t_fold = this_menu.clone();
+                                    let fold_label = match closed {
+                                        true => t("navigation.expandSection"),
+                                        false => t("navigation.collapseSection"),
+                                    };
+                                    menu = menu.item(PopupMenuItem::new(fold_label).on_click(
+                                        move |_, _, cx| {
+                                            let _ = t_fold.update(cx, |this, cx| {
+                                                if !this.closed_headings.remove(&(id, index)) {
+                                                    this.closed_headings.insert((id, index));
+                                                }
+                                                cx.notify();
+                                            });
+                                        },
+                                    ));
+                                }
+                                menu
+                            }
+                        })
                 };
                 range.map(row).collect::<Vec<_>>()
             }),

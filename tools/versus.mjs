@@ -19,7 +19,12 @@ async function measure(exe, scenario) {
   fs.mkdirSync(own, { recursive: true })
   const copy = path.join(own, scenario)
   fs.copyFileSync(path.join(FIXTURES, scenario), copy)
-  const program = launch([path.resolve(exe), copy, '--drive', path.join(own, 'report.json')])
+  const profile = path.join(own, 'profile')
+  fs.mkdirSync(profile, { recursive: true })
+  if (scenario.endsWith('.log')) {
+    fs.writeFileSync(path.join(profile, 'settings.json'), '{"auto_log_analysis":false}')
+  }
+  const program = launch([path.resolve(exe), copy, '--profile', profile, '--drive', path.join(own, 'report.json'), ...(scenario.endsWith('.log') ? ['--source'] : [])])
   const { at } = await program.next('spawn')
   const ready = (await read(path.join(own, 'report.ready'))) - at
   const memory = async () => (await program.ask('mem', 'mem')).processes.reduce((sum, p) => sum + p.privateWorkingSet, 0) / 1048576

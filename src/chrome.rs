@@ -102,11 +102,13 @@ impl Workspace {
     fn sync_menus(&mut self, folded: bool, cx: &mut Context<Self>) {
         let tab = self.tab();
         let state = format!(
-            "{folded}{:?}{:?}{:?}{:?}",
+            "{folded}{:?}{:?}{:?}{:?}{}{}",
             self.settings,
             self.look.interface.id,
             tab.map(|tab| (tab.mode, tab.document.crlf, tab.is_visual())),
             self.overlay,
+            self.nav_back.is_empty(),
+            self.nav_forward.is_empty(),
         );
         if self.menu_state != state {
             self.menu_state = state;
@@ -158,7 +160,8 @@ impl Workspace {
             .rounded_md()
             .child(segment("reading", "book-open", Mode::Reading))
             .child(segment("editing", "pencil", Mode::Editing))
-            .child(segment("source", "code-xml", Mode::Source));
+            .child(segment("source", "code-xml", Mode::Source))
+            .child(segment("logs", "scroll-text", Mode::LogAnalysis));
         let (follow, theme_id) = (self.settings.follow_system, self.look.interface.id.as_str());
         let themes =
             icon_button("theme", "palette", t("toolbar.theme")).dropdown_menu(move |menu, _, _| {
@@ -185,6 +188,14 @@ impl Workspace {
             .child(tool("save", "save", Command::Save).disabled(!some))
             .when(!narrow, |bar| {
                 bar.child(tool("print", "printer", Command::Print).disabled(!some))
+                    .child(
+                        tool("nav-back", "arrow-left", Command::GoBack)
+                            .disabled(self.nav_back.is_empty()),
+                    )
+                    .child(
+                        tool("nav-forward", "arrow-right", Command::GoForward)
+                            .disabled(self.nav_forward.is_empty()),
+                    )
             });
         let right = h_flex()
             .flex_1()
@@ -210,6 +221,7 @@ impl Workspace {
             })
             .child(segments)
             .child(themes)
+            .child(tool("prefs", "settings", Command::Preferences))
             .child(with_command(
                 Button::new("panel")
                     .ghost()

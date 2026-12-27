@@ -3,6 +3,8 @@ use crate::commands::{Command, Run};
 use crate::document::{Document, Kind, OpenError, SaveError};
 use crate::find::Find;
 use crate::i18n::{self, t, tf};
+use crate::logs::LogState;
+use crate::modals::{Modal, PrefsTab};
 use crate::session::{self, Mode, Place, Profile, Session, Unsaved};
 use crate::settings::{Layout, Settings};
 use crate::text::{Analysis, analyze};
@@ -38,6 +40,13 @@ pub enum Body {
     Source(Entity<SourceState>),
 }
 
+#[derive(Clone, Debug)]
+pub struct NavPoint {
+    pub path: Option<PathBuf>,
+    pub tab_id: u64,
+    pub offset: usize,
+}
+
 pub struct Tab {
     pub id: u64,
     pub document: Document,
@@ -50,7 +59,14 @@ pub struct Tab {
     pub analysis: Rc<Analysis>,
     pub changed_on_disk: bool,
     /// Counts the edits.
-    revision: u64,
+    pub revision: u64,
+    /// Cached Log Analysis state for this tab.
+    pub log: Option<LogState>,
+    /// Visual editor undo/redo history preserved while in Source or Log Analysis mode.
+    history: Option<zorite_editor::History>,
+    /// Document text at the moment `history` was saved, for building a Source edit delta.
+    history_text: Option<String>,
+    autosave_scheduled: bool,
     /// The text to bring to the top once it is laid out.
     go_to: Option<usize>,
     /// Bring the caret into view after the next paint.
@@ -74,6 +90,10 @@ impl Tab {
             analysis: Rc::default(),
             changed_on_disk: false,
             revision: 0,
+            log: None,
+            history: None,
+            history_text: None,
+            autosave_scheduled: false,
             go_to: None,
             follow: false,
             reveal: None,
@@ -181,11 +201,31 @@ impl Tab {
         if let Body::Waiting = self.body {
             return None;
         }
+        let top = self.top(cx);
+        let text = self.text(cx);
+        let safe_top = text.floor_char_boundary(top.min(text.len()));
+        let line_end = text[safe_top..]
+            .find('\n')
+            .map_or(text.len(), |at| safe_top + at);
+        let snippet = text[safe_top..line_end].trim();
+        let anchor: Option<String> = if snippet.len() >= 6 {
+            Some(snippet.chars().take(48).collect())
+        } else {
+            None
+        };
+        let heading = self
+            .analysis
+            .headings
+            .iter()
+            .rfind(|h| h.offset <= safe_top)
+            .map(|h| h.text.clone());
         Some(Place {
             path,
             mode,
             caret: self.caret(cx),
-            top: self.top(cx),
+            top,
+            heading,
+            anchor,
         })
     }
 }
@@ -196,10 +236,13 @@ pub struct Workspace {
     pub settings: Settings,
     pub look: Look,
     profile: Profile,
-    session: Session,
+    pub session: Session,
     pub focus: FocusHandle,
     pub message: SharedString,
     pub find: Option<Find>,
+    pub modal: Option<Modal>,
+    pub nav_back: Vec<NavPoint>,
+    pub nav_forward: Vec<NavPoint>,
     pub focus_reading: bool,
     /// Where the side panels are drawn over the page instead of beside it.
     pub narrow: bool,
@@ -279,6 +322,9 @@ impl Workspace {
             focus: cx.focus_handle(),
             message: SharedString::default(),
             find: None,
+            modal: None,
+            nav_back: Vec::new(),
+            nav_forward: Vec::new(),
             focus_reading: false,
             narrow: false,
             overlay: None,
@@ -540,7 +586,7 @@ impl Workspace {
         let language = match tab.document.kind() {
             Kind::Markdown => "markdown",
             Kind::Configuration => "ini",
-            _ => "text",
+            _ => code::detect_language(&text).unwrap_or("text"),
         };
         let (numbers, wrap) = (self.settings.line_numbers, self.settings.wrap);
         let editor = cx.new(|cx| {
@@ -578,8 +624,24 @@ impl Workspace {
         let tab = &mut self.tabs[self.active];
         tab.body = body;
         tab._changes = Some(changes);
+        if let Body::Live(editor) = &tab.body
+            && let Some(mut history) = tab.history.take()
+        {
+            if let Some(old_text) = tab.history_text.take() {
+                let current_text = editor.read(cx).text().to_owned();
+                if old_text != current_text {
+                    let caret = editor.read(cx).cursor();
+                    history.push_external_change(&old_text, &current_text, caret);
+                }
+            }
+            editor.update(cx, |e, _| e.restore_history(history));
+        }
         self.find = None;
-        self.focus_editor(window, cx);
+        if tab.mode == Mode::LogAnalysis {
+            self.ensure_log_analysis(self.active, window, cx);
+        } else {
+            self.focus_editor(window, cx);
+        }
         self.analyze(self.active, Duration::ZERO, window, cx);
         cx.notify();
     }
@@ -600,14 +662,34 @@ impl Workspace {
             return;
         }
         let was_source = matches!(tab.body, Body::Source(_));
-        let source = tab.source_only || mode == Mode::Source;
+        let was_log = tab.mode == Mode::LogAnalysis;
+        let source = tab.source_only || matches!(mode, Mode::Source | Mode::LogAnalysis);
+        // Preserve visual editor undo/redo history before destroying LiveState.
+        if !was_source
+            && source
+            && let Body::Live(editor) = &tab.body
+        {
+            let text_snapshot = editor.read(cx).text().to_owned();
+            let history = editor.update(cx, |e, _| e.take_history());
+            tab.history = Some(history);
+            tab.history_text = Some(text_snapshot);
+        }
         tab.mode = mode;
+        if mode == Mode::LogAnalysis {
+            let active = self.active;
+            self.find = None;
+            self.ensure_log_analysis(active, window, cx);
+            return cx.notify();
+        }
         if was_source == source {
             let reading = mode == Mode::Reading;
             match &tab.body {
                 Body::Live(editor) => editor.update(cx, |e, cx| e.set_read_only(reading, cx)),
                 Body::Source(editor) => editor.update(cx, |e, cx| e.set_readonly(reading, cx)),
                 Body::Waiting => {}
+            }
+            if was_log {
+                self.focus_editor(window, cx);
             }
             return cx.notify();
         }
@@ -680,6 +762,91 @@ impl Workspace {
         }
     }
 
+    pub fn record_nav(&mut self, cx: &App) {
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        let point = NavPoint {
+            path: tab.document.path.clone(),
+            tab_id: tab.id,
+            offset: tab.caret(cx),
+        };
+        if let Some(last) = self.nav_back.last()
+            && last.tab_id == point.tab_id
+            && last.offset.abs_diff(point.offset) < 8
+        {
+            return;
+        }
+        self.nav_back.push(point);
+        if self.nav_back.len() > 100 {
+            self.nav_back.remove(0);
+        }
+        self.nav_forward.clear();
+    }
+
+    pub fn go_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(target) = self.nav_back.pop() else {
+            return;
+        };
+        if let Some(tab) = self.tab() {
+            self.nav_forward.push(NavPoint {
+                path: tab.document.path.clone(),
+                tab_id: tab.id,
+                offset: tab.caret(cx),
+            });
+        }
+        self.jump_to_nav(target, window, cx);
+    }
+
+    pub fn go_forward(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(target) = self.nav_forward.pop() else {
+            return;
+        };
+        if let Some(tab) = self.tab() {
+            self.nav_back.push(NavPoint {
+                path: tab.document.path.clone(),
+                tab_id: tab.id,
+                offset: tab.caret(cx),
+            });
+        }
+        self.jump_to_nav(target, window, cx);
+    }
+
+    fn jump_to_nav(&mut self, target: NavPoint, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(index) = self.position(target.tab_id) {
+            if index != self.active {
+                self.activate(index, window, cx);
+            }
+        } else if let Some(path) = &target.path {
+            self.open_path(path, window, cx);
+        } else {
+            return;
+        }
+        self.go_to(target.offset, true, window, cx);
+        self.focus_editor(window, cx);
+    }
+
+    pub fn copy_section(&mut self, index: usize, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        let headings = &tab.analysis.headings;
+        let Some(target) = headings.get(index) else {
+            return;
+        };
+        let text = tab.text(cx);
+        let start = text.floor_char_boundary(target.offset.min(text.len()));
+        let end = headings
+            .iter()
+            .skip(index + 1)
+            .find(|h| h.level <= target.level)
+            .map_or(text.len(), |h| text.floor_char_boundary(h.offset.min(text.len())));
+        let section = text[start..end].trim_end();
+        cx.write_to_clipboard(ClipboardItem::new_string(section.to_owned()));
+        self.message = t("navigation.copySectionSuccess");
+        cx.notify();
+    }
+
     pub fn show_heading(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tab) = self.tab() else {
             return;
@@ -693,6 +860,7 @@ impl Workspace {
             return;
         };
         let source = matches!(tab.body, Body::Source(_));
+        self.record_nav(cx);
         self.go_to(offset, source, window, cx);
     }
 
@@ -752,13 +920,28 @@ impl Workspace {
         if key.modifiers.modified() {
             return false;
         }
+        if key.key == "escape" && self.modal.is_some() {
+            self.close_modal(window, cx);
+            return true;
+        }
+        if let Some(Modal::Palette(_)) = &self.modal {
+            if key.key == "down" {
+                self.step_palette(1, cx);
+                return true;
+            }
+            if key.key == "up" {
+                self.step_palette(-1, cx);
+                return true;
+            }
+        }
         let in_editor = match self.tab().map(|tab| &tab.body) {
             Some(Body::Live(editor)) => editor.focus_handle(cx).is_focused(window),
             Some(Body::Source(editor)) => editor.focus_handle(cx).is_focused(window),
             _ => false,
         };
         if key.key == "escape" {
-            return (in_editor || self.find_has_focus(window, cx)) && self.escape(window, cx);
+            return (in_editor || self.find_has_focus(window, cx) || self.modal_has_focus(window, cx))
+                && self.escape(window, cx);
         }
         in_editor && self.scroll_key(&key.key, cx)
     }
@@ -812,12 +995,58 @@ impl Workspace {
         let tab = &mut self.tabs[index];
         tab.dirty = true;
         tab.revision += 1;
+        let id = tab.id;
         self.message = SharedString::default();
         self.analyze(index, Duration::from_millis(250), window, cx);
+        if self.settings.auto_save {
+            self.schedule_autosave(id, window, cx);
+        }
         if index == self.active {
             self.search_again(false, cx);
         }
         cx.notify();
+    }
+
+    /// Safely saves a dirty file with a known path after the configured delay, never overwriting
+    /// files changed externally or creating files for untitled tabs.
+    fn schedule_autosave(&mut self, id: u64, window: &Window, cx: &mut Context<Self>) {
+        let Some(index) = self.position(id) else {
+            return;
+        };
+        let tab = &mut self.tabs[index];
+        if tab.document.path.is_none() || tab.changed_on_disk || tab.autosave_scheduled {
+            return;
+        }
+        tab.autosave_scheduled = true;
+        let rev = tab.revision;
+        let delay = Duration::from_secs(u64::from(self.settings.auto_save_delay.clamp(1, 120)));
+        cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(delay).await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                let Some(index) = this.position(id) else {
+                    return;
+                };
+                this.tabs[index].autosave_scheduled = false;
+                if !this.settings.auto_save {
+                    return;
+                }
+                let tab = &this.tabs[index];
+                if !tab.dirty || tab.document.path.is_none() || tab.changed_on_disk {
+                    return;
+                }
+                if tab.revision != rev {
+                    this.schedule_autosave(id, window, cx);
+                    return;
+                }
+                if let Err(crate::document::SaveError::Changed) = this.write(id, false, cx)
+                    && let Some(i) = this.position(id)
+                {
+                    this.tabs[i].changed_on_disk = true;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
     }
 
     fn unsaved(&self, index: usize, text: String) -> (PathBuf, Unsaved) {
@@ -971,15 +1200,22 @@ impl Workspace {
                 tab.changed_on_disk = false;
                 if let Some(place) = &place {
                     tab.mode = place.mode;
+                } else if tab.document.kind() == Kind::Log && self.settings.auto_log_analysis {
+                    tab.mode = Mode::LogAnalysis;
                 }
                 self.message = SharedString::default();
                 self.settings.remember(path.to_owned());
                 self.save_settings(cx);
+                let resolved_top = place
+                    .as_ref()
+                    .map(|p| session::resolve_place_offset(&text, p));
                 self.show_text(text, window, cx);
                 if let Some(place) = place {
                     self.go_to(place.caret, true, window, cx);
-                    if self.tabs[self.active].live().is_some() {
-                        self.show_offset(place.top, cx);
+                    if self.tabs[self.active].live().is_some()
+                        && let Some(top) = resolved_top
+                    {
+                        self.show_offset(top, cx);
                     }
                 }
             }
@@ -1618,6 +1854,13 @@ impl Workspace {
             Command::FindNext => self.find_next(true, window, cx),
             Command::FindPrevious => self.find_next(false, window, cx),
             Command::GoToLine => self.open_go_to_line(window, cx),
+            Command::SearchOpenDocuments => self.open_search_in_docs(window, cx),
+            Command::Palette => self.open_palette(window, cx),
+            Command::Preferences => self.open_preferences(PrefsTab::General, cx),
+            Command::ToggleBookmark => self.toggle_bookmark(window, cx),
+            Command::Bookmarks => self.open_bookmarks(cx),
+            Command::GoBack => self.go_back(window, cx),
+            Command::GoForward => self.go_forward(window, cx),
             Command::LineEnding { crlf } => {
                 if let Some(tab) = self.tab_mut()
                     && tab.mode != Mode::Reading
@@ -1628,7 +1871,7 @@ impl Workspace {
                 }
             }
             Command::Mode(mode) => self.set_mode(mode, window, cx),
-            Command::ToggleSource | Command::ToggleReading => {
+            Command::ToggleSource | Command::ToggleReading | Command::ToggleLogAnalysis => {
                 let Some(tab) = self.tab() else {
                     return;
                 };
@@ -1639,6 +1882,7 @@ impl Workspace {
                 };
                 let other = match command {
                     Command::ToggleSource => Mode::Source,
+                    Command::ToggleLogAnalysis => Mode::LogAnalysis,
                     _ => Mode::Reading,
                 };
                 let next = if tab.mode == other { edit } else { other };
@@ -1758,7 +2002,9 @@ impl Workspace {
 
     /// Leaves the special views, one at a time.
     pub fn escape(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.find.is_some() {
+        if self.modal.is_some() {
+            self.close_modal(window, cx);
+        } else if self.find.is_some() {
             self.close_find(window, cx);
         } else if self.focus_reading || self.settings.layout == Layout::Focus {
             self.leave_focus(window, cx);
@@ -1800,11 +2046,12 @@ impl Render for Workspace {
         let title_bar = (!self.focus_reading).then(|| self.render_title_bar(window, cx));
         let outline = (!bare && self.shows(Command::Outline)).then(|| self.render_outline(cx));
         let panel = (!bare && self.shows(Command::Panel)).then(|| self.render_panel(cx));
-        let page = match self.tab().map(|tab| &tab.body) {
+        let page = match self.tab().map(|tab| (tab.mode, &tab.body)) {
             None => self.render_empty(cx),
-            Some(Body::Waiting) => div().into_any_element(),
-            Some(Body::Live(editor)) => self.render_page(editor.clone(), cx),
-            Some(Body::Source(editor)) => {
+            Some((_, Body::Waiting)) => div().into_any_element(),
+            Some((Mode::LogAnalysis, _)) => self.render_log_analysis(cx),
+            Some((_, Body::Live(editor))) => self.render_page(editor.clone(), cx),
+            Some((_, Body::Source(editor))) => {
                 let read_only = self.tab().is_some_and(|tab| tab.mode == Mode::Reading);
                 div()
                     .size_full()
@@ -1893,6 +2140,7 @@ impl Render for Workspace {
                 page.children(self.render_status(cx))
                     .children(self.render_path(cx))
             })
+            .children(self.render_modal(cx))
             .child(
                 canvas(
                     |_, _, _| (),

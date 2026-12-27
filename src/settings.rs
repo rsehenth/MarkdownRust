@@ -103,6 +103,11 @@ pub struct Settings {
     pub outline: bool,
     pub panel: bool,
     pub outline_width: f32,
+    pub auto_save: bool,
+    /// Seconds to wait after the last edit before auto-saving.
+    pub auto_save_delay: u32,
+    /// Open `.log` files directly in Log Analysis mode.
+    pub auto_log_analysis: bool,
     pub recent: Vec<PathBuf>,
 }
 
@@ -125,6 +130,9 @@ impl Default for Settings {
             outline: true,
             panel: false,
             outline_width: 260.,
+            auto_save: false,
+            auto_save_delay: 5,
+            auto_log_analysis: true,
             recent: Vec::new(),
         }
     }
@@ -176,6 +184,7 @@ impl Settings {
             values.code_size = within(values.code_size, 12., 28., own.code_size);
         }
         self.outline_width = within(self.outline_width, 180., 480., 260.);
+        self.auto_save_delay = self.auto_save_delay.clamp(1, 120);
         self
     }
 

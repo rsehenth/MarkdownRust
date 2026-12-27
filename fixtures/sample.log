@@ -1,0 +1,21 @@
+2026-12-26T09:14:01.102Z [INFO] [bootstrap] Markdown Rust 0.3.0 starting on Windows x64
+2026-12-26T09:14:01.245Z [DEBUG] [settings] Loaded profile configuration
+2026-12-26T09:14:01.410Z level=info module=watcher watching=3 status=ready
+2026-12-26T09:14:02.008Z | PASS | Encoding round-trip check (UTF-8, UTF-16LE, windows-1252)
+2026-12-26T09:14:02.119Z {"level":"warn","component":"theme","message":"Link contrast adjusted for solarized-light (3.41 -> 4.52)"}
+2026-12-26T09:14:02.502Z [WARN] [cache] Syntax grammar idle timer scheduled (20s)
+2026-12-26T09:14:03.004Z [ERROR] [sync] Failed to read remote manifest: connection refused
+    at sync::fetch_manifest (src/sync.rs:142)
+    at sync::refresh_all (src/sync.rs:88)
+Caused by: tcp connect timeout after 3000ms
+2026-12-26T09:14:03.220Z [CRÍTICO] Falha na conexão com o serviço de backup
+2026-12-26T09:14:03.500Z {"severity":"fatal","message":"Panic hook captured unexpected state in worker-2"}
+2026-12-26T09:14:04.010Z | FAIL | External file watcher lost handle
+2026-12-26T09:14:04.250Z [SUCCESS] [backup] Recovery snapshot written atomically
+2026-12-26T09:14:04.880Z [CONCLUÍDO] Índice de documentos atualizado sem erros
+2026-12-26T09:14:05.001Z [TRACE] [render] Frame painted in 6.4 ms
+2026-12-26T09:14:05.102Z Failed: 0
+2026-12-26T09:14:05.120Z Plain summary note without severity level
+2026-12-26T09:14:05.330Z level=error code=EACCES path="C:\\Temp\\locked.md" msg="Permission denied"
+    at document::write (src/document.rs:254)
+2026-12-26T09:14:05.900Z [INFO] [session] Session saved with 4 open tabs

@@ -20,9 +20,84 @@ static USES: AtomicUsize = AtomicUsize::new(0);
 const IDLE: Duration = Duration::from_secs(20);
 
 async fn color(language: String, text: String) -> Tokens {
+    match language_name(&language) {
+        "powershell" => return tokenize_powershell(&text),
+        "vb" => return tokenize_vb(&text),
+        _ => {}
+    }
     let mut set = SYNTAXES.lock().await;
     let set = set.get_or_insert_with(two_face::syntax::extra_newlines);
     tokens(set, &language, &text)
+}
+
+/// Best-effort language detection for code blocks and source files without an explicit tag.
+pub fn detect_language(text: &str) -> Option<&'static str> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let first = trimmed.lines().next().unwrap_or("");
+    if first.starts_with("#!") {
+        let lower = first.to_lowercase();
+        if lower.contains("python") {
+            return Some("python");
+        }
+        if lower.contains("node") || lower.contains("deno") || lower.contains("bun") {
+            return Some("javascript");
+        }
+        if lower.contains("pwsh") || lower.contains("powershell") {
+            return Some("powershell");
+        }
+        if lower.contains("ruby") {
+            return Some("ruby");
+        }
+        if lower.contains("php") {
+            return Some("php");
+        }
+        return Some("bash");
+    }
+    if ((trimmed.starts_with('{') && trimmed.ends_with('}'))
+        || (trimmed.starts_with('[') && trimmed.ends_with(']')))
+        && serde_json::from_str::<serde_json::Value>(trimmed).is_ok()
+    {
+        return Some("json");
+    }
+    let sample: String = trimmed.lines().take(60).collect::<Vec<_>>().join("\n");
+    let lower = sample.to_lowercase();
+    if sample.starts_with("<?xml") || sample.starts_with("<!DOCTYPE html") {
+        return Some(if lower.contains("html") { "html" } else { "xml" });
+    }
+    if sample.starts_with("<?php") {
+        return Some("php");
+    }
+    if sample.contains("```") || (sample.starts_with("# ") && sample.contains("\n## ")) {
+        return Some("markdown");
+    }
+    let scores: [(&str, usize); 14] = [
+        ("mermaid", count_any(&sample, &["flowchart ", "graph TD", "graph LR", "sequenceDiagram", "classDiagram", "stateDiagram", "erDiagram", "gantt"]) * 4),
+        ("rust", count_any(&sample, &["fn main(", "fn ", "let mut ", "impl ", "use std::", "pub struct ", "pub fn ", "println!("]) * 2),
+        ("python", count_any(&sample, &["def ", "import ", "from ", "elif ", "if __name__", "print(", "self."]) * 2),
+        ("powershell", count_any(&lower, &["param(", "write-host", "get-childitem", "get-content", "set-item", "$env:", "foreach (", "-eq ", "-ne ", "<#"]) * 2),
+        ("vb", count_any(&lower, &["end sub", "end function", "dim ", " as integer", " as string", " as boolean", "msgbox", "wscript.", "option explicit"]) * 2),
+        ("typescript", count_any(&sample, &["interface ", "type ", ": string", ": number", ": boolean", "export const ", "import {"]) * 2),
+        ("javascript", count_any(&sample, &["const ", "function ", "=>", "console.log", "module.exports", "document."]) * 2),
+        ("go", count_any(&sample, &["package ", "func ", ":=", "fmt.Println", "defer "]) * 2),
+        ("csharp", count_any(&sample, &["using System", "namespace ", "Console.WriteLine", "public class ", "async Task"]) * 2),
+        ("sql", count_any(&lower, &["select ", " from ", " where ", "insert into ", "create table ", "join "]) * 2),
+        ("html", count_any(&lower, &["<html", "<div", "<span", "<script", "<body", "<head", "</html>"]) * 2),
+        ("xml", count_any(&sample, &["</", "/>", "xmlns="])),
+        ("css", count_any(&sample, &["{", "}", "display:", "color:", "margin:", "padding:", "@media"])),
+        ("toml", count_any(&sample, &["[package]", "[dependencies]", " = \"", " = true", " = false"])),
+    ];
+    let (best, score) = scores.into_iter().max_by_key(|(_, s)| *s)?;
+    if score >= 3 {
+        return Some(best);
+    }
+    None
+}
+
+fn count_any(haystack: &str, needles: &[&str]) -> usize {
+    needles.iter().filter(|n| haystack.contains(**n)).count()
 }
 
 /// Offered in the language menu of a code block.
@@ -103,6 +178,258 @@ fn language_name(name: &str) -> &str {
         "conf" | "cfg" => "ini",
         _ => name,
     }
+}
+
+fn push_tok(tokens: &mut Tokens, range: Range<usize>, kind: &'static str) {
+    if range.is_empty() {
+        return;
+    }
+    match tokens.last_mut() {
+        Some((last, old)) if last.end == range.start && *old == kind => last.end = range.end,
+        _ => tokens.push((range, kind)),
+    }
+}
+
+/// Lightweight zero-dependency tokenizer for PowerShell (`.ps1`, `pwsh`).
+fn tokenize_powershell(text: &str) -> Tokens {
+    const KEYWORDS: &[&str] = &[
+        "begin", "break", "catch", "class", "continue", "data", "do", "dynamicparam", "else",
+        "elseif", "end", "enum", "exit", "filter", "finally", "for", "foreach", "from", "function",
+        "if", "in", "param", "process", "return", "switch", "throw", "trap", "try", "until",
+        "using", "while", "workflow",
+    ];
+    const CONSTANTS: &[&str] = &["$true", "$false", "$null"];
+    let bytes = text.as_bytes();
+    let mut out = Tokens::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        // Block comment <# ... #>
+        if b == b'<' && i + 1 < bytes.len() && bytes[i + 1] == b'#' {
+            let start = i;
+            i += 2;
+            while i + 1 < bytes.len() && !(bytes[i] == b'#' && bytes[i + 1] == b'>') {
+                i += 1;
+            }
+            i = (i + 2).min(bytes.len());
+            push_tok(&mut out, start..i, "comment");
+            continue;
+        }
+        // Line comment # ...
+        if b == b'#' {
+            let start = i;
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+            push_tok(&mut out, start..i, "comment");
+            continue;
+        }
+        // Strings "..." and '...'
+        if b == b'"' || b == b'\'' {
+            let quote = b;
+            let start = i;
+            i += 1;
+            while i < bytes.len() {
+                if quote == b'"' && bytes[i] == b'`' && i + 1 < bytes.len() {
+                    i += 2;
+                    continue;
+                }
+                if bytes[i] == quote {
+                    i += 1;
+                    if quote == b'\'' && i < bytes.len() && bytes[i] == b'\'' {
+                        i += 1;
+                        continue;
+                    }
+                    break;
+                }
+                i += 1;
+            }
+            push_tok(&mut out, start..i, "string");
+            continue;
+        }
+        // Variables $foo, $env:PATH
+        if b == b'$' {
+            let start = i;
+            i += 1;
+            while i < bytes.len()
+                && (bytes[i].is_ascii_alphanumeric() || matches!(bytes[i], b'_' | b':'))
+            {
+                i += 1;
+            }
+            let word = text[start..i].to_lowercase();
+            let kind = if CONSTANTS.contains(&word.as_str()) {
+                "constant"
+            } else {
+                "variable"
+            };
+            push_tok(&mut out, start..i, kind);
+            continue;
+        }
+        // Numbers
+        if b.is_ascii_digit() {
+            let start = i;
+            while i < bytes.len() && (bytes[i].is_ascii_hexdigit() || matches!(bytes[i], b'.' | b'x' | b'X' | b'_')) {
+                i += 1;
+            }
+            push_tok(&mut out, start..i, "number");
+            continue;
+        }
+        // Dash operators like -eq, -ne, -match, -and
+        if b == b'-' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_alphabetic() {
+            let start = i;
+            i += 1;
+            while i < bytes.len() && bytes[i].is_ascii_alphabetic() {
+                i += 1;
+            }
+            let op = text[start..i].to_lowercase();
+            if matches!(
+                op.as_str(),
+                "-eq" | "-ne" | "-gt" | "-ge" | "-lt" | "-le" | "-like" | "-notlike" | "-match"
+                    | "-notmatch" | "-contains" | "-notcontains" | "-in" | "-notin" | "-and"
+                    | "-or" | "-not" | "-xor" | "-is" | "-isnot" | "-as" | "-replace" | "-split"
+                    | "-join" | "-f"
+            ) {
+                push_tok(&mut out, start..i, "operator");
+            } else {
+                push_tok(&mut out, start..i, "attribute");
+            }
+            continue;
+        }
+        // [TypeName]
+        if b == b'[' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_alphabetic() {
+            let start = i;
+            let mut j = i + 1;
+            while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || matches!(bytes[j], b'.' | b'_')) {
+                j += 1;
+            }
+            if j < bytes.len() && bytes[j] == b']' {
+                push_tok(&mut out, start + 1..j, "type");
+                i = j + 1;
+                continue;
+            }
+        }
+        // Identifiers, keywords, and Cmdlet Verb-Noun
+        if b.is_ascii_alphabetic() || b == b'_' {
+            let start = i;
+            while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || matches!(bytes[i], b'_' | b'-')) {
+                i += 1;
+            }
+            let word = &text[start..i];
+            let lower = word.to_lowercase();
+            if KEYWORDS.contains(&lower.as_str()) {
+                push_tok(&mut out, start..i, "keyword");
+            } else if word.contains('-') {
+                push_tok(&mut out, start..i, "function");
+            }
+            continue;
+        }
+        // Next UTF-8 char
+        let ch = text[i..].chars().next().unwrap();
+        i += ch.len_utf8();
+    }
+    out
+}
+
+/// Lightweight zero-dependency tokenizer for Visual Basic / VBScript (`.vb`, `.vbs`).
+fn tokenize_vb(text: &str) -> Tokens {
+    const KEYWORDS: &[&str] = &[
+        "addhandler", "and", "andalso", "as", "byref", "byval", "call", "case", "catch", "class",
+        "const", "continue", "dim", "do", "each", "else", "elseif", "end", "enum", "event", "exit",
+        "finally", "for", "friend", "function", "get", "goto", "handles", "if", "implements",
+        "imports", "in", "inherits", "interface", "is", "isnot", "let", "loop", "mod", "module",
+        "namespace", "new", "next", "not", "of", "on", "option", "or", "orelse", "overrides",
+        "private", "property", "protected", "public", "readonly", "redim", "return", "select",
+        "set", "shared", "static", "step", "structure", "sub", "then", "throw", "to", "try",
+        "typeof", "until", "wend", "while", "with", "writeonly", "xor",
+    ];
+    const TYPES: &[&str] = &[
+        "boolean", "byte", "char", "date", "decimal", "double", "integer", "long", "object",
+        "sbyte", "short", "single", "string", "uinteger", "ulong", "ushort", "variant",
+    ];
+    const CONSTANTS: &[&str] = &["true", "false", "nothing", "me", "mybase", "myclass", "empty", "null"];
+    let bytes = text.as_bytes();
+    let mut out = Tokens::new();
+    let mut i = 0;
+    let mut line_start = true;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'\n' {
+            line_start = true;
+            i += 1;
+            continue;
+        }
+        if b.is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        // Single-quote comment
+        if b == b'\'' {
+            let start = i;
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+            push_tok(&mut out, start..i, "comment");
+            line_start = false;
+            continue;
+        }
+        // String "..." with "" escape
+        if b == b'"' {
+            let start = i;
+            i += 1;
+            while i < bytes.len() && bytes[i] != b'\n' {
+                if bytes[i] == b'"' {
+                    i += 1;
+                    if i < bytes.len() && bytes[i] == b'"' {
+                        i += 1;
+                        continue;
+                    }
+                    break;
+                }
+                i += 1;
+            }
+            push_tok(&mut out, start..i, "string");
+            line_start = false;
+            continue;
+        }
+        // Numbers
+        if b.is_ascii_digit() {
+            let start = i;
+            while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'.') {
+                i += 1;
+            }
+            push_tok(&mut out, start..i, "number");
+            line_start = false;
+            continue;
+        }
+        // Identifiers, Rem comments, keywords, types, constants
+        if b.is_ascii_alphabetic() || b == b'_' {
+            let start = i;
+            while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_') {
+                i += 1;
+            }
+            let lower = text[start..i].to_lowercase();
+            if line_start && lower == "rem" && (i == bytes.len() || bytes[i].is_ascii_whitespace()) {
+                while i < bytes.len() && bytes[i] != b'\n' {
+                    i += 1;
+                }
+                push_tok(&mut out, start..i, "comment");
+                continue;
+            }
+            if KEYWORDS.contains(&lower.as_str()) {
+                push_tok(&mut out, start..i, "keyword");
+            } else if TYPES.contains(&lower.as_str()) {
+                push_tok(&mut out, start..i, "type");
+            } else if CONSTANTS.contains(&lower.as_str()) {
+                push_tok(&mut out, start..i, "constant");
+            }
+            line_start = false;
+            continue;
+        }
+        let ch = text[i..].chars().next().unwrap();
+        i += ch.len_utf8();
+        line_start = false;
+    }
+    out
 }
 
 fn tokens(set: &SyntaxSet, language: &str, text: &str) -> Tokens {
@@ -204,13 +531,18 @@ pub fn install(editor: &mut EditorState, look: Look, cx: &mut gpui::Context<Edit
         if text.len() > LARGEST {
             return Vec::new();
         }
+        let detected = if language.trim().is_empty() {
+            detect_language(text).unwrap_or("")
+        } else {
+            language
+        };
         let mut kept = blocks.borrow_mut();
         let known = kept
             .iter()
-            .find(|b| b.text == text && b.language == language);
+            .find(|b| b.text == text && b.language == detected);
         let mut fallback = Vec::new();
         if known.is_none_or(|block| block.tokens.is_none()) {
-            let mut before = kept.iter().rev().filter(|b| b.language == language);
+            let mut before = kept.iter().rev().filter(|b| b.language == detected);
             fallback = before.find_map(|b| adjusted(b, text)).unwrap_or_default();
         }
         if let Some(block) = known {
@@ -222,7 +554,7 @@ pub fn install(editor: &mut EditorState, look: Look, cx: &mut gpui::Context<Edit
         if kept.len() >= KEPT {
             kept.clear();
         }
-        let (language, text) = (language.to_owned(), text.to_owned());
+        let (language, text) = (detected.to_owned(), text.to_owned());
         kept.push(Block {
             language: language.clone(),
             text: text.clone(),
@@ -285,6 +617,34 @@ mod tests {
         assert_eq!(kind("é"), Some("string"));
         assert_eq!(kind("done"), Some("comment"));
         assert!(tokens(&set, "no such language", text).is_empty());
+        // Native lightweight tokenizers for PowerShell and Visual Basic.
+        let ps = "<# block #>\nparam($Name = \"world\")\nif ($Name -eq $null) { Write-Host $Name } # end\n";
+        let ps_tokens = tokenize_powershell(ps);
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "comment"));
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "keyword"));
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "variable"));
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "function"));
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "string"));
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "operator"));
+        assert!(ps_tokens.iter().any(|(_, k)| *k == "constant"));
+        let vb = "Rem header\nSub Main()\n    Dim count As Integer = 42\n    ' greet\n    MsgBox \"hi\"\nEnd Sub\n";
+        let vb_tokens = tokenize_vb(vb);
+        assert!(vb_tokens.iter().any(|(_, k)| *k == "comment"));
+        assert!(vb_tokens.iter().any(|(_, k)| *k == "keyword"));
+        assert!(vb_tokens.iter().any(|(_, k)| *k == "type"));
+        assert!(vb_tokens.iter().any(|(_, k)| *k == "number"));
+        assert!(vb_tokens.iter().any(|(_, k)| *k == "string"));
+    }
+
+    #[test]
+    fn detects_common_languages() {
+        assert_eq!(detect_language("#!/usr/bin/env python3\nprint(1)"), Some("python"));
+        assert_eq!(detect_language("{\"a\": 1, \"b\": true}"), Some("json"));
+        assert_eq!(detect_language("fn main() {\n    let mut x = 1;\n    println!(\"{x}\");\n}"), Some("rust"));
+        assert_eq!(detect_language("param($x)\nWrite-Host $x\nif ($x -eq $null) {}"), Some("powershell"));
+        assert_eq!(detect_language("Sub Run()\n  Dim s As String\nEnd Sub"), Some("vb"));
+        assert_eq!(detect_language("SELECT * FROM users WHERE id = 1"), Some("sql"));
+        assert_eq!(detect_language("plain note with nothing special"), None);
     }
 
     #[test]

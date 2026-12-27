@@ -56,12 +56,20 @@ pub enum Command {
     FindPrevious,
     Replace,
     GoToLine,
+    SearchOpenDocuments,
+    Palette,
+    Preferences,
+    ToggleBookmark,
+    Bookmarks,
+    GoBack,
+    GoForward,
     LineEnding {
         crlf: bool,
     },
     Mode(Mode),
     ToggleSource,
     ToggleReading,
+    ToggleLogAnalysis,
     Layout(Layout),
     FocusReading,
     FullScreen,
@@ -98,7 +106,7 @@ pub enum Command {
 use Command::*;
 
 /// The shortcuts of Markdown Core 1.3.0 on Windows.
-const KEYS: [(&str, Command); 74] = [
+pub const KEYS: [(&str, Command); 83] = [
     ("ctrl-t", NewTab),
     ("ctrl-o", Open),
     ("ctrl-s", Save),
@@ -115,8 +123,17 @@ const KEYS: [(&str, Command); 74] = [
     ("shift-f3", FindPrevious),
     ("ctrl-r", Replace),
     ("ctrl-alt-g", GoToLine),
+    ("ctrl-shift-f", SearchOpenDocuments),
+    ("ctrl-shift-p", Palette),
+    ("f1", Palette),
+    ("ctrl-,", Preferences),
+    ("ctrl-alt-b", ToggleBookmark),
+    ("ctrl-shift-b", Bookmarks),
+    ("ctrl-alt-left", GoBack),
+    ("ctrl-alt-right", GoForward),
     ("ctrl-e", ToggleSource),
     ("ctrl-alt-r", ToggleReading),
+    ("ctrl-shift-l", ToggleLogAnalysis),
     ("ctrl-shift-f11", FocusReading),
     ("f11", FullScreen),
     ("ctrl-j", Outline),
@@ -226,11 +243,19 @@ impl Command {
             FindPrevious => "menu.edit.findPrevious",
             Replace => "menu.edit.replace",
             GoToLine => "navigation.goToLine",
+            SearchOpenDocuments => "navigation.searchOpenDocuments",
+            Palette => "app.palette.title",
+            Preferences => "preferences.title",
+            ToggleBookmark => "navigation.addBookmark",
+            Bookmarks => "navigation.bookmarks",
+            GoBack => "navigation.back",
+            GoForward => "navigation.forward",
             LineEnding { crlf: true } => "menu.edit.lineEndingCrlf",
             LineEnding { crlf: false } => "menu.edit.lineEndingLf",
             Mode(self::Mode::Reading) => "toolbar.read",
             Mode(self::Mode::Editing) => "toolbar.edit",
             Mode(self::Mode::Source) | ToggleSource => "toolbar.source",
+            Mode(self::Mode::LogAnalysis) | ToggleLogAnalysis => "logAnalysis.title",
             ToggleReading => "toolbar.read",
             Layout(layout) => LAYOUTS
                 .iter()
@@ -313,6 +338,99 @@ impl Command {
     }
 }
 
+/// Finds the primary shortcut string for a command, if any.
+pub fn shortcut_of(command: Command) -> Option<&'static str> {
+    let lookup = match command {
+        Mode(self::Mode::Source) => ToggleSource,
+        Mode(self::Mode::Reading) => ToggleReading,
+        Mode(self::Mode::LogAnalysis) => ToggleLogAnalysis,
+        other => other,
+    };
+    KEYS.iter()
+        .chain(EDITOR_KEYS.iter())
+        .find(|(_, own)| *own == lookup)
+        .map(|(key, _)| *key)
+}
+
+/// All shortcut rows shown in Preferences -> Shortcuts, derived from the real bindings.
+pub fn shortcuts() -> Vec<(Command, &'static str)> {
+    let mut rows = Vec::new();
+    for (key, cmd) in EDITOR_KEYS.iter().chain(KEYS.iter()) {
+        if !rows.iter().any(|(existing, _)| existing == cmd) {
+            rows.push((*cmd, *key));
+        }
+    }
+    rows
+}
+
+/// Actionable commands listed in the Command Palette.
+pub fn palette_commands() -> Vec<Command> {
+    use self::Wrap as W;
+    vec![
+        NewTab,
+        Open,
+        Save,
+        SaveAs,
+        ExportPdf,
+        Print,
+        CloseTab,
+        Preferences,
+        Find,
+        Replace,
+        GoToLine,
+        SearchOpenDocuments,
+        ToggleBookmark,
+        Bookmarks,
+        GoBack,
+        GoForward,
+        Mode(self::Mode::Reading),
+        Mode(self::Mode::Editing),
+        Mode(self::Mode::Source),
+        Mode(self::Mode::LogAnalysis),
+        Outline,
+        Panel,
+        LineGuides,
+        LineNumbers,
+        WrapLines,
+        Layout(self::Layout::Document),
+        Layout(self::Layout::Wide),
+        Layout(self::Layout::Technical),
+        Layout(self::Layout::Focus),
+        FocusReading,
+        FullScreen,
+        FollowSystem,
+        CopyAll,
+        SelectAll,
+        Duplicate,
+        Undo,
+        Redo,
+        Turn(TurnKind::H1),
+        Turn(TurnKind::H2),
+        Turn(TurnKind::H3),
+        Turn(TurnKind::Bullet),
+        Turn(TurnKind::Numbered),
+        Turn(TurnKind::Todo),
+        Turn(TurnKind::Quote),
+        Turn(TurnKind::Code),
+        Turn(TurnKind::Math),
+        Wrap(W::Bold),
+        Wrap(W::Italic),
+        Wrap(W::Underline),
+        Wrap(W::Strike),
+        Wrap(W::Highlight),
+        Wrap(W::Code),
+        Link,
+        Image,
+        Table,
+        Rule,
+        ClearFormat,
+        Welcome,
+        Demo,
+        About,
+        Quit,
+    ]
+}
+
 /// The menus as they are now. `folded` puts all of them inside one, for narrow windows.
 pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
     let settings = &workspace.settings;
@@ -323,11 +441,16 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
         let enabled = match command {
             _ if command.formats() => mode == Some(self::Mode::Editing),
             Save | SaveAs | ExportPdf | Print | CloseTab | Copy | CopyAll | SelectAll | Find
-            | FindNext | FindPrevious | GoToLine | FocusReading => tab.is_some(),
+            | FindNext | FindPrevious | GoToLine | ToggleBookmark | FocusReading => tab.is_some(),
             Undo | Redo | Cut | Paste | Replace | LineEnding { .. } => {
-                tab.is_some() && mode != Some(self::Mode::Reading)
+                tab.is_some()
+                    && !matches!(mode, Some(self::Mode::Reading | self::Mode::LogAnalysis))
             }
             Mode(self::Mode::Editing) => markdown,
+            Mode(self::Mode::LogAnalysis) | ToggleLogAnalysis => tab.is_some(),
+            GoBack => !workspace.nav_back.is_empty(),
+            GoForward => !workspace.nav_forward.is_empty(),
+            SearchOpenDocuments => !workspace.tabs.is_empty(),
             Mode(_) => tab.is_some(),
             _ => true,
         };
@@ -405,6 +528,9 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             item(Print),
             line(),
             item(CloseTab),
+            line(),
+            item(Preferences),
+            line(),
             item(Quit),
         ]),
         Menu::new(t("menu.edit.edit")).items([
@@ -423,6 +549,12 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             item(FindPrevious),
             item(Replace),
             item(GoToLine),
+            item(SearchOpenDocuments),
+            line(),
+            item(ToggleBookmark),
+            item(Bookmarks),
+            item(GoBack),
+            item(GoForward),
             line(),
             group(
                 "menu.edit.lineEnding",
@@ -430,9 +562,12 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
             ),
         ]),
         Menu::new(t("menu.view.view")).items([
+            item(Palette),
+            line(),
             item(Mode(self::Mode::Reading)),
             item(Mode(self::Mode::Editing)),
             item(Mode(self::Mode::Source)),
+            item(Mode(self::Mode::LogAnalysis)),
             line(),
             item(Outline),
             item(Panel),

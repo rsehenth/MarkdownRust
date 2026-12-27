@@ -380,6 +380,67 @@ enum EditKind {
     Other,
 }
 
+/// Compact undo/redo history saved across mode switches without copying the document.
+pub struct History {
+    undo_stack: std::collections::VecDeque<Step>,
+    redo_stack: Vec<Step>,
+    last_edit: EditKind,
+}
+
+impl History {
+    pub fn is_empty(&self) -> bool {
+        self.undo_stack.is_empty() && self.redo_stack.is_empty()
+    }
+
+    /// Records an edit made outside the visual editor (e.g. in Source mode) as one delta step.
+    pub fn push_external_change(&mut self, old_text: &str, new_text: &str, caret: usize) {
+        if old_text == new_text {
+            return;
+        }
+        let prefix = old_text
+            .bytes()
+            .zip(new_text.bytes())
+            .take_while(|(a, b)| a == b)
+            .count();
+        let prefix = old_text.floor_char_boundary(prefix.min(new_text.len()));
+        let old_rem = &old_text[prefix..];
+        let new_rem = &new_text[prefix..];
+        let suffix = old_rem
+            .bytes()
+            .rev()
+            .zip(new_rem.bytes().rev())
+            .take_while(|(a, b)| a == b)
+            .count();
+        let max_suffix = old_rem.len().min(new_rem.len());
+        let suffix = suffix.min(max_suffix);
+        let old_end = old_text.ceil_char_boundary(old_text.len() - suffix);
+        let new_end = new_text.ceil_char_boundary(new_text.len() - suffix);
+        let (old_end, new_end) = if old_end < prefix || new_end < prefix {
+            (old_text.len(), new_text.len())
+        } else {
+            (old_end, new_end)
+        };
+        let old_slice = &old_text[prefix..old_end];
+        let new_slice = &new_text[prefix..new_end];
+        self.undo_stack.push_back(Step {
+            changes: vec![Change {
+                start: prefix,
+                old: old_slice.to_owned(),
+                new: new_slice.to_owned(),
+            }],
+            caret: old_text.floor_char_boundary(caret.min(old_text.len())),
+        });
+        self.redo_stack.clear();
+        self.last_edit = EditKind::Other;
+        let mut bytes: usize = self.undo_stack.iter().map(Step::bytes).sum();
+        while self.undo_stack.len() > 1
+            && (self.undo_stack.len() > UNDO_LIMIT || bytes > UNDO_BYTES)
+        {
+            bytes -= self.undo_stack.pop_front().map_or(0, |step| step.bytes());
+        }
+    }
+}
+
 /// A flagged span (e.g. a misspelling) to underline. The host (e.g. a spell
 /// checker) computes these and feeds them in via [`EditorState::set_diagnostics`].
 /// Replacement suggestions are fetched lazily when the user right-clicks the
@@ -3650,7 +3711,9 @@ impl EditorState {
                 .collect(),
         };
         self.content_gen += 1;
-        let caret = step.caret.min(self.content.len());
+        let caret = self
+            .content
+            .floor_char_boundary(step.caret.min(self.content.len()));
         self.selected_range = caret..caret;
         self.selection_reversed = false;
         self.marked_range = None;
@@ -4843,6 +4906,22 @@ impl EditorState {
             _ => Formats::default(),
         };
         (kind, formats)
+    }
+
+    /// Moves the undo/redo history out so it survives switching to Source mode and back.
+    pub fn take_history(&mut self) -> History {
+        History {
+            undo_stack: std::mem::take(&mut self.undo_stack),
+            redo_stack: std::mem::take(&mut self.redo_stack),
+            last_edit: std::mem::replace(&mut self.last_edit, EditKind::Other),
+        }
+    }
+
+    /// Restores a history previously returned by [`Self::take_history`].
+    pub fn restore_history(&mut self, history: History) {
+        self.undo_stack = history.undo_stack;
+        self.redo_stack = history.redo_stack;
+        self.last_edit = history.last_edit;
     }
 
     /// Reading: the text can be selected and copied, links open, and nothing can change it.
@@ -9011,6 +9090,26 @@ mod tests {
             find_in_source("abc", ""),
             Vec::<std::ops::Range<usize>>::new()
         );
+    }
+
+    #[test]
+    fn external_history_change_preserves_unicode_boundaries() {
+        let mut h = super::History {
+            undo_stack: Default::default(),
+            redo_stack: Vec::new(),
+            last_edit: super::EditKind::Other,
+        };
+        let old = "Cafe\u{0301} — ação";
+        let new = "Cafe\u{0301} — reação";
+        h.push_external_change(old, new, old.len());
+        assert_eq!(h.undo_stack.len(), 1);
+        let step = &h.undo_stack[0];
+        let c = &step.changes[0];
+        assert_eq!(&old[c.start..c.start + c.old.len()], c.old);
+        assert_eq!(&new[c.start..c.start + c.new.len()], c.new);
+        let mut rebuilt = new.to_owned();
+        rebuilt.replace_range(c.start..c.start + c.new.len(), &c.old);
+        assert_eq!(rebuilt, old);
     }
 
     use super::{display_col_in, set_image_width, word_boundary_input};

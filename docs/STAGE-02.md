@@ -81,7 +81,7 @@ So the permanent overhead over stage 1 is ~2–5 MiB; the larger spike right aft
 - Changing between the page and Source forgets the undo steps from before the change.
 - In Source, "ignore case" covers only A to Z. There is no whole word or regular expression.
 - PowerShell and Visual Basic code has no colors.
-- Links and quotes keep the official colors. In 19 of the 33 document themes one of them has less than 4.5:1, as in 1.3.0.
+- Links and quotes keep the official colors. In 19 of the 33 document themes one of them has less than 4.5:1, as in 1.3.0 (9 for `link`, 16 for `quote`, 19 combined; separately, `ui.muted` on `ui.sidebar` was below 4.5:1 in 8 themes and `ui.accent` on `ui.background` in 12). Resolved in stage 3.
 - **Not checked:** the interface with Narrator or NVDA in this stage (the page was, in stage 1), a scale other than 100%, several monitors, a real printer, a second window open for long.
 
 ## Manual test

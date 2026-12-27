@@ -25,6 +25,15 @@ const SCENES = {
   menu: { files: [guide('en.md')], settings: light },
   format: { files: [guide('en.md')], settings: light, keys: 'down down ctrl-shift-right' },
   wide: { files: [guide('demo-en.md')], settings: { ...light, layout: 'Technical', document_theme: 'nord' } },
+  logs: { files: [fixture('sample.log')], settings: { ...dark, outline: false } },
+  'logs-light': { files: [fixture('sample.log')], settings: { ...light, outline: false } },
+  'logs-narrow': { files: [fixture('sample.log')], settings: { ...dark, outline: false }, size: [680, 720] },
+  'logs-pt': { files: [fixture('sample.log')], settings: { ...light, language: 'pt', outline: false } },
+  palette: { files: typical, settings: dark, keys: 'ctrl-shift-p type:log' },
+  prefs: { files: typical, settings: light, keys: 'ctrl-,' },
+  'prefs-dark': { files: typical, settings: dark, keys: 'ctrl-,' },
+  searchopen: { files: typical, settings: light, keys: 'ctrl-shift-f type:Markdown' },
+  bookmarks: { files: typical, settings: light, keys: 'ctrl-alt-b ctrl-shift-b' },
 }
 
 // Places are pixels of a 1280 by 840 window at 100 %.

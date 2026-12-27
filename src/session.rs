@@ -19,9 +19,10 @@ pub enum Mode {
     #[default]
     Editing,
     Source,
+    LogAnalysis,
 }
 
-/// Where the person was in a document, as places in its text.
+/// Where the person was in a document, as places in its text plus content anchors.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Place {
@@ -30,6 +31,21 @@ pub struct Place {
     pub caret: usize,
     /// The first text on the screen.
     pub top: usize,
+    /// Nearest heading text above `top`, for resilient restoration after external edits.
+    pub heading: Option<String>,
+    /// Short text snippet starting near `top`, used to re-anchor if bytes shifted.
+    pub anchor: Option<String>,
+}
+
+/// A saved location in a document.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Bookmark {
+    pub path: PathBuf,
+    /// 1-based line number at the time the bookmark was created.
+    pub line: usize,
+    /// Byte offset inside the document.
+    pub offset: usize,
+    pub label: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -42,9 +58,11 @@ pub struct Session {
     pub active: usize,
     /// Most recent first. Holds the open documents and the last closed ones.
     pub places: Vec<Place>,
+    pub bookmarks: Vec<Bookmark>,
 }
 
 const PLACES: usize = 100;
+const BOOKMARKS: usize = 200;
 
 impl Session {
     pub fn keep_place(&mut self, place: Place) {
@@ -56,6 +74,53 @@ impl Session {
     pub fn place(&self, path: &Path) -> Option<&Place> {
         self.places.iter().find(|place| place.path == path)
     }
+
+    pub fn toggle_bookmark(&mut self, bookmark: Bookmark) -> bool {
+        if let Some(pos) = self
+            .bookmarks
+            .iter()
+            .position(|b| b.path == bookmark.path && b.line == bookmark.line)
+        {
+            self.bookmarks.remove(pos);
+            false
+        } else {
+            self.bookmarks.insert(0, bookmark);
+            self.bookmarks.truncate(BOOKMARKS);
+            true
+        }
+    }
+
+    pub fn remove_bookmark(&mut self, index: usize) {
+        if index < self.bookmarks.len() {
+            self.bookmarks.remove(index);
+        }
+    }
+}
+
+/// Resolves a saved reading position inside `text`, preferring an exact anchor match
+/// near the old offset if the document changed externally.
+pub fn resolve_place_offset(text: &str, place: &Place) -> usize {
+    let clamped = text.floor_char_boundary(place.top.min(text.len()));
+    if let Some(anchor) = place.anchor.as_deref().filter(|s| s.len() >= 6) {
+        if text[clamped..].starts_with(anchor) {
+            return clamped;
+        }
+        // Pick the occurrence closest to the old offset.
+        if let Some((best, _)) = text
+            .match_indices(anchor)
+            .min_by_key(|(at, _)| at.abs_diff(clamped))
+        {
+            return best;
+        }
+    }
+    if let Some(heading) = place.heading.as_deref().filter(|s| !s.is_empty())
+        && let Some((at, _)) = text
+            .match_indices(heading)
+            .min_by_key(|(at, _)| at.abs_diff(clamped))
+    {
+        return at;
+    }
+    clamped
 }
 
 /// Unsaved text and the file it belongs to.
@@ -234,5 +299,31 @@ mod tests {
         assert_eq!(third.session().active, 3);
         drop(third);
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn smart_place_resolution_and_bookmarks() {
+        let text = "# Intro\n\nFirst paragraph here.\n\n# Details\n\nUnique anchor sentence.\n";
+        let place = Place {
+            path: "doc.md".into(),
+            mode: Mode::Editing,
+            caret: 0,
+            top: 0,
+            heading: Some("Details".into()),
+            anchor: Some("Unique anchor sentence.".into()),
+        };
+        assert_eq!(resolve_place_offset(text, &place), text.find("Unique anchor sentence.").unwrap());
+
+        let mut session = Session::default();
+        let bm = Bookmark {
+            path: "doc.md".into(),
+            line: 5,
+            offset: 32,
+            label: "# Details".into(),
+        };
+        assert!(session.toggle_bookmark(bm.clone()));
+        assert_eq!(session.bookmarks.len(), 1);
+        assert!(!session.toggle_bookmark(bm));
+        assert!(session.bookmarks.is_empty());
     }
 }

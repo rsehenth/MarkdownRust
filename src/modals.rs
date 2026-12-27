@@ -1,0 +1,1102 @@
+//! Native overlays: Command Palette, Search in Open Documents, Bookmarks, and Preferences.
+use crate::chrome::{icon, icon_button, theme_menu};
+use crate::commands::{self, Command, Run};
+use crate::document::Document;
+use crate::find::{SearchOptions, compile_matcher, find_ranges};
+use crate::i18n::{self, t, tf};
+use crate::session::Bookmark;
+use crate::settings::{LAYOUTS, presets};
+use crate::workspace::Workspace;
+use gpui::{
+    AnyElement, AppContext, Context, Entity, Focusable, FontWeight, InteractiveElement,
+    IntoElement, MouseButton, ParentElement, Role, SharedString, StatefulInteractiveElement,
+    Styled, Subscription, Window, div, prelude::FluentBuilder, px,
+};
+use gpui_component::button::Button;
+use gpui_component::input::{Input, InputEvent, InputState};
+use gpui_component::menu::{DropdownMenu, PopupMenuItem};
+use gpui_component::switch::Switch;
+use gpui_component::{ActiveTheme, Disableable, Selectable, Sizable, h_flex, v_flex};
+use std::path::PathBuf;
+
+pub enum Modal {
+    Palette(PaletteState),
+    OpenSearch(OpenSearchState),
+    Bookmarks,
+    Preferences(PrefsTab),
+}
+
+pub struct PaletteState {
+    pub query: Entity<InputState>,
+    pub selected: usize,
+    _sub: Subscription,
+}
+
+pub struct OpenHit {
+    pub tab_index: usize,
+    pub path: Option<PathBuf>,
+    pub doc_name: String,
+    pub line: usize,
+    pub offset: usize,
+    pub preview: String,
+}
+
+pub struct OpenSearchState {
+    pub query: Entity<InputState>,
+    pub options: SearchOptions,
+    pub hits: Vec<OpenHit>,
+    pub error: Option<String>,
+    _sub: Subscription,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PrefsTab {
+    #[default]
+    General,
+    Editor,
+    Theme,
+    Logs,
+    Safety,
+    Shortcuts,
+}
+
+fn line_preview(text: &str, offset: usize) -> (usize, String) {
+    let safe = text.floor_char_boundary(offset.min(text.len()));
+    let line_start = text[..safe].rfind('\n').map_or(0, |at| at + 1);
+    let line_end = text[safe..].find('\n').map_or(text.len(), |at| safe + at);
+    let line_no = text[..line_start].matches('\n').count() + 1;
+    let snippet = text[line_start..line_end].trim();
+    let preview: String = snippet.chars().take(120).collect();
+    (line_no, preview)
+}
+
+impl Workspace {
+    pub fn close_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.modal.take().is_some() {
+            self.focus_editor(window, cx);
+            cx.notify();
+        }
+    }
+
+    pub fn open_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let query = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(t("app.palette.placeholder"))
+        });
+        let sub = cx.subscribe_in(&query, window, |this, _, event, window, cx| match event {
+            InputEvent::Change => {
+                if let Some(Modal::Palette(state)) = &mut this.modal {
+                    state.selected = 0;
+                }
+                cx.notify();
+            }
+            InputEvent::PressEnter { .. } => this.run_palette_selected(window, cx),
+            _ => {}
+        });
+        query.update(cx, |input, cx| input.focus(window, cx));
+        self.modal = Some(Modal::Palette(PaletteState {
+            query,
+            selected: 0,
+            _sub: sub,
+        }));
+        cx.notify();
+    }
+
+    fn filtered_palette(&self, query: &str) -> Vec<Command> {
+        let needle = query.trim().to_lowercase();
+        commands::palette_commands()
+            .into_iter()
+            .filter(|cmd| {
+                if needle.is_empty() {
+                    return true;
+                }
+                cmd.label().to_lowercase().contains(&needle)
+            })
+            .collect()
+    }
+
+    pub fn step_palette(&mut self, delta: isize, cx: &mut Context<Self>) {
+        let Some(Modal::Palette(state)) = &self.modal else {
+            return;
+        };
+        let query = state.query.read(cx).value().to_string();
+        let count = self.filtered_palette(&query).len();
+        if count == 0 {
+            return;
+        }
+        if let Some(Modal::Palette(state)) = &mut self.modal {
+            state.selected =
+                (state.selected as isize + delta).rem_euclid(count as isize) as usize;
+        }
+        cx.notify();
+    }
+
+    pub fn run_palette_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let chosen = match &self.modal {
+            Some(Modal::Palette(state)) => {
+                let query = state.query.read(cx).value().to_string();
+                self.filtered_palette(&query).get(state.selected).copied()
+            }
+            _ => None,
+        };
+        self.modal = None;
+        if let Some(cmd) = chosen {
+            self.run(&Run(cmd), window, cx);
+        }
+        cx.notify();
+    }
+
+    pub fn open_search_in_docs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let query = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(t("navigation.searchOpenPlaceholder"))
+        });
+        let sub = cx.subscribe_in(&query, window, |this, _, event, _, cx| {
+            if let InputEvent::Change = event {
+                this.recompute_open_search(cx);
+            }
+        });
+        query.update(cx, |input, cx| input.focus(window, cx));
+        self.modal = Some(Modal::OpenSearch(OpenSearchState {
+            query,
+            options: SearchOptions::default(),
+            hits: Vec::new(),
+            error: None,
+            _sub: sub,
+        }));
+        cx.notify();
+    }
+
+    pub fn recompute_open_search(&mut self, cx: &mut Context<Self>) {
+        let (query, opts) = match &self.modal {
+            Some(Modal::OpenSearch(state)) => (state.query.read(cx).value().to_string(), state.options),
+            _ => return,
+        };
+        let matcher = match compile_matcher(&query, opts) {
+            Ok(Some(m)) => m,
+            Ok(None) => {
+                if let Some(Modal::OpenSearch(state)) = &mut self.modal {
+                    state.hits.clear();
+                    state.error = None;
+                }
+                return cx.notify();
+            }
+            Err(err) => {
+                if let Some(Modal::OpenSearch(state)) = &mut self.modal {
+                    state.hits.clear();
+                    state.error = Some(err);
+                }
+                return cx.notify();
+            }
+        };
+        const MAX_HITS: usize = 300;
+        let mut hits = Vec::new();
+        for (idx, tab) in self.tabs.iter().enumerate() {
+            if hits.len() >= MAX_HITS {
+                break;
+            }
+            let text = match &tab.body {
+                crate::workspace::Body::Waiting => {
+                    let Some(path) = &tab.document.path else {
+                        continue;
+                    };
+                    Document::open(path).map(|(_, t)| t).unwrap_or_default()
+                }
+                _ => tab.text(cx),
+            };
+            let name = tab.document.name();
+            for range in find_ranges(&text, &matcher) {
+                let (line, preview) = line_preview(&text, range.start);
+                hits.push(OpenHit {
+                    tab_index: idx,
+                    path: tab.document.path.clone(),
+                    doc_name: name.clone(),
+                    line,
+                    offset: range.start,
+                    preview,
+                });
+                if hits.len() >= MAX_HITS {
+                    break;
+                }
+            }
+        }
+        if let Some(Modal::OpenSearch(state)) = &mut self.modal {
+            state.hits = hits;
+            state.error = None;
+        }
+        cx.notify();
+    }
+
+    pub fn open_bookmarks(&mut self, cx: &mut Context<Self>) {
+        self.modal = Some(Modal::Bookmarks);
+        cx.notify();
+    }
+
+    pub fn toggle_bookmark(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.tab() else {
+            return;
+        };
+        let Some(path) = tab.document.path.clone() else {
+            self.message = t("app.bookmarks.saveFirst");
+            return cx.notify();
+        };
+        let text = tab.text(cx);
+        let offset = tab.caret(cx);
+        let (line, preview) = line_preview(&text, offset);
+        let label = if preview.is_empty() {
+            format!("{} : {line}", tab.document.name())
+        } else {
+            preview
+        };
+        let added = self.session.toggle_bookmark(Bookmark {
+            path,
+            line,
+            offset,
+            label,
+        });
+        self.message = if added {
+            tf("app.bookmarks.added", &[("line", &line.to_string())])
+        } else {
+            tf("app.bookmarks.removed", &[("line", &line.to_string())])
+        };
+        self.save_session(window, cx);
+        cx.notify();
+    }
+
+    pub fn open_preferences(&mut self, tab: PrefsTab, cx: &mut Context<Self>) {
+        self.modal = Some(Modal::Preferences(tab));
+        cx.notify();
+    }
+
+    pub fn modal_has_focus(&self, window: &Window, cx: &gpui::App) -> bool {
+        match &self.modal {
+            Some(Modal::Palette(state)) => state.query.focus_handle(cx).is_focused(window),
+            Some(Modal::OpenSearch(state)) => state.query.focus_handle(cx).is_focused(window),
+            _ => false,
+        }
+    }
+
+    pub fn render_modal(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let modal = self.modal.as_ref()?;
+        let colors = cx.theme().colors;
+        let card = match modal {
+            Modal::Palette(state) => self.render_palette(state, cx),
+            Modal::OpenSearch(state) => self.render_open_search(state, cx),
+            Modal::Bookmarks => self.render_bookmarks(cx),
+            Modal::Preferences(tab) => self.render_preferences(*tab, cx),
+        };
+        let backdrop = div()
+            .id("modal-backdrop")
+            .absolute()
+            .inset_0()
+            .flex()
+            .items_start()
+            .justify_center()
+            .pt(px(56.))
+            .px_4()
+            .bg(gpui::black().opacity(0.35))
+            .occlude()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| this.close_modal(window, cx)),
+            )
+            .child(
+                div()
+                    .id("modal-card")
+                    .role(Role::Dialog)
+                    .w_full()
+                    .max_w(match modal {
+                        Modal::Preferences(_) => px(820.),
+                        _ => px(620.),
+                    })
+                    .max_h(px(620.))
+                    .bg(colors.popover)
+                    .text_color(colors.popover_foreground)
+                    .border_1()
+                    .border_color(colors.border)
+                    .rounded_lg()
+                    .shadow_xl()
+                    .overflow_hidden()
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .child(card),
+            );
+        Some(backdrop.into_any_element())
+    }
+
+    fn render_palette(&self, state: &PaletteState, cx: &mut Context<Self>) -> AnyElement {
+        let colors = cx.theme().colors;
+        let query = state.query.read(cx).value().to_string();
+        let items = self.filtered_palette(&query);
+        let selected = state.selected.min(items.len().saturating_sub(1));
+        let rows = items.iter().enumerate().map(|(idx, cmd)| {
+            let cmd = *cmd;
+            let on = idx == selected;
+            let shortcut = commands::shortcut_of(cmd).unwrap_or("");
+            h_flex()
+                .id(("palette-item", idx))
+                .w_full()
+                .h(px(34.))
+                .px_3()
+                .gap_2()
+                .rounded_md()
+                .cursor_pointer()
+                .text_sm()
+                .when(on, |r| r.bg(colors.primary.opacity(0.18)))
+                .hover(|r| r.bg(colors.accent))
+                .child(div().flex_1().min_w_0().truncate().child(cmd.label()))
+                .when(!shortcut.is_empty(), |r| {
+                    r.child(
+                        div()
+                            .px_1p5()
+                            .py_0p5()
+                            .rounded_sm()
+                            .bg(colors.muted)
+                            .text_xs()
+                            .text_color(colors.muted_foreground)
+                            .child(shortcut.to_uppercase()),
+                    )
+                })
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.modal = None;
+                    this.run(&Run(cmd), window, cx);
+                    cx.notify();
+                }))
+        });
+        v_flex()
+            .p_3()
+            .gap_2()
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(icon("terminal").small().text_color(colors.primary))
+                    .child(
+                        div()
+                            .flex_1()
+                            .child(Input::new(&state.query).small().aria_label(t("app.palette.title"))),
+                    )
+                    .child(
+                        icon_button("palette-close", "x", t("dialog.close"))
+                            .on_click(cx.listener(|this, _, window, cx| this.close_modal(window, cx))),
+                    ),
+            )
+            .child(if items.is_empty() {
+                div()
+                    .px_3()
+                    .py_4()
+                    .text_sm()
+                    .text_color(colors.muted_foreground)
+                    .child(t("commandPalette.noResults"))
+                    .into_any_element()
+            } else {
+                v_flex()
+                    .id("palette-list")
+                    .max_h(px(380.))
+                    .overflow_y_scroll()
+                    .children(rows)
+                    .into_any_element()
+            })
+            .into_any_element()
+    }
+
+    fn render_open_search(&self, state: &OpenSearchState, cx: &mut Context<Self>) -> AnyElement {
+        let colors = cx.theme().colors;
+        let opts = state.options;
+        let toggle = |id: &'static str, icon_name: &'static str, label: &'static str, on: bool, flip: fn(&mut SearchOptions)| {
+            icon_button(id, icon_name, t(label))
+                .toggled(on)
+                .selected(on)
+                .when(on, |b| b.text_color(colors.primary))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(Modal::OpenSearch(st)) = &mut this.modal {
+                        flip(&mut st.options);
+                    }
+                    this.recompute_open_search(cx);
+                }))
+        };
+        let count_text = if let Some(err) = &state.error {
+            SharedString::from(err.clone())
+        } else {
+            tf(
+                "app.searchOpen.count",
+                &[("count", &state.hits.len().to_string())],
+            )
+        };
+        let rows = state.hits.iter().enumerate().map(|(idx, hit)| {
+            let (tab_index, offset, path) = (hit.tab_index, hit.offset, hit.path.clone());
+            v_flex()
+                .id(("open-hit", idx))
+                .w_full()
+                .px_3()
+                .py_1p5()
+                .gap_0p5()
+                .rounded_md()
+                .cursor_pointer()
+                .hover(|r| r.bg(colors.accent))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .text_xs()
+                        .child(
+                            div()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(colors.primary)
+                                .child(hit.doc_name.clone()),
+                        )
+                        .child(
+                            div()
+                                .text_color(colors.muted_foreground)
+                                .child(format!(":{}", hit.line)),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .font_family(crate::theme::CODE_FONT)
+                        .truncate()
+                        .child(hit.preview.clone()),
+                )
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.record_nav(cx);
+                    this.modal = None;
+                    if let Some(p) = &path {
+                        this.open_path(p, window, cx);
+                    } else if tab_index < this.tabs.len() {
+                        this.activate(tab_index, window, cx);
+                    }
+                    this.go_to(offset, true, window, cx);
+                    this.focus_editor(window, cx);
+                }))
+        });
+        v_flex()
+            .p_3()
+            .gap_2()
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(t("navigation.searchOpenDocuments")),
+                    )
+                    .child(div().flex_1())
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(if state.error.is_some() {
+                                colors.danger
+                            } else {
+                                colors.muted_foreground
+                            })
+                            .child(count_text),
+                    )
+                    .child(
+                        icon_button("open-search-close", "x", t("dialog.close"))
+                            .on_click(cx.listener(|this, _, window, cx| this.close_modal(window, cx))),
+                    ),
+            )
+            .child(
+                h_flex()
+                    .gap_1()
+                    .child(
+                        div()
+                            .flex_1()
+                            .child(
+                                Input::new(&state.query)
+                                    .small()
+                                    .aria_label(t("navigation.searchOpenPlaceholder")),
+                            ),
+                    )
+                    .child(toggle("os-case", "case-sensitive", "search.caseSensitive", opts.match_case, |o| o.match_case = !o.match_case))
+                    .child(toggle("os-word", "whole-word", "search.wholeWord", opts.whole_word, |o| o.whole_word = !o.whole_word))
+                    .child(toggle("os-regex", "regex", "search.useRegex", opts.use_regex, |o| o.use_regex = !o.use_regex)),
+            )
+            .child(if state.hits.is_empty() {
+                div()
+                    .px_3()
+                    .py_4()
+                    .text_sm()
+                    .text_color(colors.muted_foreground)
+                    .child(t("app.find.none"))
+                    .into_any_element()
+            } else {
+                v_flex()
+                    .id("open-search-list")
+                    .max_h(px(380.))
+                    .overflow_y_scroll()
+                    .children(rows)
+                    .into_any_element()
+            })
+            .into_any_element()
+    }
+
+    fn render_bookmarks(&self, cx: &mut Context<Self>) -> AnyElement {
+        let colors = cx.theme().colors;
+        let rows = self.session.bookmarks.iter().enumerate().map(|(idx, bm)| {
+            let name = bm
+                .path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            let path = bm.path.clone();
+            let offset = bm.offset;
+            h_flex()
+                .id(("bm-row", idx))
+                .w_full()
+                .px_3()
+                .py_1p5()
+                .gap_2()
+                .rounded_md()
+                .cursor_pointer()
+                .hover(|r| r.bg(colors.accent))
+                .child(icon("bookmark").small().text_color(colors.primary))
+                .child(
+                    v_flex()
+                        .flex_1()
+                        .min_w_0()
+                        .child(
+                            h_flex()
+                                .gap_1p5()
+                                .text_xs()
+                                .child(div().font_weight(FontWeight::SEMIBOLD).child(name))
+                                .child(
+                                    div()
+                                        .text_color(colors.muted_foreground)
+                                        .child(format!(":{}", bm.line)),
+                                ),
+                        )
+                        .child(div().text_xs().truncate().child(bm.label.clone())),
+                )
+                .child(
+                    icon_button(("bm-del", idx), "trash", t("navigation.removeBookmark")).on_click(
+                        cx.listener(move |this, _, window, cx| {
+                            cx.stop_propagation();
+                            this.session.remove_bookmark(idx);
+                            this.save_session(window, cx);
+                            cx.notify();
+                        }),
+                    ),
+                )
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.record_nav(cx);
+                    this.modal = None;
+                    this.open_path(&path, window, cx);
+                    this.go_to(offset, true, window, cx);
+                    this.focus_editor(window, cx);
+                }))
+        });
+        let has_doc = self.tab().is_some_and(|tab| tab.document.path.is_some());
+        v_flex()
+            .p_3()
+            .gap_2()
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(icon("bookmark").small().text_color(colors.primary))
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_sm()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(t("navigation.bookmarks")),
+                    )
+                    .child(
+                        Button::new("bm-add")
+                            .outline()
+                            .xsmall()
+                            .disabled(!has_doc)
+                            .label(t("navigation.addBookmark"))
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.toggle_bookmark(window, cx)
+                            })),
+                    )
+                    .child(
+                        icon_button("bm-close", "x", t("dialog.close"))
+                            .on_click(cx.listener(|this, _, window, cx| this.close_modal(window, cx))),
+                    ),
+            )
+            .child(if self.session.bookmarks.is_empty() {
+                div()
+                    .px_3()
+                    .py_4()
+                    .text_sm()
+                    .text_color(colors.muted_foreground)
+                    .child(t("navigation.noBookmarks"))
+                    .into_any_element()
+            } else {
+                v_flex()
+                    .id("bm-list")
+                    .max_h(px(380.))
+                    .overflow_y_scroll()
+                    .children(rows)
+                    .into_any_element()
+            })
+            .into_any_element()
+    }
+
+    fn render_preferences(&self, active_tab: PrefsTab, cx: &mut Context<Self>) -> AnyElement {
+        let colors = cx.theme().colors;
+        let cats: [(PrefsTab, &str, &str); 6] = [
+            (PrefsTab::General, "settings", "preferences.categories.general"),
+            (PrefsTab::Editor, "type", "preferences.categories.editor"),
+            (PrefsTab::Theme, "palette", "preferences.categories.appearance"),
+            (PrefsTab::Logs, "scroll-text", "logAnalysis.title"),
+            (PrefsTab::Safety, "save", "app.prefs.safety"),
+            (PrefsTab::Shortcuts, "keyboard", "preferences.categories.keybindings"),
+        ];
+        let nav = v_flex()
+            .w(px(196.))
+            .h_full()
+            .flex_shrink_0()
+            .p_2()
+            .gap_0p5()
+            .bg(colors.sidebar)
+            .border_r_1()
+            .border_color(colors.border)
+            .children(cats.into_iter().map(|(tab, icon_name, label)| {
+                let on = tab == active_tab;
+                h_flex()
+                    .id(("pref-cat", tab as usize))
+                    .w_full()
+                    .h(px(32.))
+                    .px_2p5()
+                    .gap_2()
+                    .rounded_md()
+                    .cursor_pointer()
+                    .text_sm()
+                    .when(on, |r| {
+                        r.bg(colors.primary.opacity(0.18))
+                            .font_weight(FontWeight::SEMIBOLD)
+                    })
+                    .hover(|r| r.bg(colors.accent))
+                    .child(icon(icon_name).small())
+                    .child(div().truncate().child(t(label)))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.modal = Some(Modal::Preferences(tab));
+                        cx.notify();
+                    }))
+            }));
+        let content = self.render_prefs_body(active_tab, cx);
+        v_flex()
+            .h(px(520.))
+            .child(
+                h_flex()
+                    .h(px(44.))
+                    .flex_shrink_0()
+                    .px_4()
+                    .border_b_1()
+                    .border_color(colors.border)
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_sm()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(t("preferences.title")),
+                    )
+                    .child(
+                        icon_button("prefs-close", "x", t("dialog.close"))
+                            .on_click(cx.listener(|this, _, window, cx| this.close_modal(window, cx))),
+                    ),
+            )
+            .child(
+                h_flex()
+                    .flex_1()
+                    .min_h_0()
+                    .items_stretch()
+                    .child(nav)
+                    .child(
+                        div()
+                            .id("prefs-body")
+                            .flex_1()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .p_4()
+                            .child(content),
+                    ),
+            )
+            .into_any_element()
+    }
+
+    fn render_prefs_body(&self, tab: PrefsTab, cx: &mut Context<Self>) -> AnyElement {
+        let colors = cx.theme().colors;
+        let settings = &self.settings;
+        let row = |label: SharedString, desc: Option<SharedString>, control: AnyElement| {
+            h_flex()
+                .w_full()
+                .py_2()
+                .gap_4()
+                .items_center()
+                .border_b_1()
+                .border_color(colors.border.opacity(0.6))
+                .child(
+                    v_flex()
+                        .flex_1()
+                        .min_w_0()
+                        .gap_0p5()
+                        .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(label))
+                        .children(desc.map(|d| {
+                            div()
+                                .text_xs()
+                                .text_color(colors.muted_foreground)
+                                .child(d)
+                        })),
+                )
+                .child(control)
+        };
+        let section_title = |title: SharedString| {
+            div()
+                .pb_2()
+                .text_base()
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title)
+        };
+        match tab {
+            PrefsTab::General => {
+                let current_lang = settings
+                    .language
+                    .as_deref()
+                    .and_then(|code| i18n::LANGUAGES.iter().find(|(_, c, _)| *c == code))
+                    .map(|(_, _, name)| SharedString::from(*name))
+                    .unwrap_or_else(|| t("app.view.systemLanguage"));
+                let selected_lang = settings.language.clone();
+                let lang_btn = Button::new("pref-lang")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(current_lang)
+                    .dropdown_menu(move |menu, _, _| {
+                        let mut m = menu.menu_with_check(
+                            t("app.view.systemLanguage"),
+                            selected_lang.is_none(),
+                            Box::new(Run(Command::Language(None))),
+                        );
+                        for (idx, (_, code, name)) in i18n::LANGUAGES.iter().enumerate() {
+                            m = m.menu_with_check(
+                                *name,
+                                selected_lang.as_deref() == Some(*code),
+                                Box::new(Run(Command::Language(Some(idx)))),
+                            );
+                        }
+                        m
+                    });
+                let clear_recent = Button::new("pref-clear-recent")
+                    .outline()
+                    .small()
+                    .disabled(settings.recent.is_empty())
+                    .label(t("menu.file.clearRecentlyUsed"))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.run(&Run(Command::ClearRecent), window, cx)
+                    }));
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("preferences.categories.general")))
+                    .child(row(
+                        t("app.view.language"),
+                        Some(t("app.prefs.languageDesc")),
+                        lang_btn.into_any_element(),
+                    ))
+                    .child(row(
+                        t("menu.file.openRecent"),
+                        Some(tf(
+                            "app.prefs.recentCount",
+                            &[("count", &settings.recent.len().to_string())],
+                        )),
+                        clear_recent.into_any_element(),
+                    ))
+                    .into_any_element()
+            }
+            PrefsTab::Editor => {
+                let layout = settings.layout;
+                let layout_btn = Button::new("pref-layout")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(Command::Layout(layout).label())
+                    .dropdown_menu(move |menu, _, _| {
+                        LAYOUTS.iter().fold(menu, |m, (own, _)| {
+                            let cmd = Command::Layout(*own);
+                            m.menu_with_check(cmd.label(), *own == layout, Box::new(Run(cmd)))
+                        })
+                    });
+                let current_preset = settings.preset();
+                let preset_label = t(current_preset.unwrap_or("readingPreset.custom"));
+                let this = cx.weak_entity();
+                let preset_btn = Button::new("pref-preset")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(preset_label)
+                    .dropdown_menu(move |mut menu, _, _| {
+                        for (name, _) in presets() {
+                            let this = this.clone();
+                            let item = PopupMenuItem::new(t(name))
+                                .checked(current_preset == Some(name));
+                            menu = menu.item(item.on_click(move |_, window, cx| {
+                                let _ = this.update(cx, |this, cx| {
+                                    this.set(window, cx, |s| s.use_preset(Some(name)));
+                                });
+                            }));
+                        }
+                        let this = this.clone();
+                        menu.separator().item(
+                            PopupMenuItem::new(t("readingPreset.custom"))
+                                .checked(current_preset.is_none())
+                                .on_click(move |_, window, cx| {
+                                    let _ = this.update(cx, |this, cx| {
+                                        this.set(window, cx, |s| s.use_preset(None));
+                                    });
+                                }),
+                        )
+                    });
+                let stepper = |id: &'static str, value: String, step: f32, field: fn(&mut crate::settings::Typography) -> &mut f32| {
+                    h_flex()
+                        .gap_1()
+                        .child(icon_button((id, 0usize), "minus", t("app.panel.less")).xsmall().on_click(
+                            cx.listener(move |this, _, window, cx| {
+                                this.set(window, cx, |s| {
+                                    let v = field(&mut s.typography);
+                                    *v = ((*v - step) * 10.).round() / 10.;
+                                });
+                            }),
+                        ))
+                        .child(div().w(px(44.)).text_center().text_xs().child(value))
+                        .child(icon_button((id, 1usize), "plus", t("app.panel.more")).xsmall().on_click(
+                            cx.listener(move |this, _, window, cx| {
+                                this.set(window, cx, |s| {
+                                    let v = field(&mut s.typography);
+                                    *v = ((*v + step) * 10.).round() / 10.;
+                                });
+                            }),
+                        ))
+                        .into_any_element()
+                };
+                let tval = &settings.typography;
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("preferences.categories.editor")))
+                    .child(row(t("readingPreset.title"), None, preset_btn.into_any_element()))
+                    .child(row(t("app.view.layout"), None, layout_btn.into_any_element()))
+                    .child(row(t("app.panel.size"), None, stepper("p-size", format!("{:.0}", tval.size), 1., |t| &mut t.size)))
+                    .child(row(t("app.panel.lineHeight"), None, stepper("p-lh", format!("{:.1}", tval.line_height), 0.1, |t| &mut t.line_height)))
+                    .child(row(t("readingPreset.paragraphSpacing"), None, stepper("p-para", format!("{:.1}", tval.paragraph), 0.1, |t| &mut t.paragraph)))
+                    .child(row(t("app.panel.width"), None, stepper("p-width", format!("{:.0}", tval.width), 20., |t| &mut t.width)))
+                    .child(row(t("readingPreset.pageMargin"), None, stepper("p-margin", format!("{:.0}", tval.margin), 4., |t| &mut t.margin)))
+                    .child(row(t("app.panel.codeSize"), None, stepper("p-code", format!("{:.0}", tval.code_size), 1., |t| &mut t.code_size)))
+                    .child(row(
+                        t("statusBar.viewLineNumbers"),
+                        None,
+                        Switch::new("pref-ln")
+                            .small()
+                            .checked(settings.line_numbers)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.line_numbers = on);
+                            }))
+                            .into_any_element(),
+                    ))
+                    .child(row(
+                        t("statusBar.viewWrap"),
+                        None,
+                        Switch::new("pref-wrap")
+                            .small()
+                            .checked(settings.wrap)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.wrap = on);
+                            }))
+                            .into_any_element(),
+                    ))
+                    .child(row(
+                        t("app.view.guides"),
+                        None,
+                        Switch::new("pref-guides")
+                            .small()
+                            .checked(settings.line_guides)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.line_guides = on);
+                            }))
+                            .into_any_element(),
+                    ))
+                    .into_any_element()
+            }
+            PrefsTab::Theme => {
+                let (ui_id, follow) = (self.look.interface.id.clone(), settings.follow_system);
+                let doc_cur = settings.document_theme.clone();
+                let code_cur = settings.code_theme.clone();
+                let ui_btn = Button::new("pref-ui-theme")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(self.look.interface.name.clone())
+                    .dropdown_menu(move |menu, _, _| {
+                        theme_menu(
+                            menu,
+                            Command::FollowSystem,
+                            follow,
+                            Some(&ui_id),
+                            false,
+                            Command::InterfaceTheme,
+                        )
+                    });
+                let doc_label = if doc_cur.is_some() {
+                    SharedString::from(self.look.document.name.clone())
+                } else {
+                    t("app.theme.sameInterface")
+                };
+                let doc_btn = Button::new("pref-doc-theme")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(doc_label)
+                    .dropdown_menu(move |menu, _, _| {
+                        theme_menu(
+                            menu,
+                            Command::DocumentTheme(None),
+                            doc_cur.is_none(),
+                            doc_cur.as_deref(),
+                            false,
+                            |i| Command::DocumentTheme(Some(i)),
+                        )
+                    });
+                let code_label = if code_cur.is_some() {
+                    SharedString::from(self.look.code.name.clone())
+                } else {
+                    t("app.theme.sameDocument")
+                };
+                let code_btn = Button::new("pref-code-theme")
+                    .outline()
+                    .small()
+                    .dropdown_caret(true)
+                    .label(code_label)
+                    .dropdown_menu(move |menu, _, _| {
+                        theme_menu(
+                            menu,
+                            Command::CodeTheme(None),
+                            code_cur.is_none(),
+                            code_cur.as_deref(),
+                            true,
+                            |i| Command::CodeTheme(Some(i)),
+                        )
+                    });
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("preferences.categories.appearance")))
+                    .child(row(
+                        t("app.theme.system"),
+                        None,
+                        Switch::new("pref-follow")
+                            .small()
+                            .checked(settings.follow_system)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.follow_system = on);
+                            }))
+                            .into_any_element(),
+                    ))
+                    .child(row(t("app.theme.interface"), None, ui_btn.into_any_element()))
+                    .child(row(t("app.theme.document"), None, doc_btn.into_any_element()))
+                    .child(row(t("app.theme.code"), None, code_btn.into_any_element()))
+                    .child(
+                        div()
+                            .pt_3()
+                            .text_xs()
+                            .text_color(colors.muted_foreground)
+                            .child(t("app.prefs.themeNote")),
+                    )
+                    .into_any_element()
+            }
+            PrefsTab::Logs => v_flex()
+                .gap_1()
+                .child(section_title(t("logAnalysis.title")))
+                .child(row(
+                    t("app.prefs.autoLog"),
+                    Some(t("app.prefs.autoLogDesc")),
+                    Switch::new("pref-auto-log")
+                        .small()
+                        .checked(settings.auto_log_analysis)
+                        .on_click(cx.listener(|this, on: &bool, window, cx| {
+                            let on = *on;
+                            this.set(window, cx, |s| s.auto_log_analysis = on);
+                        }))
+                        .into_any_element(),
+                ))
+                .into_any_element(),
+            PrefsTab::Safety => {
+                let delay = settings.auto_save_delay;
+                let delay_ctl = h_flex()
+                    .gap_1()
+                    .child(
+                        icon_button("as-less", "minus", t("app.panel.less"))
+                            .xsmall()
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.set(window, cx, |s| {
+                                    s.auto_save_delay = s.auto_save_delay.saturating_sub(1).max(1)
+                                });
+                            })),
+                    )
+                    .child(
+                        div()
+                            .w(px(48.))
+                            .text_center()
+                            .text_xs()
+                            .child(format!("{delay} s")),
+                    )
+                    .child(
+                        icon_button("as-more", "plus", t("app.panel.more"))
+                            .xsmall()
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.set(window, cx, |s| {
+                                    s.auto_save_delay = (s.auto_save_delay + 1).min(120)
+                                });
+                            })),
+                    );
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("app.prefs.safety")))
+                    .child(row(
+                        t("app.prefs.autoSave"),
+                        Some(t("app.prefs.autoSaveDesc")),
+                        Switch::new("pref-autosave")
+                            .small()
+                            .checked(settings.auto_save)
+                            .on_click(cx.listener(|this, on: &bool, window, cx| {
+                                let on = *on;
+                                this.set(window, cx, |s| s.auto_save = on);
+                            }))
+                            .into_any_element(),
+                    ))
+                    .child(row(
+                        t("app.prefs.autoSaveDelay"),
+                        Some(t("app.prefs.autoSaveDelayDesc")),
+                        delay_ctl.into_any_element(),
+                    ))
+                    .into_any_element()
+            }
+            PrefsTab::Shortcuts => {
+                let rows = commands::shortcuts().into_iter().map(|(cmd, key)| {
+                    h_flex()
+                        .w_full()
+                        .py_1()
+                        .border_b_1()
+                        .border_color(colors.border.opacity(0.5))
+                        .text_xs()
+                        .child(div().flex_1().child(cmd.label()))
+                        .child(
+                            div()
+                                .px_1p5()
+                                .py_0p5()
+                                .rounded_sm()
+                                .bg(colors.muted)
+                                .text_color(colors.muted_foreground)
+                                .child(key.to_uppercase()),
+                        )
+                });
+                v_flex()
+                    .gap_1()
+                    .child(section_title(t("preferences.categories.keybindings")))
+                    .children(rows)
+                    .into_any_element()
+            }
+        }
+    }
+}

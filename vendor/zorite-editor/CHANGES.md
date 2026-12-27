@@ -10,3 +10,5 @@ Origin: `zorite-editor` 0.11.17 from crates.io (MIT, commit `6971721ecfe4dc05150
 - **Commands for a host**: `turn_into` with H1 to H6, `formats` (what is on at the caret), `toggle_wrap_pair`, `select`, `selection`, `set_read_only`.
 - **Tables**: cells show bold, italic, code, links and the others, and hide their markers until the caret is in the cell; the caret and clicks still find the place in the source. Wide tables wrap their longest columns, down to the longest word, and only then scroll. They line up with the text.
 - **Speed**: places for the pointer over links are made only for the visible lines. For every link of a 919 KB document they took 5 ms of each frame.
+- **Mode-switch history**: new `History`, `EditorState::take_history`, `EditorState::restore_history`, and `History::push_external_change` so undo/redo steps survive switching between visual Editing and Source mode without copying the document.
+- **Unicode safety**: `revert` clamps restored caret offsets with `floor_char_boundary`. Added a unit test covering combining accents and multibyte deltas in `History::push_external_change`.

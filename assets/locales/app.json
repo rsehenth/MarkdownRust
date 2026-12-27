@@ -408,5 +408,90 @@
   "en": "Delete image",
   "pt": "Excluir imagem",
   "es": "Eliminar imagen"
+ },
+ "palette.title": {
+  "en": "Command palette",
+  "pt": "Paleta de comandos",
+  "es": "Paleta de comandos"
+ },
+ "palette.placeholder": {
+  "en": "Type a command…",
+  "pt": "Digite um comando…",
+  "es": "Escriba un comando…"
+ },
+ "log.summary": {
+  "en": "{shown} / {total} lines",
+  "pt": "{shown} / {total} linhas",
+  "es": "{shown} / {total} líneas"
+ },
+ "searchOpen.count": {
+  "en": "{count} matches",
+  "pt": "{count} resultados",
+  "es": "{count} coincidencias"
+ },
+ "bookmarks.saveFirst": {
+  "en": "Save the document before adding a bookmark.",
+  "pt": "Salve o documento antes de adicionar um marcador.",
+  "es": "Guarde el documento antes de agregar un marcador."
+ },
+ "bookmarks.added": {
+  "en": "Bookmark added at line {line}",
+  "pt": "Marcador adicionado na linha {line}",
+  "es": "Marcador agregado en la línea {line}"
+ },
+ "bookmarks.removed": {
+  "en": "Bookmark removed from line {line}",
+  "pt": "Marcador removido da linha {line}",
+  "es": "Marcador eliminado de la línea {line}"
+ },
+ "prefs.safety": {
+  "en": "Saving and Safety",
+  "pt": "Salvamento e Segurança",
+  "es": "Guardado y Seguridad"
+ },
+ "prefs.languageDesc": {
+  "en": "Interface language applied immediately.",
+  "pt": "Idioma da interface aplicado imediatamente.",
+  "es": "Idioma de la interfaz aplicado inmediatamente."
+ },
+ "prefs.recentCount": {
+  "en": "{count} recent files remembered.",
+  "pt": "{count} arquivos recentes lembrados.",
+  "es": "{count} archivos recientes recordados."
+ },
+ "prefs.themeNote": {
+  "en": "Native themes replace CSS stylesheets. Colors are automatically adjusted to maintain WCAG AA (4.5:1) contrast.",
+  "pt": "Temas nativos substituem folhas CSS. As cores são ajustadas automaticamente para manter contraste WCAG AA (4,5:1).",
+  "es": "Los temas nativos reemplazan las hojas CSS. Los colores se ajustan automáticamente para mantener el contraste WCAG AA (4,5:1)."
+ },
+ "prefs.autoLog": {
+  "en": "Open .log files in Log Analysis",
+  "pt": "Abrir arquivos .log na Análise de Logs",
+  "es": "Abrir archivos .log en Análisis de Logs"
+ },
+ "prefs.autoLogDesc": {
+  "en": "Automatically enables level filters, semantic colors and stack-trace grouping for .log files.",
+  "pt": "Ativa automaticamente filtros de nível, cores semânticas e agrupamento de stack traces para arquivos .log.",
+  "es": "Activa automáticamente filtros de nivel, colores semánticos y agrupación de stack traces para archivos .log."
+ },
+ "prefs.autoSave": {
+  "en": "Automatic saving",
+  "pt": "Salvamento automático",
+  "es": "Guardado automático"
+ },
+ "prefs.autoSaveDesc": {
+  "en": "Saves files that already have a path. Untitled documents and files changed by another program are never overwritten.",
+  "pt": "Salva arquivos que já possuem caminho. Documentos sem título e arquivos alterados por outro programa nunca são sobrescritos.",
+  "es": "Guarda archivos que ya tienen ruta. Los documentos sin título y los modificados por otro programa nunca se sobrescriben."
+ },
+ "prefs.autoSaveDelay": {
+  "en": "Auto-save delay",
+  "pt": "Atraso do salvamento automático",
+  "es": "Retraso del guardado automático"
+ },
+ "prefs.autoSaveDelayDesc": {
+  "en": "Seconds to wait after the last edit before saving safely.",
+  "pt": "Segundos de espera após a última edição antes de salvar com segurança.",
+  "es": "Segundos de espera tras la última edición antes de guardar de forma segura."
  }
 }

@@ -10,16 +10,16 @@ One row for each feature of the reference. The state changes in the same commit 
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| Menus | File, Edit, View, Insert, Help with shortcuts | `src/commands.rs`: one list of commands feeds menus, buttons and keys. They fold into "Menu" below 1180 px | Done | Waiting |
-| Quick actions | New, open, save, print, copy all, mode, theme, "A" | Title bar, `src/chrome.rs` | Done | Waiting |
-| Tabs | Several documents, icon by type, unsaved mark, close, folder shown for equal names | `src/chrome.rs`, `src/workspace.rs` | Partial: no reordering, renaming or moving to another window | Waiting |
-| Status bar | Saved or not, mode, encoding, line endings, counts, layout | `render_status` | Done | Waiting |
-| Path bar | The path of the shown file | `render_path`. Read only | Done | Waiting |
-| Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list | Done | Waiting |
-| Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Waiting |
-| Narrow windows | Panels lie over the page | Below 900 px | Done | Waiting |
-| Command palette, quick insert (`/`, `@`) | Find a command by name | - | Open, stage 3 | - |
-| Preferences window | All settings in one place, own shortcuts | Appearance is in the panel and menus; the rest is not adjustable | Partial, stage 3 | Waiting |
+| Menus | File, Edit, View, Insert, Help with shortcuts | `src/commands.rs`: one list of commands feeds menus, buttons and keys. They fold into "Menu" below 1180 px | Done | Approved |
+| Quick actions | New, open, save, print, copy all, mode, theme, "A" | Title bar, `src/chrome.rs` (plus back/forward and preferences) | Done | Approved |
+| Tabs | Several documents, icon by type, unsaved mark, close, folder shown for equal names | `src/chrome.rs`, `src/workspace.rs` | Partial: no reordering, renaming or moving to another window | Approved |
+| Status bar | Saved or not, mode, encoding, line endings, counts, layout | `render_status` | Done | Approved |
+| Path bar | The path of the shown file | `render_path`. Read only | Done | Approved |
+| Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu | Done | Approved |
+| Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
+| Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
+| Command palette, quick insert (`/`, `@`) | Find a command by name | `src/modals.rs` (`Ctrl+Shift+P` / `F1`), searchable with keyboard navigation; quick insert (`/`, `@`) not added yet | Partial, stage 4 | Waiting |
+| Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 6 working categories (General, Editor, Appearance, Log Analysis, Saving and Safety, Shortcuts read-only) | Done | Waiting |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
 
@@ -27,13 +27,13 @@ One row for each feature of the reference. The state changes in the same commit 
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| Reading | The page without editing | The visual editor, locked | Done | Waiting |
-| Visual editing | Write on the page | `vendor/zorite-editor`, a changed copy | Partial: see "Markdown" | Waiting |
-| Source | Raw text with colors, line numbers, wrapping | The code editor of `gpui-component`. Changing mode forgets the undo steps | Partial | Waiting |
-| Log Analysis | Levels, filters, search, export | `.log` and `.txt` open as virtual plain text | Open, stage 3 | - |
-| Light and dark, follow Windows | - | `src/theme.rs` | Done | Waiting |
-| Separate themes for interface, document and code | - | 33 themes for interface and document, 35 for code, converted from the style sheets of 1.3.0 to `assets/themes.json` | Done | Waiting |
-| Reading presets | Comfortable, Compact, Extended, Technical, Custom | `src/settings.rs` | Done | Waiting |
+| Reading | The page without editing | The visual editor, locked | Done | Approved |
+| Visual editing | Write on the page | `vendor/zorite-editor`, a changed copy | Partial: see "Markdown" | Approved |
+| Source | Raw text with colors, line numbers, wrapping | The code editor of `gpui-component`. Undo/redo history preserved across Editing <-> Source switches | Done | Waiting |
+| Log Analysis | Levels, filters, search, export | `src/logs.rs`: 10 levels, JSON/pairs/pipe/timestamps, multiline stack traces, combined search, original line numbers, copy and export | Done | Waiting |
+| Light and dark, follow Windows | - | `src/theme.rs` with WCAG AA (4.5:1) contrast enforcement across all 33 complete themes | Done | Waiting |
+| Separate themes for interface, document and code | - | 33 themes for interface and document, 35 for code, converted from the style sheets of 1.3.0 to `assets/themes.json` | Done | Approved |
+| Reading presets | Comfortable, Compact, Extended, Technical, Custom | `src/settings.rs` | Done | Approved |
 | Font, sizes, line and paragraph spacing, width, margin | - | Panel, applied at once | Done | Waiting |
 | Line guides, line numbers | - | Guides on the page; numbers in Source | Partial: no numbers in the code blocks of the page | Waiting |
 | Layouts | Document, Wide, Technical Editor, Focus | Status bar and View menu | Done | Waiting |
@@ -56,31 +56,31 @@ One row for each feature of the reference. The state changes in the same commit 
 | Vega, Vega-Lite, flowchart.js, js-sequence, PlantUML | Drawing | Source is shown | Open, stage 4 | - |
 | Raw HTML | A safe subset drawn | Source is shown | Open, stage 4 | - |
 | Front matter, superscript, subscript, emoji names | - | Source is shown | Open, stage 4 | - |
-| Code colors | By language | `syntect` grammars, `src/code.rs` | Partial, stage 3: PowerShell and Visual Basic stay plain; the language is not detected | Waiting |
-| Colors in logs and reports | Levels, dates, addresses, results | - | Open, stage 3 | - |
+| Code colors | By language | `syntect` grammars + native zero-dependency tokenizers for PowerShell and Visual Basic; auto language detection (`src/code.rs`) | Done | Waiting |
+| Colors in logs and reports | Levels, dates, addresses, results | `src/logs.rs` semantic level and timestamp highlighting with WCAG AA contrast | Done | Waiting |
 | Automatic pairs | Brackets, quotes | - | Open, stage 4 | - |
 
 ## Finding and moving
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| Find and replace | Count, next, previous, case | `src/find.rs`, page and Source | Partial, stage 3: no whole word or regular expression; in Source, ignoring case covers only A to Z | Waiting |
-| Go to line | - | `src/find.rs` | Done | Waiting |
-| Search in open documents | - | - | Open, stage 3 | - |
-| Bookmarks, back and forward | - | - | Open, stage 3 | - |
-| Reading position | A document reopens where it was | `src/session.rs` keeps a place in the text | Done | Waiting |
-| Copy or fold a section | - | - | Open, stage 3 | - |
+| Find and replace | Count, next, previous, case, whole word, regex | `src/find.rs`: Unicode case-insensitive, whole word and regex in Visual, Source and Log Analysis | Done | Waiting |
+| Go to line | - | `src/find.rs` | Done | Approved |
+| Search in open documents | - | `src/modals.rs` (`Ctrl+Shift+F`) | Done | Waiting |
+| Bookmarks, back and forward | - | `src/modals.rs`, `src/session.rs`, `src/workspace.rs` (`Ctrl+Alt+B`, `Ctrl+Shift+B`, `Ctrl+Alt+Left/Right`) | Done | Waiting |
+| Reading position | A document reopens where it was | `src/session.rs`: character offset + heading and text anchor fallback (`resolve_place_offset`) | Done | Waiting |
+| Copy or fold a section | - | `src/panels.rs` context menu (copy section Markdown, collapse/expand section) | Done | Waiting |
 | Folders, search in files | - | - | Open, stage 5 | - |
 
 ## Documents and safety
 
 | Feature of 1.3.0 | Expected behavior | In Rust | State | Owner |
 | --- | --- | --- | --- | --- |
-| Encodings, byte order mark, line endings | Kept byte by byte | `src/document.rs`. A file that would not survive is refused | Partial: no UTF-32 | Waiting |
-| Session | Tabs, active tab, window | Written whenever the open files change and at the end | Done | Waiting |
-| Recovery of unsaved text | Returns after a crash | `src/session.rs`, checked by ending the program by force | Done | Waiting |
-| Changed by another program | Never overwritten; reload or keep | Compared at saving and when the window becomes active | Partial, stage 5: no permanent watching or comparison view | Waiting |
-| Automatic saving | Optional | - | Open, stage 3 | - |
+| Encodings, byte order mark, line endings | Kept byte by byte | `src/document.rs`. A file that would not survive is refused | Partial: no UTF-32 | Approved |
+| Session | Tabs, active tab, window | Written whenever the open files change and at the end | Done | Approved |
+| Recovery of unsaved text | Returns after a crash | `src/session.rs`, checked by ending the program by force | Done | Approved |
+| Changed by another program | Never overwritten; reload or keep | Compared at saving and when the window becomes active | Partial, stage 5: no permanent watching or comparison view | Approved |
+| Automatic saving | Optional | `src/workspace.rs` + Preferences -> Saving and Safety (atomic, skips untitled and externally changed files) | Done | Waiting |
 | Recent files, drag and drop | - | Menu, empty window, drop | Done | Waiting |
 | Welcome Board and demo | - | Two real documents in each language, Help menu | Done | Waiting |
 | Import of 1.x data | Copy, never move | - | Open, stage 6 | - |
