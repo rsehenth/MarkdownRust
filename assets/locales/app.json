@@ -124,11 +124,6 @@
   "pt": "Imagem…",
   "es": "Imagen…"
  },
- "insert.column": {
-  "en": "Column",
-  "pt": "Coluna",
-  "es": "Columna"
- },
  "panel.font": {
   "en": "Font",
   "pt": "Fonte",
@@ -163,6 +158,16 @@
   "en": "Increase {name}",
   "pt": "Aumentar {name}",
   "es": "Aumentar {name}"
+ },
+ "panel.noDocument": {
+  "en": "Open a document to format its text.",
+  "pt": "Abra um documento para formatar o texto.",
+  "es": "Abre un documento para dar formato al texto."
+ },
+ "panel.blockedLog": {
+  "en": "Formatting buttons work in Edit mode, not in Log Analysis.",
+  "pt": "Os botões de formatação funcionam no modo Edição, não na Análise de Log.",
+  "es": "Los botones de formato funcionan en el modo Edición, no en el Análisis de registros."
  },
  "tabs.close": {
   "en": "Close {name}",
@@ -543,5 +548,15 @@
   "en": "Chart (Vega-Lite)",
   "pt": "Gráfico (Vega-Lite)",
   "es": "Gráfico (Vega-Lite)"
+ },
+ "quick.partial": {
+  "en": "partial support",
+  "pt": "suporte parcial",
+  "es": "soporte parcial"
+ },
+ "quick.partialDesc": {
+  "en": "Draws simple charts with the data inside the block. Layers, transforms and remote data stay as text.",
+  "pt": "Desenha gráficos simples com os dados dentro do bloco. Camadas, transformações e dados remotos ficam como texto.",
+  "es": "Dibuja gráficos simples con los datos dentro del bloque. Las capas, transformaciones y datos remotos quedan como texto."
  }
 }

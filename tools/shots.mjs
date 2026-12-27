@@ -36,8 +36,12 @@ const SCENES = {
   bookmarks: { files: typical, settings: light, keys: 'ctrl-alt-b ctrl-shift-b' },
   stage4: { files: [fixture('stage4.md')], settings: { ...light, outline: false } },
   'stage4-dark': { files: [fixture('stage4.md')], settings: { ...dark, outline: false } },
-  'stage4-charts': { files: [fixture('stage4.md')], settings: { ...light, outline: false }, keys: 'pagedown' },
-  quick: { files: [guide('en.md')], settings: { ...light, outline: false }, keys: 'ctrl-end enter type:/fl' },
+  'stage4-charts': { files: [fixture('stage4.md')], settings: { ...light, outline: false }, keys: 'wait:drawn ctrl-end' },
+  'stage4-charts-dark': { files: [fixture('stage4.md')], settings: { ...dark, outline: false }, keys: 'wait:drawn ctrl-end' },
+  quick: { files: [guide('en.md')], settings: { ...light, outline: false }, keys: 'ctrl-end enter enter type:/' },
+  'quick-dark': { files: [guide('pt.md')], settings: { ...dark, language: 'pt', outline: false }, keys: 'ctrl-end enter enter type:/' },
+  'quick-narrow': { files: [guide('en.md')], settings: { ...light, outline: false }, size: [640, 720], keys: 'ctrl-end enter enter type:/table' },
+  table: { files: [guide('en.md')], settings: { ...light, outline: false, panel: true }, keys: 'ctrl-end enter enter type:/table enter type:Item tab type:Qty tab type:Notes tab type:Paper' },
 }
 
 // Places are pixels of a 1280 by 840 window at 100 %.
@@ -58,6 +62,13 @@ async function shoot(name) {
   if (files.length) fs.copyFileSync(fixture('picture.svg'), path.join(folder, 'picture.svg'))
   const report = path.join(profile, 'report.json')
   const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', keys)
+  if (keys.startsWith('wait:drawn')) {
+    // The place of the end is only known after the diagrams are drawn.
+    const mark = path.join(profile, 'report.drawn')
+    for (let i = 0; i < 400 && !fs.existsSync(mark); i++) await sleep(50)
+    await sleep(1500)
+    fs.rmSync(mark)
+  }
   for (let i = 0; i < 400 && !fs.existsSync(report); i++) await sleep(50)
   const result = fs.existsSync(report) ? fs.readFileSync(report, 'utf8') : 'no report'
   for (const [x, y] of CLICKS[name] ?? []) {

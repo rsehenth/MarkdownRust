@@ -51,10 +51,40 @@ impl EditorState {
             .find(|cell| cell.start <= offset && offset <= cell.end)
     }
 
-    /// Whether a range starts in one table cell and ends outside it.
-    pub(crate) fn crosses_cells(&self, range: &Range<usize>) -> bool {
+    /// The nearest place of a caret inside a cell. Before the first `|`, between two cells or on
+    /// the `|---|` line, typing would break the table, and that line shows it all as source.
+    pub(crate) fn caret_in_cell(&self, offset: usize) -> usize {
+        let row = self.row_col(offset).0;
+        let scan = self.scan_data();
+        let Some(table) = scan.tables.iter().find(|t| t.lines.contains(&row)) else {
+            return offset;
+        };
+        let separator = row == table.lines.start + 1;
+        let cells = self.cells(if separator { table.lines.start } else { row });
+        let near = |cell: &Range<usize>| offset.clamp(cell.start, cell.end);
+        cells
+            .iter()
+            .map(near)
+            .min_by_key(|place| place.abs_diff(offset))
+            .unwrap_or(offset)
+    }
+
+    /// A drawn diagram takes the place of its opening fence. A caret put there goes to the first
+    /// line of the source, or the first key would break the fence.
+    pub(crate) fn caret_in_drawing(&self, offset: usize) -> usize {
+        let row = self.row_col(offset).0;
+        let scan = self.scan_data();
+        let fence = |(rows, _): &&(Range<usize>, String)| rows.start == row && rows.len() > 2;
+        match scan.mermaid.iter().find(fence) {
+            Some(_) => self.line_starts()[row + 1],
+            None => offset,
+        }
+    }
+
+    /// Whether a range takes a border of a table, or goes from a cell to the text outside.
+    pub fn crosses_cells(&self, range: &Range<usize>) -> bool {
         let (start, end) = (self.cell_at(range.start), self.cell_at(range.end));
-        start != end
+        start != end || start.is_none() && !self.cells(self.row_col(range.start).0).is_empty()
     }
 
     /// What to write over `range` instead of `text`, and where the text itself is inside it, when the

@@ -18,7 +18,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Table of contents | Headings, current one marked, collapse, go to, "+" inserts a heading | `src/panels.rs`, a virtual list with copy/collapse/expand section context menu | Done | Approved |
 | Formatting panel | Text, paragraph, insert, appearance; opened by "A"; explains when it is blocked | `src/panels.rs` | Done | Approved |
 | Narrow windows | Panels lie over the page | Below 900 px | Done | Approved |
-| Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs` (`/` and `@` with live filtering and keyboard nav) | Done | Waiting |
+| Command palette, quick insert (`/`, `@`) | Find a command by name; insert blocks/diagrams (`/`) or document links (`@`) | `src/modals.rs` (`Ctrl+Shift+P` / `F1`) and `src/quick_insert.rs`, a menu at the line, by keyboard and mouse | Partial: no table size picker, front matter, HTML block or PlantUML in `/` | Waiting |
 | Preferences window | All settings in one place, own shortcuts | `src/modals.rs` (`Ctrl+,`), 6 working categories (General, Editor including auto-pairs and quick insert, Appearance, Log Analysis, Saving and Safety, Shortcuts read-only) | Done | Approved |
 | Several windows | Windows with their own tabs; one program hands files to the other | Two programs can run without harming each other's data. No "New window", no hand-over | Partial, stage 6 | - |
 | Languages | 14 | **English, Brazilian Portuguese and Spanish**. The other 11 were dropped by the owner on 2026-12-26 | Done | Approved |
@@ -48,7 +48,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | Bold, italic, underline, strike, highlight, code, link, clear | On and off, shown in the panel | `src/format.rs`, editor | Done | Waiting |
 | Headings, promote, demote | H1 to H6 | Editor, panel, table of contents | Done | Waiting |
 | Lists, tasks, quotes, alerts, rules | - | Editor | Done | Waiting |
-| Tables | Edit in place, add and remove rows and columns, formatting in cells, fit the page | `tables.rs` of the editor. Cells wrap; wider tables scroll | Partial: `<br/>` in a cell shows its source; no picker for the size | Waiting |
+| Tables | Edit in place, add and remove rows and columns, formatting in cells, fit the page | `tables.rs` of the editor. Cells wrap; wider tables scroll | Partial: `<br/>` in a cell shows its source; no picker for the size (`/` and the panel insert 3 by 3) | Waiting |
 | Local images | Show, resize | In the background, 96 MiB for the whole program | Partial, stage 4: no viewer, paste to folder, upload or animated GIF | Waiting |
 | Remote images | Off unless allowed | Never loaded | Open, stage 4 | - |
 | Formulas | Inline and block | RaTeX | Partial: not compared with KaTeX | Waiting |
@@ -93,7 +93,7 @@ One row for each feature of the reference. The state changes in the same commit 
 | PDF | Tags, outline, links | Typst | Partial, stage 5: margins, header, footer, theme, contents | Approved, stage 1 |
 | HTML, Pandoc | - | - | Open, stage 5 | - |
 | Spelling | - | - | Open, stage 5 | - |
-| Screen readers | - | NVDA reads and follows the page; Stage 4 adds viewport-only tree (>400 lines), `Role::Link`, `Role::CheckBox` tasks, and table row/column indices | Partial, stage 4/5: live NVDA/Narrator check pending | Waiting |
+| Screen readers | - | NVDA reads and follows the page; Stage 4 adds viewport-only tree (>400 lines), named `Role::Link` and `Role::CheckBox` nodes, cells as shown, and table row/column indices, checked in the tree of Windows | Partial, stage 4/5: live NVDA/Narrator check pending | Waiting |
 | Program icon | - | The official icon of 1.3.0 | Done | Waiting |
 | Icons and association of file types | - | - | Open, stage 6 | - |
 | Installer, portable | - | One executable | Open, stage 6 | - |

@@ -5,7 +5,10 @@ use crate::commands::{Command, Run};
 use crate::print::Job;
 use crate::session::Mode;
 use crate::workspace::{Body, Workspace};
-use gpui::{App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, Window, point, px};
+use gpui::{
+    App, AsyncWindowContext, Entity, EntityInputHandler, Keystroke, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, PlatformInput, Window, point, px,
+};
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::ffi::OsString;
@@ -112,6 +115,23 @@ impl Script {
             pause(cx, 1200).await;
             let keys: &'static str = Box::leak(keys.to_string_lossy().into_owned().into());
             for key in keys.split_whitespace() {
+                if let Some(name) = key.strip_prefix("wait:") {
+                    pause(cx, 500).await;
+                    let mark = self.report.with_extension(name);
+                    std::fs::write(&mark, "").map_err(|error| error.to_string())?;
+                    while mark.exists() {
+                        pause(cx, 20).await;
+                    }
+                    continue;
+                }
+                if key.starts_with("click:") {
+                    // A person clicks what is drawn, however slowly Windows draws.
+                    let before = painted.get();
+                    workspace.update(cx, |_, cx| cx.notify());
+                    while painted.get() == before {
+                        pause(cx, 5).await;
+                    }
+                }
                 press(workspace, key, cx)?;
                 pause(cx, 120).await;
             }
@@ -202,7 +222,8 @@ impl Script {
     }
 }
 
-/// A key name, "type:text" or "ime:step|step|result" for an input-method composition.
+/// A key name, "type:text", "click:x,y" for the left button, "wait:name" to hold until the script
+/// deletes `<report>.name`, or "ime:step|step|result" for an input-method composition.
 fn press(
     workspace: &Entity<Workspace>,
     name: &'static str,
@@ -224,6 +245,34 @@ fn press(
                 },
                 cx,
             )?;
+        }
+        return Ok(());
+    }
+    if let Some(place) = name.strip_prefix("click:") {
+        let mut place = place.split(',').filter_map(|n| n.parse().ok()).map(px);
+        let position = point(place.next().unwrap_or_default(), place.next().unwrap_or_default());
+        let (button, click_count) = (MouseButton::Left, 1);
+        let events = [
+            PlatformInput::MouseMove(MouseMoveEvent {
+                position,
+                ..Default::default()
+            }),
+            PlatformInput::MouseDown(MouseDownEvent {
+                button,
+                position,
+                click_count,
+                ..Default::default()
+            }),
+            PlatformInput::MouseUp(MouseUpEvent {
+                button,
+                position,
+                click_count,
+                ..Default::default()
+            }),
+        ];
+        for event in events {
+            cx.update(|window, cx| window.dispatch_event(event, cx))
+                .map_err(|error| error.to_string())?;
         }
         return Ok(());
     }

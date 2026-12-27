@@ -595,6 +595,26 @@ fn caret_off_marker_line(content: &str, offset: usize) -> usize {
     offset
 }
 
+/// Whether the stars at one end of a text hold an italic `*`: `**` alone is only bold.
+fn italic_stars(stars: impl Iterator<Item = char>) -> bool {
+    stars.take_while(|c| *c == '*').count() % 2 == 1
+}
+
+/// `text` begins and ends with this pair of markers.
+fn wrapped_inside(text: &str, open: &str, close: &str) -> bool {
+    text.len() >= open.len() + close.len()
+        && text.starts_with(open)
+        && text.ends_with(close)
+        && (open != "*" || italic_stars(text.chars()) && italic_stars(text.chars().rev()))
+}
+
+/// This pair of markers is right around the place between `before` and `after`.
+fn wrapped_outside(before: &str, after: &str, open: &str, close: &str) -> bool {
+    before.ends_with(open)
+        && after.starts_with(close)
+        && (open != "*" || italic_stars(before.chars().rev()) && italic_stars(after.chars()))
+}
+
 /// Strip a line's block dressing (heading hashes, list/todo bullet, ordered
 /// number, quote `>`), leaving the text a "Turn into" conversion re-prefixes.
 fn strip_block_prefix(line: &str) -> &str {
@@ -1413,7 +1433,7 @@ impl EditorState {
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
         self.content_gen += 1;
         self.content = text.into();
-        let caret = caret_off_marker_line(&self.content, 0);
+        let caret = self.caret_in_cell(caret_off_marker_line(&self.content, 0));
         self.selected_range = caret..caret;
         self
     }
@@ -1465,7 +1485,7 @@ impl EditorState {
         // math:… -->`): the first focus would reveal it raw mid-interaction.
         // This is the ONE passive parking path — every other caret write is a
         // deliberate placement (which SHOULD reveal markers for editing).
-        let caret = caret_off_marker_line(&self.content, 0);
+        let caret = self.caret_in_cell(caret_off_marker_line(&self.content, 0));
         self.selected_range = caret..caret;
         self.selection_reversed = false;
         self.marked_range = None;
@@ -2024,7 +2044,7 @@ impl EditorState {
         while !self.content.is_char_boundary(offset) {
             offset -= 1;
         }
-        self.move_to(offset, cx);
+        self.move_to(self.caret_in_drawing(offset), cx);
     }
 
     /// Per logical line, from the last paint: its top offset within the
@@ -2415,6 +2435,7 @@ impl EditorState {
             return;
         }
         // Set the caret directly (not via `move_to`) to keep the goal column.
+        let off = self.caret_in_drawing(self.caret_in_cell(off));
         self.selected_range = off..off;
         self.last_edit = EditKind::Other;
         cx.emit(EditorEvent::SelectionChanged);
@@ -2457,6 +2478,7 @@ impl EditorState {
             });
             return;
         }
+        let off = self.caret_in_drawing(self.caret_in_cell(off));
         self.selected_range = off..off;
         self.last_edit = EditKind::Other;
         cx.emit(EditorEvent::SelectionChanged);
@@ -2992,24 +3014,37 @@ impl EditorState {
     /// otherwise wraps — keeping the same text selected so presses toggle.
     pub fn toggle_wrap_pair(&mut self, open: &str, close: &str, cx: &mut Context<Self>) {
         self.trim_dangling_tags();
-        let sel = self.selected_range.clone();
-        if self.crosses_cells(&sel) {
+        let mut sel = self.selected_range.clone();
+        if self.content[sel.clone()].contains('\n') {
+            return self.toggle_wrap_lines(open, close, cx);
+        }
+        // Code and formulas are literal: markers there would become part of the text.
+        let kind = self.block_kind_at(self.row_col(sel.start).0);
+        if self.crosses_cells(&sel) || matches!(kind, TurnKind::Code | TurnKind::Math) {
             return;
         }
         if sel.is_empty() {
             return self.toggle_wrap_at_caret(open, close, cx);
         }
+        // `**word **` is not bold: the spaces at the ends stay outside.
+        let text = &self.content[sel.clone()];
+        if !text.trim().is_empty() {
+            let start = sel.start + text.len() - text.trim_start().len();
+            sel = start..start + text.trim().len();
+        }
         let (ol, cl) = (open.len(), close.len());
         let sel_text = &self.content[sel.clone()];
         let (range, new, new_sel) =
-            if sel_text.len() >= ol + cl && sel_text.starts_with(open) && sel_text.ends_with(close)
-            {
+            if wrapped_inside(sel_text, open, close) {
                 // `**foo**` selected → strip the markers inside the selection.
                 let inner = self.content[sel.start + ol..sel.end - cl].to_string();
                 (sel.clone(), inner, sel.start..sel.end - ol - cl)
-            } else if self.content[..sel.start].ends_with(open)
-                && self.content[sel.end..].starts_with(close)
-            {
+            } else if wrapped_outside(
+                &self.content[..sel.start],
+                &self.content[sel.end..],
+                open,
+                close,
+            ) {
                 // `foo` selected with the markers just outside → strip them.
                 (
                     sel.start - ol..sel.end + cl,
@@ -3025,6 +3060,55 @@ impl EditorState {
                 )
             };
         self.splice(range, new, new_sel);
+        cx.emit(EditorEvent::Changed);
+        cx.notify();
+    }
+
+    /// A selection over several lines: each line takes its own markers, because a format ends
+    /// with its paragraph. Block markers, code, formulas, rules and tables stay as they are.
+    fn toggle_wrap_lines(&mut self, open: &str, close: &str, cx: &mut Context<Self>) {
+        let sel = self.selected_range.clone();
+        let (starts, scan) = (self.line_starts(), self.scan_data());
+        let mut parts: Vec<Range<usize>> = Vec::new();
+        let mut at = sel.start;
+        for line in self.content[sel].split('\n') {
+            let row = self.row_col(at).0;
+            // The block marker is in the selection only when the line is taken from its start.
+            let body = if at == starts[row] {
+                strip_block_prefix(line)
+            } else {
+                line
+            };
+            let start = at + line.len() - body.trim_start().len();
+            at += line.len() + 1;
+            let body = body.trim();
+            let literal = matches!(self.block_kind_at(row), TurnKind::Code | TurnKind::Math)
+                || scan.tables.iter().any(|table| table.lines.contains(&row));
+            if !literal && body.chars().any(|c| !"-*_= ".contains(c)) {
+                parts.push(start..start + body.len());
+            }
+        }
+        let (Some(first), Some(last)) = (parts.first(), parts.last()) else {
+            return;
+        };
+        let range = first.start..last.end;
+        let wrapped = |part: &Range<usize>| wrapped_inside(&self.content[part.clone()], open, close);
+        let remove = parts.iter().all(wrapped);
+        let (mut new, mut done) = (String::new(), range.start);
+        for part in &parts {
+            new.push_str(&self.content[done..part.start]);
+            let text = &self.content[part.clone()];
+            if remove {
+                new.push_str(&text[open.len()..text.len() - close.len()]);
+            } else if wrapped(part) {
+                new.push_str(text);
+            } else {
+                new.extend([open, text, close]);
+            }
+            done = part.end;
+        }
+        let chosen = range.start..range.start + new.len();
+        self.splice(range, new, chosen);
         cx.emit(EditorEvent::Changed);
         cx.notify();
     }
@@ -3048,7 +3132,7 @@ impl EditorState {
                 && first.end <= column
                 && column <= last.start
         });
-        let empty = line[..column].ends_with(open) && line[column..].starts_with(close);
+        let empty = wrapped_outside(&line[..column], &line[column..], open, close);
         let (range, new, caret) = if let Some((first, last)) = around {
             let inner = line[first.end..last.start].to_owned();
             (
@@ -3138,9 +3222,13 @@ impl EditorState {
     fn wrapped_by(&self, open: &str, close: &str) -> bool {
         let sel = &self.selected_range;
         let text = &self.content[sel.clone()];
-        (text.len() >= open.len() + close.len() && text.starts_with(open) && text.ends_with(close))
-            || (self.content[..sel.start].ends_with(open)
-                && self.content[sel.end..].starts_with(close))
+        wrapped_inside(text, open, close)
+            || wrapped_outside(
+                &self.content[..sel.start],
+                &self.content[sel.end..],
+                open,
+                close,
+            )
     }
 
     /// Strip a `kind`-colored tag wrapping the selection (just inside or just
@@ -4278,6 +4366,7 @@ impl EditorState {
         let offset = self
             .table_offset_at(event.position, window)
             .unwrap_or_else(|| self.index_for_mouse_position(event.position));
+        let offset = self.caret_in_drawing(offset);
         self.menu = None;
         self.table_menu = None;
         self.image_menu = None;
@@ -4925,11 +5014,26 @@ impl EditorState {
         let line = &self.content[self.line_starts()[row]..self.line_end(row)];
         let formats = match &self.markdown_style {
             Some(style) if !matches!(kind, TurnKind::Code | TurnKind::Math) => {
+                // A selection may begin at the markers: what counts is the text after them.
+                let mut column = column;
+                if !self.selected_range.is_empty() {
+                    let rest = &line[column..];
+                    let text = rest.trim_start_matches(['*', '_', '~', '=', '`']);
+                    let text = text.strip_prefix("<u>").unwrap_or(text);
+                    column += rest.len() - text.len();
+                }
                 markdown_syntax::formats_at(line, column, style)
             }
             _ => Formats::default(),
         };
         (kind, formats)
+    }
+
+    /// Whether the caret is in a table, which takes no other block inside.
+    pub fn in_table(&self) -> bool {
+        let row = self.row_col(self.selected_range.start).0;
+        let scan = self.scan_data();
+        scan.tables.iter().any(|table| table.lines.contains(&row))
     }
 
     /// Moves the undo/redo history out so it survives switching to Source mode and back.
@@ -4977,6 +5081,8 @@ impl EditorState {
 
     pub fn select(&mut self, range: Range<usize>, cx: &mut Context<Self>) {
         self.move_to(range.start, cx);
+        // A range is exact, also over the borders of a table.
+        self.selected_range = range.start..range.start;
         self.select_to(range.end, cx);
     }
 
@@ -5031,9 +5137,10 @@ impl EditorState {
     pub fn turn_into(&mut self, kind: TurnKind, window: &mut Window, cx: &mut Context<Self>) {
         let row = self.row_col(self.selected_range.start).0;
         let cur = self.block_kind_at(row);
-        if cur == kind {
+        if cur == kind || self.in_table() {
             return;
         }
+        let chosen = self.selected_range.clone();
         let scan = self.scan_data();
         let starts = self.line_starts();
         let last_row = starts.len().saturating_sub(1);
@@ -5106,6 +5213,11 @@ impl EditorState {
         };
         let range = starts[first]..self.line_end(last);
         let range_start = range.start;
+        // The caret and the selection stay on the same text, counted from the end of the line.
+        let kept = (first == last && body.len() == 1).then(|| {
+            let place = |at: usize| text.len() - (range.end.saturating_sub(at)).min(body[0].len());
+            range_start + place(chosen.start)..range_start + place(chosen.end)
+        });
         self.selected_range = range;
         self.selection_reversed = false;
         self.replace_text_in_range(None, &text, window, cx);
@@ -5116,6 +5228,10 @@ impl EditorState {
             let caret =
                 (range_start + text.find('\n').map_or(0, |i| i + 1)).min(self.content.len());
             self.selected_range = caret..caret;
+        } else if let Some(kept) = kept {
+            self.selected_range = kept;
+        } else if !chosen.is_empty() {
+            self.selected_range = range_start..range_start + text.len();
         }
     }
 
@@ -5319,6 +5435,7 @@ impl EditorState {
     }
 
     fn move_to(&mut self, offset: usize, cx: &mut Context<Self>) {
+        let offset = self.caret_in_cell(offset);
         self.selected_range = offset..offset;
         // A deliberate caret move ends the current typing/deleting run and the
         // vertical-movement goal column.
@@ -5372,18 +5489,21 @@ impl EditorState {
     /// layout stored at the last paint, so it's valid for caret moves that don't
     /// change the text (arrow keys, click).
     pub fn caret_screen_bounds(&self) -> Option<Bounds<Pixels>> {
+        self.offset_screen_bounds(self.cursor_offset())
+    }
+
+    /// Where the caret would be painted at `offset`, from the last layout.
+    pub fn offset_screen_bounds(&self, offset: usize) -> Option<Bounds<Pixels>> {
         let bounds = self.last_bounds?;
-        let (row, col) = self.row_col(self.cursor_offset());
+        let (row, col) = self.row_col(offset.min(self.content.len()));
         let lh = self.line_h(row);
         let p = self
             .wrapped
             .get(row)
             .and_then(|l| caret_pos(l, self.bidi_map(row), self.display_col(row, col), lh))?;
         let top = bounds.top() + self.line_tops.get(row).copied().unwrap_or(px(0.)) + p.y;
-        Some(Bounds::from_corners(
-            point(bounds.left(), top),
-            point(bounds.left(), top + lh),
-        ))
+        let left = bounds.left() + p.x;
+        Some(Bounds::from_corners(point(left, top), point(left, top + lh)))
     }
 
     fn cursor_offset(&self) -> usize {

@@ -1006,7 +1006,8 @@ pub(crate) fn table_column_widths(
             let Some(line) = shape_cell(window, &view, font_size, None) else {
                 continue;
             };
-            widths[c] = widths[c].max(line.width() + pad * 2.);
+            // One pixel more than the text: at its exact width, a cell with a bold part wraps.
+            widths[c] = widths[c].max(line.width() + pad * 2. + px(1.));
             if avail.is_some() {
                 let mut from = 0;
                 for word in view.text.split(' ') {

@@ -36,6 +36,8 @@ struct Line {
     /// The displayed text and, for each of its bytes and its end, the byte of the source line.
     /// Table lines have one part per cell.
     parts: Vec<(String, Vec<usize>)>,
+    /// The links with an address, each at its bytes of the source line.
+    links: Vec<(Range<usize>, String)>,
 }
 
 /// Characters of one part that share a visual row.
@@ -52,6 +54,8 @@ struct Run {
     bounds: accesskit::Rect,
     /// The next run is on the same visual row.
     continues: bool,
+    /// The place in `Line::links` of the link that this run is part of.
+    link: Option<usize>,
 }
 
 #[derive(Default)]
@@ -78,6 +82,17 @@ fn describe(
     editor: &EditorState,
 ) -> Line {
     let whole = |text: &str, from: usize| (text.to_owned(), (from..=from + text.len()).collect());
+    let links: Vec<_> = if kind == Kind::Code {
+        Vec::new()
+    } else {
+        let found = syntax::links(line).into_iter();
+        found
+            .filter_map(|(range, hit)| match hit {
+                syntax::LinkHit::Url(url) => Some((range, url)),
+                _ => None,
+            })
+            .collect()
+    };
     let Some(style) = editor
         .markdown_style
         .as_ref()
@@ -86,6 +101,7 @@ fn describe(
         return Line {
             kind,
             parts: vec![whole(line, 0)],
+            links,
         };
     };
     if matches!(kind, Kind::Cell { .. }) {
@@ -94,8 +110,17 @@ fn describe(
             kind,
             parts: cells
                 .into_iter()
-                .map(|cell| whole(&line[cell.clone()], cell.start))
+                .map(|cell| {
+                    let caret = caret
+                        .filter(|at| cell.start <= *at && *at <= cell.end)
+                        .map(|at| at - cell.start);
+                    let (font, color) = (Font::default(), Hsla::default());
+                    let (text, _, map) =
+                        syntax::cell_runs(&line[cell.clone()], &font, color, caret, style);
+                    (text, map.into_iter().map(|at| cell.start + at).collect())
+                })
                 .collect(),
+            links,
         };
     }
     let (prefix, kind) = if let Some((length, _, checked)) = syntax::task_prefix(line) {
@@ -163,11 +188,13 @@ fn describe(
         return Line {
             kind,
             parts: vec![(label + &line[open + 2..close], offsets)],
+            links,
         };
     }
     Line {
         kind,
         parts: vec![(text, offsets)],
+        links,
     }
 }
 
@@ -403,6 +430,7 @@ fn push_line(
                 ),
             },
             continues: false,
+            link: None,
         };
         let mut visual_row = 0;
         let mut run = new_run(0);
@@ -422,12 +450,18 @@ fn push_line(
                 left = px(0.);
             }
             let wraps = character_row > visual_row;
-            if wraps || run.lengths.len() == RUN_CHARACTERS {
+            let link = line
+                .links
+                .iter()
+                .position(|(range, _)| range.contains(&map[*byte]));
+            let other = link != run.link && !run.lengths.is_empty();
+            if wraps || other || run.lengths.len() == RUN_CHARACTERS {
                 visual_row = character_row.max(visual_row);
                 run.continues = !wraps;
                 run.offsets.push(start + map[*byte]);
                 runs.push(std::mem::replace(&mut run, new_run(visual_row)));
             }
+            run.link = link;
             let blank = character.chars().all(char::is_whitespace);
             if space && !blank {
                 run.word_starts.push(run.lengths.len() as u8);
@@ -462,6 +496,17 @@ impl Accessibility {
             index,
             run.offsets[..run.lengths.len()].partition_point(|at| *at < offset),
         )
+    }
+
+    /// What some runs say, without the drawn box of a task.
+    fn name(&self, runs: Range<usize>) -> String {
+        let text: String = self.runs[runs]
+            .iter()
+            .map(|run| run.text.as_str())
+            .collect();
+        text.trim_start_matches(['\u{2610}', '\u{2611}'])
+            .trim()
+            .to_owned()
     }
 
     fn offset(&self, position: &TextPosition) -> Option<usize> {
@@ -533,6 +578,36 @@ impl Accessibility {
                 }
                 builder.push_child(ids[at], node);
             }
+            // The runs of one link go into a node of their own, in every kind of line.
+            let mut inside = Vec::new();
+            for at in index..end {
+                let run = &self.runs[at];
+                let url = run.link.and_then(|link| {
+                    let line = self.lines[row].1.as_ref()?;
+                    Some(line.links.get(link)?.1.as_str())
+                });
+                let Some(url) = url else {
+                    inside.push((run.part, ids[at]));
+                    continue;
+                };
+                let first = at == index
+                    || (self.runs[at - 1].part, self.runs[at - 1].link) != (run.part, run.link);
+                if !first {
+                    continue;
+                }
+                let same = |other: &&Run| (other.part, other.link) == (run.part, run.link);
+                let count = self.runs[at..end].iter().take_while(same).count();
+                let mut link = Node::new(Role::Link);
+                link.set_url(url);
+                link.set_label(self.name(at..at + count));
+                link.set_children(&ids[at..at + count]);
+                let parts = self.runs[at..at + count].iter().map(|run| run.bounds);
+                link.set_bounds(parts.reduce(|a, b| a.union(b)).unwrap_or(run.bounds));
+                let id = builder.synthetic_node_id(("link", row, at));
+                builder.push_child(id, link);
+                inside.push((run.part, id));
+            }
+            let whole: Vec<NodeId> = inside.iter().map(|(_, id)| *id).collect();
             let id = builder.synthetic_node_id(("line", row));
             let group = |role: Role, runs: &[NodeId]| {
                 let mut node = Node::new(role);
@@ -552,29 +627,10 @@ impl Accessibility {
             }
             match kind {
                 Kind::Text | Kind::Code => {
-                    // Expose bare/inline HTTP URLs inside a paragraph as real Link nodes.
-                    let mut text_children = Vec::new();
-                    for at in index..end {
-                        let url = self.runs[at]
-                            .text
-                            .split_whitespace()
-                            .find(|w| w.starts_with("https://") || w.starts_with("http://"));
-                        if let Some(url) = url {
-                            let link_id = builder.synthetic_node_id(("link", row, at));
-                            let mut link = Node::new(Role::Link);
-                            link.set_url(url);
-                            link.set_children(vec![ids[at]]);
-                            link.set_bounds(self.runs[at].bounds);
-                            builder.push_child(link_id, link);
-                            text_children.push(link_id);
-                        } else {
-                            text_children.push(ids[at]);
-                        }
-                    }
-                    children.extend(text_children);
+                    children.extend(whole);
                 }
                 Kind::Heading(level) => {
-                    let mut node = group(Role::Heading, &ids[index..end]);
+                    let mut node = group(Role::Heading, &whole);
                     // Counted from zero. The weight makes the heading a separate stretch of format.
                     node.set_level(level as usize - 1);
                     node.set_font_weight(700.);
@@ -588,7 +644,8 @@ impl Accessibility {
                     } else {
                         Toggled::False
                     });
-                    cb.set_children(&ids[index..end]);
+                    cb.set_label(self.name(index..end));
+                    cb.set_children(whole);
                     cb.set_bounds(bounds);
                     let cb_id = builder.synthetic_node_id(("task", row));
                     builder.push_child(cb_id, cb);
@@ -603,7 +660,7 @@ impl Accessibility {
                     } else {
                         Role::Blockquote
                     };
-                    let node = group(role, &ids[index..end]);
+                    let node = group(role, &whole);
                     builder.push_child(id, node);
                     children.push(id);
                 }
@@ -624,7 +681,12 @@ impl Accessibility {
                         } else {
                             Role::Cell
                         };
-                        let mut cell = group(role, &ids[at..next]);
+                        let content: Vec<NodeId> = inside
+                            .iter()
+                            .filter(|(of, _)| *of == part)
+                            .map(|(_, id)| *id)
+                            .collect();
+                        let mut cell = group(role, &content);
                         cell.set_bounds(self.runs[at].bounds);
                         cell.set_row_index(row_idx);
                         cell.set_column_index(col_idx);
@@ -673,5 +735,30 @@ impl Accessibility {
         if let Some(selection) = selection {
             editor.set_text_selection(selection);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[gpui::test]
+    fn links_and_cells_are_described_as_shown(cx: &mut gpui::TestAppContext) {
+        let editor = cx.add_window(EditorState::new);
+        editor
+            .update(cx, |editor, _, cx| {
+                editor.set_markdown_style(crate::markdown_syntax::tests::test_style(), cx);
+                let line = "| [Pens](https://example.com/p) | **7** |";
+                let kind = Kind::Cell { header: false };
+                let cells = describe(line, kind, (0, 0), None, editor);
+                let shown: Vec<_> = cells.parts.iter().map(|(text, _)| text.as_str()).collect();
+                assert_eq!(shown, ["Pens", "7"]);
+                assert_eq!(cells.parts[1].1[0], line.find('7').unwrap());
+                let url = "https://example.com/p".to_owned();
+                assert_eq!(cells.links, [(2..31, url)]);
+                let code = describe("[a](https://b.c)", Kind::Code, (0, 0), None, editor);
+                assert!(code.links.is_empty());
+            })
+            .unwrap();
     }
 }

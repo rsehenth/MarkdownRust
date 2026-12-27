@@ -494,12 +494,34 @@ fn render_sequence(source: &str, dark: bool) -> Option<String> {
     let pad = 32.0f32;
     let title_h = if title.is_some() { 30.0 } else { 0.0 };
     let row_h = 46.0f32;
-    let width = actors.len() as f32 * gap + pad * 2.0;
+    // Notes and messages to oneself may go past the first and the last actor.
+    let text_w = |text: &str, max: usize| text.chars().count().min(max) as f32 * 6.4;
+    let note_w = |text: &str| (text_w(text, 28) + 18.0).max(114.0);
+    let center = |idx: usize| idx as f32 * gap + gap * 0.5;
+    let (mut from_x, mut to_x) = (0.0f32, actors.len() as f32 * gap);
+    for item in &items {
+        let (a, b) = match item {
+            SeqItem::Message { from, to, text, .. } if from == to => {
+                (center(*from), center(*from) + 48.0 + text_w(text, 34))
+            }
+            SeqItem::Message { .. } => continue,
+            SeqItem::Note { from, to, side, text } => {
+                let (xa, xb, w) = (center(*from), center(*to), note_w(text));
+                match *side {
+                    "left" => (xa - 8.0 - w, xa),
+                    "right" => (xa, xa + 8.0 + w),
+                    _ => ((xa + xb - w) * 0.5, (xa + xb + w) * 0.5),
+                }
+            }
+        };
+        (from_x, to_x) = (from_x.min(a), to_x.max(b));
+    }
+    let width = to_x - from_x + pad * 2.0;
     let top_y = pad + title_h;
     let lifeline_start = top_y + box_h;
     let lifeline_end = lifeline_start + items.len() as f32 * row_h + 24.0;
     let height = lifeline_end + box_h + pad;
-    let cx_of = |idx: usize| pad + idx as f32 * gap + gap * 0.5;
+    let cx_of = |idx: usize| pad - from_x + center(idx);
     let t = theme(dark);
     let mut svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="{FONT}" font-size="12">"#
@@ -579,7 +601,7 @@ fn render_sequence(source: &str, dark: bool) -> Option<String> {
                         x1 + 44.0,
                         y + 13.0,
                         t.fg,
-                        esc(text)
+                        esc(&truncate_chars(text, 34))
                     );
                 } else {
                     let _ = write!(
@@ -605,9 +627,12 @@ fn render_sequence(source: &str, dark: bool) -> Option<String> {
             } => {
                 let (xa, xb) = (cx_of(*from), cx_of(*to));
                 let (nx, nw) = match *side {
-                    "left" => (xa - 122.0, 114.0),
-                    "right" => (xa + 8.0, 114.0),
-                    _ => (xa.min(xb) - 56.0, (xb - xa).abs() + 112.0),
+                    "left" => (xa - 8.0 - note_w(text), note_w(text)),
+                    "right" => (xa + 8.0, note_w(text)),
+                    _ => {
+                        let w = ((xb - xa).abs() + 112.0).max(note_w(text));
+                        ((xa + xb - w) * 0.5, w)
+                    }
                 };
                 let _ = write!(
                     svg,
@@ -761,7 +786,8 @@ fn render_vega_lite(source: &str, dark: bool) -> Option<String> {
             esc(title)
         );
     }
-    // Grid lines and Y ticks.
+    // Grid lines and Y ticks, with the decimals the steps need: 12.5 is not 12.
+    let scale = 10f64.powi((3 - span.max(1e-6).log10().floor() as i32).max(0));
     for step in 0..=4 {
         let val = y_min + span * (step as f64 / 4.0);
         let y = y_px(val);
@@ -773,11 +799,11 @@ fn render_vega_lite(source: &str, dark: bool) -> Option<String> {
         );
         let _ = write!(
             svg,
-            r#"<text x="{}" y="{}" text-anchor="end" dominant-baseline="middle" fill="{}">{:.0}</text>"#,
+            r#"<text x="{}" y="{}" text-anchor="end" dominant-baseline="middle" fill="{}">{}</text>"#,
             left - 8.0,
             y,
             t.muted,
-            val
+            (val * scale).round() / scale
         );
     }
     let _ = write!(
@@ -952,6 +978,21 @@ mod tests {
         let src = "st=>start: Start\nop=>operation: Process\ncond=>condition: Ok?\ne=>end: End\nst->op->cond\ncond(yes)->e\ncond(no)->op\n";
         let svg = render_extra_svg("flow", src, false).unwrap();
         assert!(svg.contains("<svg") && svg.contains("Start") && svg.contains("polygon"));
+    }
+
+    #[test]
+    fn notes_stay_inside_the_sequence() {
+        let source = "A->B: x\nNote right of B: a note longer than usual\nNote left of A: b";
+        let svg = render_extra_svg("sequence", source, false).unwrap();
+        let number = |text: &str, name: &str| -> f32 {
+            let rest = text.split_once(&format!(" {name}=\"")).unwrap().1;
+            rest.split('"').next().unwrap().parse().unwrap()
+        };
+        let width = number(&svg, "width");
+        for note in svg.split("<rect").filter(|rect| rect.contains("height=\"24\"")) {
+            let x = number(note, "x");
+            assert!(x > 0. && x + number(note, "width") < width, "{note}");
+        }
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! The outline on the left and the formatting panel on the right.
 use crate::chrome::{icon, icon_button, mini_button, theme_menu, tool};
 use crate::commands::{ALERTS, Command, Run, Wrap};
+use crate::format::Place;
 use crate::i18n::{t, tf};
 use crate::session::Mode;
 use crate::settings::{LAYOUTS, Layout, Settings, Typography, presets};
@@ -86,6 +87,9 @@ const NUMBERS: [(&str, f32, usize, Value); 6] = [
 impl Workspace {
     /// Whether the outline or the formatting panel is open.
     pub fn shows(&self, side: Command) -> bool {
+        if self.bare() {
+            return false;
+        }
         if self.narrow {
             return self.overlay == Some(side);
         }
@@ -96,6 +100,14 @@ impl Workspace {
     }
 
     pub fn toggle_side(&mut self, side: Command, window: &mut Window, cx: &mut Context<Self>) {
+        // Focus hides the panels, so asking for one leaves it, as in 1.3.0.
+        let hidden = self.bare();
+        if hidden {
+            self.leave_focus(window, cx);
+            if self.shows(side) {
+                return;
+            }
+        }
         if self.narrow {
             self.overlay = (self.overlay != Some(side)).then_some(side);
             return cx.notify();
@@ -369,20 +381,29 @@ impl Workspace {
             Some(editor) => editor.read(cx).formats(),
             None => (TurnKind::Text, Default::default()),
         };
-        let blocked = tab.filter(|_| editing.is_none()).map(|tab| {
-            t(match tab.mode {
-                _ if !tab.is_visual() => "formatPanel.blocked.plainText",
-                Mode::Reading => "formatPanel.blocked.readOnly",
-                _ => "formatPanel.blocked.source",
+        let blocked = editing.is_none().then(|| {
+            t(match tab.map(|tab| (tab.is_visual(), tab.mode)) {
+                None => "app.panel.noDocument",
+                Some((_, Mode::LogAnalysis)) => "app.panel.blockedLog",
+                Some((false, _)) => "formatPanel.blocked.plainText",
+                Some((_, Mode::Reading)) => "formatPanel.blocked.readOnly",
+                Some(_) => "formatPanel.blocked.source",
             })
         });
-        let off = editing.is_none();
-        let button = |id, icon, command, on: bool| {
+        let place = editing.map(|editor| Place::of(editor.read(cx)));
+        let table = place.as_ref().is_some_and(|place| place.table);
+        let can = |command| place.as_ref().is_some_and(|place| place.takes(command));
+        let button = |id, icon, command: Command, on: bool| {
+            let (can, on) = (can(command), on && place.is_some());
+            let name = command.label();
             tool(id, icon, command)
-                .disabled(off)
+                .disabled(!can)
+                .when(!can && place.is_some(), |button| {
+                    button.tooltip(tf("formatPanel.unavailableHere", &[("name", &name)]))
+                })
                 .toggled(on)
-                .selected(on && !off)
-                .when(on && !off, |button| button.bg(colors.primary.opacity(0.18)))
+                .selected(on)
+                .when(on, |button| button.bg(colors.primary.opacity(0.18)))
         };
         let wrap = |id, icon, wrap, on| button(id, icon, Command::Wrap(wrap), on);
         let turn = |id, icon, own| button(id, icon, Command::Turn(own), kind == own);
@@ -449,7 +470,7 @@ impl Workspace {
                 .child(turn("quote", "text-quote", TurnKind::Quote)),
         );
         let alerts = icon_button("alerts", "info", t("menu.paragraph.githubAlerts"))
-            .disabled(off)
+            .disabled(!can(Command::Alert(0)))
             .dropdown_menu(|menu, _, _| {
                 (0..ALERTS.len()).fold(menu, |menu, index| {
                     let command = Command::Alert(index);
@@ -458,7 +479,7 @@ impl Workspace {
             });
         let insert = section("formatPanel.insert").child(
             row()
-                .child(plain("table", "table", Command::Table))
+                .child(button("table", "table", Command::Table, table))
                 .child(plain("image", "image", Command::Image))
                 .child(plain("rule", "separator-horizontal", Command::Rule))
                 .child(turn("code-block", "square-code", TurnKind::Code))

@@ -921,6 +921,9 @@ fn scan_inline(
             && i + 1 < end
             && b[i + 1] == b'*'
             && let Some(close) = find2_unescaped(b, i + 2, end, b'*', b'*')
+            // `***a***`: the first star of the end belongs to the italic inside.
+            && let inner = b[i + 2..close].iter().filter(|c| **c == b'*').count() % 2
+            && let close = close + usize::from(inner == 1 && b[..end].get(close + 2) == Some(&b'*'))
         {
             let id = *next_id;
             *next_id += 1;
@@ -947,7 +950,7 @@ fn scan_inline(
         // Italic: *text* — escaped `\*` stays literal.
         if c == b'*'
             && !is_backslash_escaped(b, i)
-            && let Some(close) = find1_unescaped(b, i + 1, end, b'*')
+            && let Some(close) = find_star_close(b, i + 1, end)
             && close > i + 1
         {
             let id = *next_id;
@@ -1496,6 +1499,19 @@ fn push(out: &mut Vec<Span>, range: Range<usize>, style: Style) {
 /// First index of byte `c` in `b[from..end]`.
 fn find1(b: &[u8], from: usize, end: usize, c: u8) -> Option<usize> {
     (from..end).find(|&k| b[k] == c)
+}
+
+/// The single `*` that ends an italic: the bold spans inside it are passed over.
+fn find_star_close(b: &[u8], from: usize, end: usize) -> Option<usize> {
+    let mut at = from;
+    loop {
+        let k = find1_unescaped(b, at, end, b'*')?;
+        let bold = b[..end].get(k + 1) == Some(&b'*');
+        match find2_unescaped(b, k + 2, end, b'*', b'*').filter(|_| bold) {
+            Some(close) => at = close + 2,
+            None => return Some(k),
+        }
+    }
 }
 
 /// First UNESCAPED index of byte `c` — a `\`-escaped occurrence (odd
@@ -2573,8 +2589,11 @@ pub(crate) fn table_cell_ranges(line: &str) -> Vec<Range<usize>> {
     for piece in split_unescaped_pipes(inner) {
         let lead = piece.len() - piece.trim_start().len();
         let trail = piece.len() - piece.trim_end().len();
-        let start = base + seg + lead;
-        out.push(start..(base + seg + piece.len() - trail).max(start));
+        // The place of a blank cell is after its first space: `|  |` becomes `| a |`.
+        let blank = piece.trim().is_empty();
+        let start = base + seg + if blank { lead.min(1) } else { lead };
+        let end = base + seg + piece.len() - trail;
+        out.push(start..if blank { start } else { end });
         seg += piece.len() + 1; // + the `|`
     }
     out
@@ -2726,6 +2745,25 @@ pub(crate) mod tests {
         assert_eq!(
             emphasis_spans("mid _span here_ end"),
             vec![("span here".to_string(), false, true)]
+        );
+    }
+
+    #[test]
+    fn bold_and_italic_nest() {
+        for line in ["***a***", "**x *a***", "*x **a***", "*x **a** y*"] {
+            let found = emphasis_spans(line);
+            assert!(
+                found.contains(&("a".to_string(), true, true)),
+                "{line}: {found:?}"
+            );
+            assert!(
+                found.iter().all(|(text, ..)| !text.contains('*')),
+                "{line}: {found:?}"
+            );
+        }
+        assert_eq!(
+            emphasis_spans("*a* **b**"),
+            vec![("a".to_string(), false, true), ("b".to_string(), true, false)]
         );
     }
 

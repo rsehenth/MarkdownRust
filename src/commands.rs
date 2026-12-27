@@ -458,8 +458,7 @@ pub fn menus(workspace: &Workspace, folded: bool) -> Vec<Menu> {
         let checked = match command {
             Mode(own) => mode == Some(own),
             Layout(own) => settings.layout == own,
-            Outline => settings.outline,
-            Panel => settings.panel,
+            Outline | Panel => workspace.shows(command),
             LineGuides => settings.line_guides,
             LineNumbers => settings.line_numbers,
             WrapLines => settings.wrap,

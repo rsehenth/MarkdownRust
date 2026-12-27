@@ -8,6 +8,24 @@ pub struct Heading {
     pub offset: usize,
 }
 
+/// The anchors GitHub gives to the headings: a repeated one ends in `-1`, `-2`...
+pub fn anchors(headings: &[Heading]) -> Vec<String> {
+    let mut list: Vec<String> = Vec::new();
+    for heading in headings {
+        let kept = heading.text.trim().chars().filter_map(|c| match c {
+            ' ' => Some('-'),
+            c if c.is_alphanumeric() || c == '-' || c == '_' => Some(c),
+            _ => None,
+        });
+        let base = kept.collect::<String>().to_lowercase();
+        let free = std::iter::once(base.clone())
+            .chain((1..).map(|again| format!("{base}-{again}")))
+            .find(|anchor| !list.contains(anchor));
+        list.extend(free);
+    }
+    list
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Analysis {
     pub headings: Vec<Heading>,
@@ -79,6 +97,8 @@ mod tests {
             .map(|h| (h.level, h.text.as_str()))
             .collect();
         assert_eq!(headings, [(1, "One two"), (2, "Three")]);
+        let again = analyze("# A b!\n\n# A b\n", true).headings;
+        assert_eq!(anchors(&again), ["a-b", "a-b-1"]);
         assert_eq!(found.headings[0].offset, text.find("# One").unwrap());
         assert_eq!(found.lines, 15);
         assert_eq!(words("漢字 ok, água"), 4);

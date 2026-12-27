@@ -13,3 +13,10 @@ Origin: `zorite-editor` 0.11.17 from crates.io (MIT, commit `6971721ecfe4dc05150
 - **Mode-switch history**: new `History`, `EditorState::take_history`, `EditorState::restore_history`, and `History::push_external_change` so undo/redo steps survive switching between visual Editing and Source mode without copying the document.
 - **Unicode safety**: `revert` clamps restored caret offsets with `floor_char_boundary`. Added a unit test covering combining accents and multibyte deltas in `History::push_external_change`.
 - **Stage 4 parity**: opt-in automatic bracket/quote pairs (`set_auto_pairs`), closer skip-over and empty-pair backspace; diagram fence routing (`flow`, `flowchart`, `sequence`, `seq`, `vega`, `vega-lite`) through `block_mermaid`; safe inline HTML subset (`<b>`/`<strong>`, `<i>`/`<em>`, `<s>`/`<del>`, `<code>`, `<kbd>`, `<sup>`, `<sub>`, `<br>`/`<br/>`, `<details>`, `<summary>`, HTML comments) plus inline `^sup^` and `~sub~`; viewport-only AccessKit tree for documents over 400 lines, real `Role::Link` and `Role::CheckBox` task nodes, and table `row_count`/`column_count`/`row_index`/`column_index`.
+
+## Corrected in stage 4
+
+- **Caret**: it never rests at the border of a table row outside a cell, nor on the opening fence of a drawn diagram.
+- **Formatting**: `toggle_wrap_pair` writes markers on each line of a selection, keeps spaces outside, and does nothing in code, formulas or across cells. `turn_into` leaves tables alone. New `in_table` and `offset_screen_bounds`; bold inside italics is recognized.
+- **Tables**: a blank cell takes text after its first space; columns are one pixel wider than their text, so that a bold part never wraps.
+- **Screen readers**: one named link node for each link with an address, also in cells, lists and headings; cells without hidden markers; named task boxes.

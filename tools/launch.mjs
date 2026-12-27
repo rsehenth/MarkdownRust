@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createInterface } from 'node:readline'
-import { ELECTRON_EXE, PROBE, PROFILES, RUST_EXE } from './paths.mjs'
+import { ELECTRON_EXE, PROBE, PROFILES, RESULTS, RUST_EXE } from './paths.mjs'
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -46,4 +46,6 @@ export function electron(file, port, extra = []) {
   return launch([ELECTRON_EXE, `--remote-debugging-port=${port}`, '--disable-features=CalculateNativeWinOcclusion', ...extra, '--user-data-dir', profile, file])
 }
 
-export const rust = (...args) => launch([RUST_EXE, ...args])
+/** This program, never with the person's own profile: without `--profile` or `--drive` it gets a new one. */
+export const rust = (...args) => launch([RUST_EXE, ...args,
+  ...(args.includes('--profile') || args.includes('--drive') ? [] : ['--profile', path.join(RESULTS, 'profiles', `${process.pid}-${Date.now()}`)])])

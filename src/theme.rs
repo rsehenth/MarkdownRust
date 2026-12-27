@@ -288,10 +288,10 @@ impl Look {
             "name": self.code.name,
             "appearance": if self.document.dark { "dark" } else { "light" },
             "style": {
-                "editor.background": page("background"), "editor.foreground": page("text"),
+                "editor.background": hex(bg), "editor.foreground": page("text"),
                 "editor.active_line.background": hex(self.document.document("text").opacity(0.04)),
                 "editor.line_number": page("faint"), "editor.active_line_number": page("text"),
-                "editor.gutter.background": page("background"),
+                "editor.gutter.background": hex(bg),
                 "syntax": syntax,
             },
         });

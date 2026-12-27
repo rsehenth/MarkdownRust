@@ -7,7 +7,7 @@ use crate::logs::LogState;
 use crate::modals::{Modal, PrefsTab};
 use crate::session::{self, Mode, Place, Profile, Session, Unsaved};
 use crate::settings::{Layout, Settings};
-use crate::text::{Analysis, analyze};
+use crate::text::{self, Analysis, analyze};
 use crate::theme::{self, Look};
 use crate::{chrome, code, format, media, pdf, print};
 use futures::channel::oneshot;
@@ -416,7 +416,7 @@ impl Workspace {
 
     fn labels() -> Labels {
         Labels {
-            editor: t("app.theme.document"),
+            editor: t("documentLayout.document"),
             image: t("menu.format.image"),
             cut: t("menu.edit.cut"),
             copy: t("menu.edit.copy"),
@@ -561,18 +561,10 @@ impl Workspace {
         let (path, anchor) = link.split_once('#').unwrap_or((link, ""));
         let decoded = media::percent_decode(anchor).unwrap_or_default();
         if path.is_empty() {
-            let slug = |text: &str| {
-                let kept = text.to_lowercase().replace(' ', "-");
-                kept.chars()
-                    .filter(|c| c.is_alphanumeric() || "-_".contains(*c))
-                    .collect::<String>()
-            };
-            let wanted = slug(&decoded);
-            let found = tab
-                .analysis
-                .headings
-                .iter()
-                .find(|h| slug(&h.text) == wanted);
+            let headings = &tab.analysis.headings;
+            let wanted = decoded.to_lowercase();
+            let at = text::anchors(headings).iter().position(|a| *a == wanted);
+            let found = at.map(|index| &headings[index]);
             if let Some(offset) = found.map(|heading| heading.offset) {
                 self.show_offset(offset, cx);
             }
@@ -652,17 +644,20 @@ impl Workspace {
             editor.update(cx, |e, _| e.restore_history(history));
         }
         self.find = None;
+        self.quick = None;
         if tab.mode == Mode::LogAnalysis {
             self.ensure_log_analysis(self.active, window, cx);
-        } else {
-            self.focus_editor(window, cx);
         }
+        self.focus_editor(window, cx);
         self.analyze(self.active, Duration::ZERO, window, cx);
         cx.notify();
     }
 
     pub fn focus_editor(&self, window: &mut Window, cx: &mut Context<Self>) {
-        match self.tab().map(|tab| &tab.body) {
+        // The log view does not draw the editor: with the focus there, every command, shortcut and
+        // button would act on nothing.
+        let shown = self.tab().filter(|tab| tab.mode != Mode::LogAnalysis);
+        match shown.map(|tab| &tab.body) {
             Some(Body::Live(editor)) => editor.focus_handle(cx).focus(window, cx),
             Some(Body::Source(editor)) => editor.update(cx, |editor, cx| editor.focus(window, cx)),
             _ => self.focus.focus(window, cx),
@@ -670,6 +665,7 @@ impl Workspace {
     }
 
     fn set_mode(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
+        self.quick = None;
         let Some(tab) = self.tab_mut() else {
             return;
         };
@@ -682,6 +678,7 @@ impl Workspace {
         // Preserve visual editor undo/redo history before destroying LiveState.
         if !was_source
             && source
+            && mode != Mode::LogAnalysis
             && let Body::Live(editor) = &tab.body
         {
             let text_snapshot = editor.read(cx).text().to_owned();
@@ -694,6 +691,7 @@ impl Workspace {
             let active = self.active;
             self.find = None;
             self.ensure_log_analysis(active, window, cx);
+            self.focus_editor(window, cx);
             return cx.notify();
         }
         if was_source == source {
@@ -889,6 +887,7 @@ impl Workspace {
         if !open.eq(&self.session.open) {
             self.save_session(window, cx);
         }
+        self.place_quick(window, cx);
         let Some(tab) = self.tabs.get_mut(self.active) else {
             return;
         };
@@ -926,7 +925,8 @@ impl Workspace {
         let y = (offset.y - move_by).clamp(-tab.scroll.max_offset().y, px(0.));
         if (y - offset.y).abs() > px(0.5) {
             tab.scroll.set_offset(point(offset.x, y));
-            window.refresh();
+            // This runs while painting, when a refresh is ignored.
+            window.on_next_frame(|window, _| window.refresh());
         }
     }
 
@@ -1173,6 +1173,7 @@ impl Workspace {
         self.keep_place(cx);
         self.active = index;
         self.find = None;
+        self.quick = None;
         self.tab_scroll.scroll_to_item(index);
         if let Body::Waiting = self.tabs[index].body
             && let Some(path) = self.tabs[index].document.path.clone()
@@ -1537,6 +1538,7 @@ impl Workspace {
         let _ = std::fs::remove_file(self.profile.unsaved_file(id));
         self.closed_headings.retain(|(tab, _)| *tab != id);
         self.find = None;
+        self.quick = None;
         if index < self.active || self.active >= self.tabs.len() {
             self.active = self.active.saturating_sub(1);
         }
@@ -1807,12 +1809,7 @@ impl Workspace {
         });
         cx.spawn_in(window, async move |_, cx| {
             if let Ok(Ok(Some(paths))) = paths.await {
-                // Relative when it is beside or below the document, so both can move together.
-                let path = paths[0].strip_prefix(&folder).unwrap_or(&paths[0]);
-                let mut address = path.display().to_string();
-                if path.is_absolute() {
-                    address.insert_str(0, "file:///");
-                }
+                let address = format::address(&paths[0], &folder);
                 editor.update(cx, |e, cx| format::insert_image(e, &address, cx));
             }
         })
@@ -1978,7 +1975,7 @@ impl Workspace {
                 self.set(window, cx, |settings| settings.language = code);
             }
             Command::Image => {
-                if self.tab().is_some_and(|tab| tab.mode == Mode::Editing) {
+                if self.formattable(command, cx).is_some() {
                     self.choose_image(window, cx);
                 }
             }
@@ -2019,15 +2016,27 @@ impl Workspace {
         }
     }
 
-    fn format(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
+    /// The visual editor, when the command can act at its caret; otherwise says why not.
+    fn formattable(
+        &mut self,
+        command: Command,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<LiveState>> {
         let editing = self.tab().filter(|tab| tab.mode == Mode::Editing);
-        let Some(editor) = editing.and_then(Tab::live).cloned() else {
-            return;
-        };
-        let column = t("app.insert.column");
-        editor.update(cx, |editor, cx| {
-            format::run(editor, command, &column, window, cx)
-        });
+        let editor = editing.and_then(Tab::live)?.clone();
+        if format::Place::of(editor.read(cx)).takes(command) {
+            return Some(editor);
+        }
+        let name = command.label();
+        self.message = tf("formatPanel.unavailableHere", &[("name", &name)]);
+        cx.notify();
+        None
+    }
+
+    fn format(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(editor) = self.formattable(command, cx) {
+            editor.update(cx, |editor, cx| format::run(editor, command, window, cx));
+        }
         self.focus_editor(window, cx);
     }
 
