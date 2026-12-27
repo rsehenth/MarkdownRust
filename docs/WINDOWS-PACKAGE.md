@@ -12,10 +12,10 @@ Setup and Preferences register Markdown Rust as a candidate for selected types a
 
 ## Build
 
-Use NSIS 3.11 and a clean checkout. Run the build with the project wrapper, then package the matching PE on Windows.
+Use NSIS 3.11 and a clean checkout. Build with source path remapping, then package the matching PE on Windows.
 
 ```powershell
-sh cargo.sh build --release --locked
+.\tools\build-windows.ps1
 .\tools\package-windows.ps1 -App .\target\release\markdown-rust.exe -MakeNsis 'C:\Tools\nsis-3.11\makensis.exe' -Output .\results\windows-package
 ```
 
