@@ -22,6 +22,7 @@ mod media;
 mod modals;
 mod net;
 mod output;
+mod open_dialog;
 mod pandoc;
 mod panels;
 mod pdf;
@@ -132,6 +133,12 @@ fn main() {
     {
         let done = selection.to_str().is_some_and(associations::setup_register);
         std::process::exit(if done { 0 } else { 1 });
+    }
+    if let [flag, shortcut, expected] = &list[..]
+        && flag == "--shortcut-owned"
+    {
+        let status = associations::shortcut_owned(shortcut.as_ref(), expected.as_ref());
+        std::process::exit(status as i32);
     }
     // For the test scripts: `<file> --pdf|--print <output>` works without a window.
     if let [file, kind, output] = &list[..]

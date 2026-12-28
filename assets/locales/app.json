@@ -1000,9 +1000,44 @@
   "es": "Escala de la interfaz"
  },
  "prefs.scaleDesc": {
-  "en": "Scales the window contents, including the page. Document font settings and PDF output stay the same. System dialogs use Windows scaling.",
-  "pt": "Amplia ou reduz o conteúdo da janela, inclusive a página. A fonte configurada no documento e os PDFs ficam iguais. As caixas de diálogo do sistema usam a escala do Windows.",
-  "es": "Ajusta el tamaño del contenido de la ventana, incluida la página. La fuente configurada en el documento y los PDF se mantienen. Los diálogos del sistema usan la escala de Windows."
+  "en": "Multiplies Windows display scaling for the window contents. Document font settings and PDF/HTML exports stay independent. System dialogs use Windows scaling.",
+  "pt": "Multiplica a escala de exibição do Windows para o conteúdo da janela. A fonte do documento e as exportações em PDF/HTML ficam independentes. As caixas do sistema usam a escala do Windows.",
+  "es": "Multiplica la escala de pantalla de Windows para el contenido de la ventana. La fuente del documento y las exportaciones en PDF/HTML son independientes. Los diálogos del sistema usan la escala de Windows."
+ },
+ "prefs.scaleReset": {
+  "en": "Reset to 100%",
+  "pt": "Voltar a 100%",
+  "es": "Volver al 100%"
+ },
+ "openDialog.supported": {
+  "en": "Supported files",
+  "pt": "Arquivos suportados",
+  "es": "Archivos compatibles"
+ },
+ "openDialog.markdown": {
+  "en": "Markdown files",
+  "pt": "Arquivos Markdown",
+  "es": "Archivos Markdown"
+ },
+ "openDialog.text": {
+  "en": "Plain text files",
+  "pt": "Arquivos de texto",
+  "es": "Archivos de texto"
+ },
+ "openDialog.log": {
+  "en": "Log files",
+  "pt": "Arquivos de log",
+  "es": "Archivos de registro"
+ },
+ "openDialog.config": {
+  "en": "Configuration files",
+  "pt": "Arquivos de configuração",
+  "es": "Archivos de configuración"
+ },
+ "openDialog.all": {
+  "en": "All files",
+  "pt": "Todos os arquivos",
+  "es": "Todos los archivos"
  },
  "outline.go": {
   "en": "Go to section",
@@ -1074,10 +1109,15 @@
   "pt": "Associações de arquivos",
   "es": "Asociaciones de archivos"
  },
- "associations.add": {
-  "en": "Add file type",
-  "pt": "Adicionar tipo",
-  "es": "Añadir tipo"
+ "associations.apply": {
+  "en": "Apply selected",
+  "pt": "Aplicar selecionadas",
+  "es": "Aplicar seleccionadas"
+ },
+ "associations.refresh": {
+  "en": "Refresh status",
+  "pt": "Atualizar estado",
+  "es": "Actualizar estado"
  },
  "associations.open": {
   "en": "Open Windows default apps",
@@ -1085,9 +1125,9 @@
   "es": "Abrir aplicaciones predeterminadas de Windows"
  },
  "associations.instructions": {
-  "en": "Add a file type to list Markdown Rust as an option. In Windows Default apps, choose Markdown Rust for each type you want it to open by default.",
-  "pt": "Adicione um tipo de arquivo para oferecer o Markdown Rust como opção. Nos aplicativos padrão do Windows, escolha o Markdown Rust para cada tipo que deseja abrir com ele.",
-  "es": "Añade un tipo de archivo para ofrecer Markdown Rust como opción. En las aplicaciones predeterminadas de Windows, elige Markdown Rust para cada tipo que quieras abrir con él."
+  "en": "Select file types and confirm to register Markdown Rust with the official document icon. Existing choices are kept. Windows requires confirming default apps in Settings.",
+  "pt": "Selecione os tipos e confirme para registrar o Markdown Rust com o ícone oficial de documento. As escolhas anteriores são mantidas. O Windows exige confirmar os aplicativos padrão nas Configurações.",
+  "es": "Selecciona los tipos y confirma para registrar Markdown Rust con el icono oficial de documento. Se conservan las elecciones anteriores. Windows exige confirmar las aplicaciones predeterminadas en Configuración."
  },
  "associations.portable": {
   "en": "Install Markdown Rust to add file types from this page.",
@@ -1105,9 +1145,19 @@
   "es": "Sin registrar"
  },
  "associations.listed": {
-  "en": "Available in Windows. Choose it to make it the default.",
-  "pt": "Disponível no Windows. Selecione para torná-lo o padrão.",
-  "es": "Disponible en Windows. Selecciónalo para usarlo por defecto."
+  "en": "Registered — waiting for confirmation in Windows Default apps",
+  "pt": "Registrado — aguardando confirmação nos Aplicativos padrão do Windows",
+  "es": "Registrado — esperando confirmación en Aplicaciones predeterminadas de Windows"
+ },
+ "associations.confirmNotice": {
+  "en": "Selected extensions were registered. Confirm Markdown Rust as the default in Windows Settings, then return here to see the updated status.",
+  "pt": "As extensões selecionadas foram registradas. Confirme o Markdown Rust como padrão nas Configurações do Windows e volte aqui para ver o estado atualizado.",
+  "es": "Las extensiones seleccionadas se registraron. Confirma Markdown Rust como predeterminado en la Configuración de Windows y vuelve aquí para ver el estado actualizado."
+ },
+ "associations.allConfirmed": {
+  "en": "All selected extensions are already confirmed as the Windows default.",
+  "pt": "Todas as extensões selecionadas já estão confirmadas como padrão do Windows.",
+  "es": "Todas las extensiones seleccionadas ya están confirmadas como predeterminadas de Windows."
  },
  "associations.default": {
   "en": "Current Windows default",
@@ -1115,8 +1165,8 @@
   "es": "Predeterminado actual de Windows"
  },
  "associations.error": {
-  "en": "Could not register this file type. Try again or rerun Setup.",
-  "pt": "Não foi possível registrar este tipo. Tente novamente ou execute o instalador.",
-  "es": "No se pudo registrar este tipo. Inténtalo de nuevo o ejecuta el instalador."
+  "en": "Could not register the selected file types. Try again or rerun Setup.",
+  "pt": "Não foi possível registrar os tipos selecionados. Tente novamente ou execute o instalador.",
+  "es": "No se pudieron registrar los tipos seleccionados. Inténtalo de nuevo o ejecuta el instalador."
  }
 }

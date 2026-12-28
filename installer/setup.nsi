@@ -47,6 +47,10 @@ Var Type10
 !insertmacro MUI_PAGE_WELCOME
 Page custom AssociationsPage ReadSelection
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_NOTCHECKED
+!define MUI_FINISHPAGE_RUN_TEXT "$(DesktopShortcut)"
+!define MUI_FINISHPAGE_RUN_FUNCTION CreateDesktopShortcut
 !define MUI_FINISHPAGE_SHOWREADME
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(DefaultApps)"
@@ -63,15 +67,24 @@ Page custom AssociationsPage ReadSelection
 LangString TypesTitle ${LANG_ENGLISH} "File associations"
 LangString TypesTitle ${LANG_PORTUGUESEBR} "Associações de arquivos"
 LangString TypesTitle ${LANG_SPANISH} "Asociaciones de archivos"
-LangString TypesHelp ${LANG_ENGLISH} "Choose file types to offer Markdown Rust for. To change the default for a type, choose Markdown Rust in Windows Default apps after setup. You can leave every box unchecked."
-LangString TypesHelp ${LANG_PORTUGUESEBR} "Escolha os tipos que poderão abrir com o Markdown Rust. Para mudar o padrão de um tipo, escolha o Markdown Rust nos aplicativos padrão do Windows após a instalação. Você pode desmarcar todas as caixas."
-LangString TypesHelp ${LANG_SPANISH} "Elige los tipos que podrán abrirse con Markdown Rust. Para cambiar el valor predeterminado de un tipo, elige Markdown Rust en las aplicaciones predeterminadas de Windows después de instalar. Puedes desmarcar todas las casillas."
+LangString TypesHelp ${LANG_ENGLISH} "Choose file types to offer Markdown Rust for (with the official document icon when active). Windows requires confirming the default app in Settings. Previous defaults stay unchanged until you confirm. You can uncheck every box."
+LangString TypesHelp ${LANG_PORTUGUESEBR} "Escolha os tipos de arquivo para oferecer o Markdown Rust (com o ícone oficial de documento quando ativo). O Windows exige confirmar o aplicativo padrão nas Configurações. Os padrões anteriores são mantidos até você confirmar. Você pode desmarcar todas as caixas."
+LangString TypesHelp ${LANG_SPANISH} "Elige los tipos de archivo para ofrecer Markdown Rust (con el icono oficial de documento cuando esté activo). Windows exige confirmar la aplicación predeterminada en Configuración. Los valores anteriores se mantienen hasta que confirmes. Puedes desmarcar todas las casillas."
 LangString TypesExisting ${LANG_ENGLISH} "Setup adds selected types and keeps previous registrations."
 LangString TypesExisting ${LANG_PORTUGUESEBR} "O instalador adiciona os tipos selecionados e mantém os registros anteriores."
 LangString TypesExisting ${LANG_SPANISH} "El instalador añade los tipos seleccionados y conserva los registros anteriores."
-LangString DefaultApps ${LANG_ENGLISH} "Open Windows Default apps to choose your defaults"
-LangString DefaultApps ${LANG_PORTUGUESEBR} "Abrir os aplicativos padrão do Windows para escolher"
-LangString DefaultApps ${LANG_SPANISH} "Abrir las aplicaciones predeterminadas de Windows para elegir"
+LangString DesktopShortcut ${LANG_ENGLISH} "Create desktop shortcut"
+LangString DesktopShortcut ${LANG_PORTUGUESEBR} "Criar atalho na área de trabalho"
+LangString DesktopShortcut ${LANG_SPANISH} "Crear acceso directo en el escritorio"
+LangString DesktopConflict ${LANG_ENGLISH} "A shortcut named $\"Markdown Rust$\" already exists on the desktop and points to another target. Setup left it unchanged."
+LangString DesktopConflict ${LANG_PORTUGUESEBR} "Já existe um atalho chamado $\"Markdown Rust$\" na área de trabalho apontando para outro destino. O instalador não o alterou."
+LangString DesktopConflict ${LANG_SPANISH} "Ya existe un acceso directo llamado $\"Markdown Rust$\" en el escritorio que apunta a otro destino. El instalador no lo modificó."
+LangString StartMenuConflict ${LANG_ENGLISH} "A Start menu shortcut named $\"Markdown Rust$\" already exists and points to another target. Setup left it unchanged."
+LangString StartMenuConflict ${LANG_PORTUGUESEBR} "Já existe um atalho chamado $\"Markdown Rust$\" no menu Iniciar apontando para outro destino. O instalador não o alterou."
+LangString StartMenuConflict ${LANG_SPANISH} "Ya existe un acceso directo llamado $\"Markdown Rust$\" en el menú Inicio que apunta a otro destino. El instalador no lo modificó."
+LangString DefaultApps ${LANG_ENGLISH} "Open Markdown Rust in Windows Default apps to confirm your defaults"
+LangString DefaultApps ${LANG_PORTUGUESEBR} "Abrir o Markdown Rust nos aplicativos padrão do Windows para confirmar"
+LangString DefaultApps ${LANG_SPANISH} "Abrir Markdown Rust en las aplicaciones predeterminadas de Windows para confirmar"
 LangString CloseApp ${LANG_ENGLISH} "Close Markdown Rust and run Setup again. Setup could not replace the application file."
 LangString CloseApp ${LANG_PORTUGUESEBR} "Feche o Markdown Rust e execute o instalador novamente. Não foi possível substituir o aplicativo."
 LangString CloseApp ${LANG_SPANISH} "Cierra Markdown Rust y vuelve a ejecutar el instalador. No se pudo reemplazar la aplicación."
@@ -189,11 +202,26 @@ Function ReadSelection
     !insertmacro ReadCheck 10 1024
 FunctionEnd
 
+Function CreateDesktopShortcut
+    ClearErrors
+    ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
+    ${If} ${Errors}
+    ${OrIf} $0 == 2
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(DesktopConflict)" /SD IDOK
+    ${Else}
+        CreateShortcut "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
+        WriteRegDWORD HKCU "${UNINSTALL_KEY}" "DesktopShortcut" 1
+    ${EndIf}
+FunctionEnd
+
 Function ShowDefaultApps
-    ExecShell "open" "ms-settings:defaultapps"
+    ExecShell "open" "ms-settings:defaultapps?registeredAppUser=Markdown%20Rust"
 FunctionEnd
 
 Function FinishShow
+    ${If} $Updating == 1
+        ShowWindow $mui.FinishPage.Run ${SW_HIDE}
+    ${EndIf}
     ${If} $OpenSettings == 0
         ShowWindow $mui.FinishPage.ShowReadme ${SW_HIDE}
     ${EndIf}
@@ -257,8 +285,23 @@ replace_app:
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "SetupLanguage" $LANGUAGE
-    CreateShortcut "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"
-    IfErrors files_failed
+    ClearErrors
+    ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
+    ${If} ${Errors}
+    ${OrIf} $0 == 2
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(StartMenuConflict)" /SD IDOK
+    ${Else}
+        CreateShortcut "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
+        IfErrors files_failed
+    ${EndIf}
+    ${If} $Updating == 1
+        ClearErrors
+        ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
+        ${IfNot} ${Errors}
+        ${AndIf} $0 == 0
+            CreateShortcut "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
+        ${EndIf}
+    ${EndIf}
 
     ${If} $Selection <> 0
         ExecWait '"$INSTDIR\MarkdownRust.exe" --setup-register $Selection' $0
@@ -296,11 +339,27 @@ FunctionEnd
 !macroend
 
 Section "Uninstall"
-    Delete "$INSTDIR\MarkdownRust.exe"
     IfFileExists "$INSTDIR\MarkdownRust.exe" 0 remove
+    ClearErrors
+    Rename "$INSTDIR\MarkdownRust.exe" "$INSTDIR\MarkdownRust.removing.exe"
+    IfErrors 0 check_shortcuts
     MessageBox MB_OK|MB_ICONSTOP "$(RemoveClose)" /SD IDOK
     SetErrorLevel 1
     Abort
+check_shortcuts:
+    ClearErrors
+    ExecWait '"$INSTDIR\MarkdownRust.removing.exe" --shortcut-owned "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
+    ${IfNot} ${Errors}
+    ${AndIf} $0 == 0
+        Delete "$DESKTOP\Markdown Rust.lnk"
+    ${EndIf}
+    ClearErrors
+    ExecWait '"$INSTDIR\MarkdownRust.removing.exe" --shortcut-owned "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
+    ${IfNot} ${Errors}
+    ${AndIf} $0 == 0
+        Delete "$SMPROGRAMS\Markdown Rust.lnk"
+    ${EndIf}
+    Delete "$INSTDIR\MarkdownRust.removing.exe"
 remove:
     !insertmacro ForgetType ".md"
     !insertmacro ForgetType ".markdown"
@@ -319,7 +378,6 @@ remove:
     DeleteRegKey /ifempty HKCU "Software\MarkdownRust"
     DeleteRegKey HKCU "${UNINSTALL_KEY}"
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
-    Delete "$SMPROGRAMS\Markdown Rust.lnk"
     Delete "$INSTDIR\LICENSE"
     Delete "$INSTDIR\THIRD_PARTY_NOTICES.md"
     Delete "$INSTDIR\THIRD_PARTY_CRATES.txt"

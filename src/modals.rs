@@ -1,6 +1,6 @@
 //! Native overlays: Command Palette, Search in Open Documents, Bookmarks, and Preferences.
 use crate::chrome::{icon, icon_button};
-use crate::scale::SCALES;
+use crate::scale::{MAX_SCALE, MIN_SCALE, SCALE_STEP, normalize_scale};
 use crate::theme_menu::Part;
 use crate::commands::{self, Command, Run};
 use crate::document::Document;
@@ -18,9 +18,11 @@ use gpui::{
     Size, StatefulInteractiveElement, Styled, Subscription, Window, WindowControlArea, div, point,
     prelude::FluentBuilder, px,
 };
-use gpui_component::button::Button;
+use gpui_component::button::{Button, ButtonVariants};
+use gpui_component::checkbox::Checkbox;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::menu::{DropdownMenu, PopupMenuItem};
+use gpui_component::slider::{Slider, SliderEvent, SliderState};
 use gpui_component::switch::Switch;
 use gpui_component::{ActiveTheme, Disableable, FocusTrapElement, Selectable, Sizable, TITLE_BAR_HEIGHT, h_flex, v_flex};
 use std::path::PathBuf;
@@ -140,6 +142,8 @@ impl Workspace {
 
     pub fn close_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.guide_seen();
+        self.scale_slider = None;
+        self.scale_preview = None;
         if self.modal.take().is_some() {
             self.focus_editor(window, cx);
             cx.notify();
@@ -334,6 +338,47 @@ impl Workspace {
         if tab == PrefsTab::Associations {
             self.associations = crate::associations::states();
             self.association_error = false;
+            self.update_assoc_notice();
+        }
+        if tab == PrefsTab::General {
+            let current = self.settings.scale as f32;
+            match &self.scale_slider {
+                Some((slider, _)) => {
+                    slider.update(cx, |state, cx| state.set_value(current, window, cx));
+                }
+                None => {
+                    let slider = cx.new(|_| {
+                        SliderState::new()
+                            .min(MIN_SCALE as f32)
+                            .max(MAX_SCALE as f32)
+                            .step(SCALE_STEP as f32)
+                            .default_value(current)
+                    });
+                    let sub = cx.subscribe_in(&slider, window, |this, _, event, window, cx| {
+                        match event {
+                            SliderEvent::Change(value) => {
+                                let next = normalize_scale(value.end().round() as u32);
+                                this.scale_preview = Some(next);
+                                cx.notify();
+                            }
+                            SliderEvent::Release(value) => {
+                                let next = normalize_scale(value.end().round() as u32);
+                                this.scale_preview = None;
+                                if this.settings.scale != next {
+                                    this.set(window, cx, |settings| settings.scale = next);
+                                } else {
+                                    cx.notify();
+                                }
+                            }
+                        }
+                    });
+                    self.scale_slider = Some((slider, sub));
+                }
+            }
+            self.scale_preview = None;
+        } else {
+            self.scale_slider = None;
+            self.scale_preview = None;
         }
         self.server = (tab == PrefsTab::Privacy).then(|| {
             let server = self.settings.plantuml_server.clone();
@@ -851,6 +896,7 @@ impl Workspace {
         let content = self.render_prefs_body(active_tab, cx);
         v_flex()
             .h(px(520.))
+            .max_h_full()
             .min_h_0()
             .child(
                 h_flex()
@@ -939,22 +985,84 @@ impl Workspace {
                         }
                         m
                     });
-                let (this, used) = (cx.weak_entity(), settings.scale);
-                let scales = Button::new("pref-scale")
-                    .outline()
-                    .small()
-                    .dropdown_caret(true)
-                    .label(format!("{used}%"))
-                    .dropdown_menu(move |menu, _, _| {
-                        SCALES.into_iter().fold(menu, |menu, scale| {
-                            let this = this.clone();
-                            let item = PopupMenuItem::new(format!("{scale}%")).checked(scale == used);
-                            menu.item(item.on_click(move |_, window, cx| {
-                                let _ = this.update(cx, |this, cx| {
-                                    this.set(window, cx, |settings| settings.scale = scale);
-                                });
-                            }))
-                        })
+                let shown = self.scale_preview.unwrap_or(settings.scale);
+                let scale_row = v_flex()
+                    .w_full()
+                    .py_2()
+                    .gap_2()
+                    .border_b_1()
+                    .border_color(colors.border.opacity(0.6))
+                    .child(
+                        h_flex()
+                            .w_full()
+                            .gap_2()
+                            .items_center()
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .text_sm()
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .child(t("app.prefs.scale")),
+                            )
+                            .child(
+                                div()
+                                    .id("pref-scale-value")
+                                    .flex_shrink_0()
+                                    .text_xs()
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(format!("{shown}%")),
+                            )
+                            .child(
+                                Button::new("pref-scale-default")
+                                    .outline()
+                                    .xsmall()
+                                    .disabled(settings.scale == 100 && self.scale_preview.is_none())
+                                    .tooltip_with_action(
+                                        t("app.prefs.scaleReset"),
+                                        &Run(Command::ResetScale),
+                                        None,
+                                    )
+                                    .label("100%")
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.run(&Run(Command::ResetScale), window, cx)
+                                    })),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(colors.muted_foreground)
+                            .child(t("app.prefs.scaleDesc")),
+                    )
+                    .when_some(self.scale_slider.as_ref(), |box_el, (slider, _)| {
+                        box_el.child(
+                            h_flex()
+                                .w_full()
+                                .gap_2()
+                                .items_center()
+                                .child(
+                                    div()
+                                        .flex_shrink_0()
+                                        .text_xs()
+                                        .text_color(colors.muted_foreground)
+                                        .child(format!("{MIN_SCALE}%")),
+                                )
+                                .child(
+                                    div().flex_1().min_w(px(60.)).child(
+                                        Slider::new(slider)
+                                            .horizontal()
+                                            .accessibility_label(t("app.prefs.scale")),
+                                    ),
+                                )
+                                .child(
+                                    div()
+                                        .flex_shrink_0()
+                                        .text_xs()
+                                        .text_color(colors.muted_foreground)
+                                        .child(format!("{MAX_SCALE}%")),
+                                ),
+                        )
                     });
                 let clear_recent = Button::new("pref-clear-recent")
                     .outline()
@@ -972,11 +1080,7 @@ impl Workspace {
                         Some(t("app.prefs.languageDesc")),
                         lang_btn.into_any_element(),
                     ))
-                    .child(row(
-                        t("app.prefs.scale"),
-                        Some(t("app.prefs.scaleDesc")),
-                        scales.into_any_element(),
-                    ))
+                    .child(scale_row)
                     .child(row(
                         t("menu.file.openRecent"),
                         Some(tf(
@@ -1336,40 +1440,150 @@ impl Workspace {
             PrefsTab::Updates => self.render_updates(cx),
             PrefsTab::Associations => {
                 use crate::associations::{EXTENSIONS, State};
+                let unavailable = self.associations[0] == State::Unavailable;
+                let selected_count = self
+                    .assoc_selected
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, &on)| on && self.associations[index] == State::NotRegistered)
+                    .count();
                 let controls = EXTENSIONS.into_iter().zip(self.associations).enumerate().map(
                     |(index, (extension, status))| {
-                        let label = match status {
-                            State::Unavailable => t("app.associations.unavailable"),
-                            State::NotRegistered => t("app.associations.unlisted"),
-                            State::Listed => t("app.associations.listed"),
-                            State::Default => t("app.associations.default"),
+                        let (label, tone) = match status {
+                            State::Unavailable => (t("app.associations.unavailable"), colors.muted_foreground),
+                            State::NotRegistered => (t("app.associations.unlisted"), colors.muted_foreground),
+                            State::Listed => (t("app.associations.listed"), colors.primary),
+                            State::Default => (t("app.associations.default"), colors.foreground),
                         };
-                        let add = Command::RegisterFileType(index);
-                        let control = if status == State::NotRegistered {
-                            Button::new(("register-extension", index)).small()
-                                .label(add.label())
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    this.run(&Run(add), window, cx);
-                                })).into_any_element()
-                        } else {
-                            div().into_any_element()
+                        let control: AnyElement = match status {
+                            State::NotRegistered => Checkbox::new(("assoc-check", index))
+                                .checked(self.assoc_selected[index])
+                                .accessibility_label(extension)
+                                .on_click(cx.listener(move |this, checked: &bool, _, cx| {
+                                    this.assoc_selected[index] = *checked;
+                                    cx.notify();
+                                }))
+                                .into_any_element(),
+                            State::Default => icon("check")
+                                .small()
+                                .text_color(colors.primary)
+                                .into_any_element(),
+                            State::Listed => icon("external-link")
+                                .small()
+                                .text_color(colors.primary)
+                                .into_any_element(),
+                            State::Unavailable => div().into_any_element(),
                         };
-                        row(extension.into(), Some(label), control)
-                    }
+                        h_flex()
+                            .w_full()
+                            .py_2()
+                            .gap_3()
+                            .items_center()
+                            .border_b_1()
+                            .border_color(colors.border.opacity(0.5))
+                            .when(!unavailable, |row| {
+                                row.child(
+                                    div()
+                                        .w(px(22.))
+                                        .flex_shrink_0()
+                                        .flex()
+                                        .justify_center()
+                                        .child(control),
+                                )
+                            })
+                            .child(
+                                v_flex()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .child(extension),
+                                    )
+                                    .child(div().text_xs().text_color(tone).child(label)),
+                            )
+                    },
                 );
-                v_flex().gap_2()
+                let apply_btn = {
+                    let btn = Button::new("apply-associations")
+                        .small()
+                        .disabled(unavailable || selected_count == 0)
+                        .label(Command::ApplyFileTypes.label())
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.run(&Run(Command::ApplyFileTypes), window, cx);
+                        }));
+                    if selected_count > 0 && !unavailable {
+                        btn.primary()
+                    } else {
+                        btn.outline()
+                    }
+                };
+                v_flex()
+                    .gap_2()
                     .child(section_title(t("app.associations.title")))
-                    .child(div().text_sm().child(t("app.associations.instructions")))
-                    .when(self.associations[0] == State::Unavailable, |page| {
-                        page.child(div().text_sm().child(t("app.associations.portable")))
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(colors.muted_foreground)
+                            .child(t("app.associations.instructions")),
+                    )
+                    .when(unavailable, |page| {
+                        page.child(
+                            div()
+                                .p_2()
+                                .rounded_md()
+                                .bg(colors.muted)
+                                .text_sm()
+                                .child(t("app.associations.portable")),
+                        )
                     })
                     .when(self.association_error, |page| {
-                        page.child(div().text_sm().child(t("app.associations.error")))
+                        page.child(
+                            div()
+                                .p_2()
+                                .rounded_md()
+                                .bg(colors.danger.opacity(0.12))
+                                .text_sm()
+                                .text_color(colors.danger)
+                                .child(t("app.associations.error")),
+                        )
                     })
-                    .child(Button::new("open-default-apps").small().label(Command::OpenDefaultApps.label())
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.run(&Run(Command::OpenDefaultApps), window, cx);
-                        })))
+                    .when_some(self.assoc_notice.clone(), |page, notice| {
+                        page.child(
+                            div()
+                                .p_2()
+                                .rounded_md()
+                                .bg(colors.primary.opacity(0.12))
+                                .text_sm()
+                                .child(notice),
+                        )
+                    })
+                    .child(
+                        h_flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(apply_btn)
+                            .child(
+                                Button::new("open-default-apps")
+                                    .outline()
+                                    .small()
+                                    .label(Command::OpenDefaultApps.label())
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.run(&Run(Command::OpenDefaultApps), window, cx);
+                                    })),
+                            )
+                            .child(
+                                icon_button(
+                                    "refresh-associations",
+                                    "refresh-cw",
+                                    Command::RefreshFileTypes.label(),
+                                )
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.run(&Run(Command::RefreshFileTypes), window, cx);
+                                })),
+                            ),
+                    )
                     .children(controls)
                     .into_any_element()
             }

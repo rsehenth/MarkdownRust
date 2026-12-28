@@ -119,7 +119,8 @@ pub enum Command {
     Welcome,
     Demo,
     CheckUpdates,
-    RegisterFileType(usize),
+    ApplyFileTypes,
+    RefreshFileTypes,
     OpenDefaultApps,
     About,
 }
@@ -343,7 +344,8 @@ impl Command {
             Welcome => "app.help.welcome",
             Demo => "app.help.demo",
             CheckUpdates => "menu.help.checkUpdates",
-            RegisterFileType(_) => "app.associations.add",
+            ApplyFileTypes => "app.associations.apply",
+            RefreshFileTypes => "app.associations.refresh",
             OpenDefaultApps => "app.associations.open",
             About => "app.help.about",
             InterfaceTheme(index) | DocumentTheme(Some(index)) | CodeTheme(Some(index)) => {
@@ -373,7 +375,8 @@ impl Command {
                 | ImportTheme
                 | ResetScale
                 | Language(_)
-                | RegisterFileType(_)
+                | ApplyFileTypes
+                | RefreshFileTypes
                 | OpenDefaultApps
                 | FullScreen
                 | Quit

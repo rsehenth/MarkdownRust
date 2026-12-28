@@ -11,8 +11,18 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW, SetWindowPos, WM_DPICHANGED, WM_SIZE,
 };
 
-/// In percent.
-pub const SCALES: [u32; 9] = [50, 70, 80, 90, 100, 110, 125, 135, 150];
+/// Minimum, maximum and step size for the interface scale slider, in percent.
+pub const MIN_SCALE: u32 = 50;
+pub const MAX_SCALE: u32 = 150;
+pub const SCALE_STEP: u32 = 5;
+
+/// Clamps `value` to `MIN_SCALE..=MAX_SCALE` and snaps it to the nearest `SCALE_STEP`.
+pub fn normalize_scale(value: u32) -> u32 {
+    let clamped = value.clamp(MIN_SCALE, MAX_SCALE);
+    let offset = clamped - MIN_SCALE;
+    let rounded = ((offset + SCALE_STEP / 2) / SCALE_STEP) * SCALE_STEP;
+    (MIN_SCALE + rounded).min(MAX_SCALE)
+}
 
 /// The dots per inch that draw at `scale` on a screen with `screen` of them.
 fn dots(screen: u32, scale: u32) -> u32 {
@@ -75,9 +85,9 @@ impl Workspace {
 }
 
 impl Settings {
-    /// The offered scale nearest to a hand-edited one.
+    /// The nearest valid slider value to a hand-edited or legacy saved scale.
     pub fn sane_scale(&self) -> u32 {
-        SCALES.into_iter().min_by_key(|scale| scale.abs_diff(self.scale)).unwrap_or(100)
+        normalize_scale(self.scale)
     }
 }
 
@@ -89,15 +99,31 @@ mod tests {
     fn the_scale_multiplies_the_one_of_windows() {
         assert_eq!([50, 100, 150].map(|scale| dots(96, scale)), [48, 96, 144]);
         assert_eq!(dots(144, 125), 180);
-        // Every value is a different size on every usual screen.
+        let steps: Vec<u32> = (MIN_SCALE..=MAX_SCALE).step_by(SCALE_STEP as usize).collect();
+        assert_eq!(steps.first(), Some(&50));
+        assert_eq!(steps.last(), Some(&150));
+        assert_eq!(steps.len(), 21);
+        // Every 5% step yields a strictly larger DPI on every usual screen.
         for screen in [96, 120, 144, 168, 192] {
-            assert!(SCALES.map(|scale| dots(screen, scale)).is_sorted_by(|a, b| a < b));
+            let values: Vec<u32> = steps.iter().map(|&scale| dots(screen, scale)).collect();
+            assert!(values.is_sorted_by(|a, b| a < b), "screen {screen}: {values:?}");
         }
     }
 
     #[test]
     fn a_scale_that_is_not_offered_becomes_one_that_is() {
-        for (saved, used) in [(0, 50), (74, 70), (100, 100), (9000, 150)] {
+        for (saved, used) in [
+            (0, 50),
+            (70, 70),
+            (72, 70),
+            (73, 75),
+            (74, 75),
+            (100, 100),
+            (125, 125),
+            (135, 135),
+            (150, 150),
+            (9000, 150),
+        ] {
             assert_eq!(Settings { scale: saved, ..Settings::default() }.sane_scale(), used);
         }
     }

@@ -3,15 +3,21 @@ use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use windows::Win32::{
-    System::Registry::{
-        HKEY_CURRENT_USER, REG_NONE, REG_SZ, RRF_RT_REG_SZ, RegGetValueW, RegSetKeyValueW,
+    System::{
+        Com::{
+            CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+            CoUninitialize, IPersistFile, STGM_READ,
+        },
+        Registry::{
+            HKEY_CURRENT_USER, REG_NONE, REG_SZ, RRF_RT_REG_SZ, RegGetValueW, RegSetKeyValueW,
+        },
     },
     UI::Shell::{
-        ASSOCF_NONE, ASSOCSTR_PROGID, AssocQueryStringW, SHCNE_ASSOCCHANGED, SHCNF_IDLIST,
-        SHChangeNotify,
+        ASSOCF_NONE, ASSOCSTR_PROGID, AssocQueryStringW, IShellLinkW, SHCNE_ASSOCCHANGED,
+        SHCNF_IDLIST, SHChangeNotify, ShellLink,
     },
 };
-use windows::core::{PCWSTR, PWSTR, Result};
+use windows::core::{Interface, PCWSTR, PWSTR, Result};
 
 pub const EXTENSIONS: [&str; 11] = [
     ".md",
@@ -33,13 +39,26 @@ const FILE_TYPES: &str = r"Software\MarkdownRust\Capabilities\FileAssociations";
 const PROG_ID: &str = "MarkdownRust.Document";
 const CLASS: &str = r"Software\Classes\MarkdownRust.Document";
 pub const DEFAULT_APPS: &str = "ms-settings:defaultapps";
+/// Windows 11 (21H2/22H2 Apr 2023+ and later) supports deep-linking directly to the app's
+/// registered page under Settings → Apps → Default apps.
+pub const DEFAULT_APPS_APP: &str = "ms-settings:defaultapps?registeredAppUser=Markdown%20Rust";
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     Unavailable,
     NotRegistered,
     Listed,
     Default,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShortcutStatus {
+    /// Shortcut exists and points to the expected Markdown Rust executable.
+    Owned = 0,
+    /// Shortcut does not exist.
+    Missing = 1,
+    /// Shortcut exists and points somewhere else (or could not be verified as ours).
+    Foreign = 2,
 }
 
 fn wide(value: impl AsRef<OsStr>) -> Vec<u16> {
@@ -119,6 +138,11 @@ fn register(exe: &Path, extensions: impl Iterator<Item = &'static str>) -> Resul
         "ApplicationDescription",
         Some("Markdown Rust"),
     )?;
+    set(
+        CAPABILITIES,
+        "ApplicationIcon",
+        Some(&format!(r#""{exe}",0"#)),
+    )?;
     for ext in extensions {
         set(
             &format!(r"Software\Classes\{ext}\OpenWithProgids"),
@@ -134,6 +158,21 @@ fn register(exe: &Path, extensions: impl Iterator<Item = &'static str>) -> Resul
     )?;
     unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
     Ok(())
+}
+
+/// URI to open Windows Default apps: deep-links to Markdown Rust's own page when registered.
+pub fn default_apps_url_for(has_registered: bool) -> &'static str {
+    if has_registered {
+        DEFAULT_APPS_APP
+    } else {
+        DEFAULT_APPS
+    }
+}
+
+pub fn default_apps_url() -> &'static str {
+    let has_registered = value(r"Software\RegisteredApplications", PRODUCT)
+        .is_some_and(|registered| registered.eq_ignore_ascii_case(CAPABILITIES));
+    default_apps_url_for(has_registered)
 }
 
 fn selected(mask: u32) -> Option<impl Iterator<Item = &'static str>> {
@@ -152,10 +191,61 @@ pub fn setup_register(mask: &str) -> bool {
     installed().is_some_and(|exe| register(&exe, extensions).is_ok())
 }
 
-pub fn add(index: usize) -> bool {
-    EXTENSIONS.get(index).is_some_and(|&ext| {
-        installed().is_some_and(|exe| register(&exe, std::iter::once(ext)).is_ok())
-    })
+pub fn add_many(indices: &[usize]) -> bool {
+    let chosen: Vec<&'static str> = indices
+        .iter()
+        .filter_map(|&index| EXTENSIONS.get(index).copied())
+        .collect();
+    if chosen.is_empty() {
+        return true;
+    }
+    installed().is_some_and(|exe| register(&exe, chosen.into_iter()).is_ok())
+}
+
+fn normalize_path(path: &Path) -> String {
+    let resolved = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let text = resolved.to_string_lossy().replace('/', "\\");
+    text.strip_prefix(r"\\?\")
+        .unwrap_or(&text)
+        .trim_end_matches('\\')
+        .to_lowercase()
+}
+
+fn paths_match(actual: &Path, expected: &Path) -> bool {
+    normalize_path(actual) == normalize_path(expected)
+}
+
+/// Checks whether a `.lnk` file belongs to `expected_exe` without modifying anything.
+pub fn shortcut_owned(shortcut: &Path, expected_exe: &Path) -> ShortcutStatus {
+    if !shortcut.exists() {
+        return ShortcutStatus::Missing;
+    }
+    let Some(target) = read_shortcut_target(shortcut) else {
+        return ShortcutStatus::Foreign;
+    };
+    if paths_match(&target, expected_exe) {
+        ShortcutStatus::Owned
+    } else {
+        ShortcutStatus::Foreign
+    }
+}
+
+fn read_shortcut_target(shortcut: &Path) -> Option<PathBuf> {
+    let started = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok() };
+    let target = (|| {
+        let link: IShellLinkW =
+            unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok()? };
+        let file: IPersistFile = link.cast().ok()?;
+        unsafe { file.Load(PCWSTR(wide(shortcut).as_ptr()), STGM_READ).ok()? };
+        let mut buf = [0u16; 32768];
+        unsafe { link.GetPath(&mut buf, std::ptr::null_mut(), 0).ok()? };
+        let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        (len > 0).then(|| PathBuf::from(String::from_utf16_lossy(&buf[..len])))
+    })();
+    if started {
+        unsafe { CoUninitialize() };
+    }
+    target
 }
 
 fn effective_default(ext: &str) -> bool {
@@ -209,5 +299,39 @@ mod tests {
             [".markdown", ".txt", ".conf"]
         );
         assert!(selected(1 << EXTENSIONS.len()).is_none());
+    }
+
+    #[test]
+    fn default_apps_url_deep_links_when_registered() {
+        assert_eq!(default_apps_url_for(false), DEFAULT_APPS);
+        assert_eq!(default_apps_url_for(true), DEFAULT_APPS_APP);
+        assert!(DEFAULT_APPS_APP.contains("registeredAppUser=Markdown%20Rust"));
+    }
+
+    #[test]
+    fn path_comparison_ignores_case_slashes_and_verbatim_prefix() {
+        assert!(paths_match(
+            Path::new(r"\\?\C:\Users\Test\AppData\Local\Programs\Markdown Rust\MarkdownRust.exe"),
+            Path::new(r"c:/users/test/appdata/local/programs/markdown rust/markdownrust.exe")
+        ));
+        assert!(!paths_match(
+            Path::new(r"C:\Other\MarkdownRust.exe"),
+            Path::new(r"C:\Users\Test\AppData\Local\Programs\Markdown Rust\MarkdownRust.exe")
+        ));
+    }
+
+    #[test]
+    fn shortcut_ownership_fails_safe_for_missing_and_invalid_files() {
+        let dir = std::env::temp_dir().join(format!("mr-shortcut-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("MarkdownRust.exe");
+        let missing = dir.join("missing.lnk");
+        assert_eq!(shortcut_owned(&missing, &target), ShortcutStatus::Missing);
+
+        let foreign = dir.join("foreign.lnk");
+        std::fs::write(&foreign, b"not a valid shell link").unwrap();
+        assert_eq!(shortcut_owned(&foreign, &target), ShortcutStatus::Foreign);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

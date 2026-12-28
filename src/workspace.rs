@@ -259,8 +259,14 @@ pub struct Workspace {
     pub theme_focus: FocusHandle,
     /// The address of the PlantUML server, being written in Preferences.
     pub server: Option<(Entity<input::InputState>, Subscription)>,
+    /// The interface scale slider in Preferences → General.
+    pub scale_slider: Option<(Entity<gpui_component::slider::SliderState>, Subscription)>,
+    /// Live percentage shown while dragging the scale slider before releasing.
+    pub scale_preview: Option<u32>,
     pub profile: Profile,
     pub associations: [crate::associations::State; crate::associations::EXTENSIONS.len()],
+    pub assoc_selected: [bool; crate::associations::EXTENSIONS.len()],
+    pub assoc_notice: Option<SharedString>,
     pub association_error: bool,
     pub session: Session,
     pub tree: crate::folders::Tree,
@@ -335,6 +341,7 @@ impl Workspace {
                 if window.is_window_active() {
                     if matches!(this.modal, Some(Modal::Preferences(PrefsTab::Associations))) {
                         this.associations = crate::associations::states();
+                        this.update_assoc_notice();
                         cx.notify();
                     }
                     let tabs: Vec<_> = this.tabs.iter().map(|tab| tab.id).collect();
@@ -359,6 +366,8 @@ impl Workspace {
             theme_menu: None,
             theme_focus: cx.focus_handle(),
             server: None,
+            scale_slider: None,
+            scale_preview: None,
             session: if profile.is_first() {
                 profile.session()
             } else {
@@ -366,6 +375,8 @@ impl Workspace {
             },
             profile,
             associations: [crate::associations::State::Unavailable; crate::associations::EXTENSIONS.len()],
+            assoc_selected: [false; crate::associations::EXTENSIONS.len()],
+            assoc_notice: None,
             association_error: false,
             settings,
             tree: Default::default(),
@@ -1906,17 +1917,20 @@ impl Workspace {
         });
     }
 
+    pub fn update_assoc_notice(&mut self) {
+        use crate::associations::State;
+        let has_waiting = self.associations.contains(&State::Listed);
+        if self.assoc_notice.is_some() && !has_waiting {
+            self.assoc_notice = None;
+        }
+    }
+
     // --- Commands -------------------------------------------------------------------------
 
     fn choose_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let paths = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: None,
-        });
+        let paths = crate::open_dialog::choose_files(window);
         cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Ok(Some(paths))) = paths.await {
+            if let Ok(Some(paths)) = paths.await {
                 let _ = this.update_in(cx, |this, window, cx| {
                     paths
                         .iter()
@@ -2038,12 +2052,55 @@ impl Workspace {
             Command::SearchOpenDocuments => self.open_search_in_docs(window, cx),
             Command::Palette => self.open_palette(window, cx),
             Command::Preferences => self.open_preferences(PrefsTab::General, window, cx),
-            Command::RegisterFileType(index) => {
-                self.association_error = !crate::associations::add(index);
+            Command::ApplyFileTypes => {
+                use crate::associations::State;
+                let chosen: Vec<usize> = self
+                    .assoc_selected
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(index, &checked)| {
+                        (checked && self.associations[index] == State::NotRegistered)
+                            .then_some(index)
+                    })
+                    .collect();
+                if chosen.is_empty() {
+                    return;
+                }
+                let ok = crate::associations::add_many(&chosen);
                 self.associations = crate::associations::states();
+                if ok {
+                    self.association_error = false;
+                    let mut waiting = false;
+                    for index in chosen {
+                        match self.associations[index] {
+                            State::Listed => {
+                                self.assoc_selected[index] = false;
+                                waiting = true;
+                            }
+                            State::Default => {
+                                self.assoc_selected[index] = false;
+                            }
+                            _ => {}
+                        }
+                    }
+                    if waiting {
+                        self.assoc_notice = Some(t("app.associations.confirmNotice"));
+                        cx.open_url(crate::associations::default_apps_url());
+                    } else {
+                        self.assoc_notice = Some(t("app.associations.allConfirmed"));
+                    }
+                } else {
+                    self.association_error = true;
+                    self.assoc_notice = None;
+                }
                 cx.notify();
             }
-            Command::OpenDefaultApps => cx.open_url(crate::associations::DEFAULT_APPS),
+            Command::RefreshFileTypes => {
+                self.associations = crate::associations::states();
+                self.update_assoc_notice();
+                cx.notify();
+            }
+            Command::OpenDefaultApps => cx.open_url(crate::associations::default_apps_url()),
             Command::ToggleBookmark => self.toggle_bookmark(window, cx),
             Command::Bookmarks => self.open_bookmarks(window, cx),
             Command::GoBack => self.go_back(window, cx),
@@ -2104,7 +2161,13 @@ impl Workspace {
                 self.set(window, cx, |settings| crate::theme_menu::choose(settings, command, system));
             }
             Command::ImportTheme => self.choose_theme(window, cx),
-            Command::ResetScale => self.set(window, cx, |settings| settings.scale = 100),
+            Command::ResetScale => {
+                self.scale_preview = None;
+                if let Some((slider, _)) = &self.scale_slider {
+                    slider.update(cx, |state, cx| state.set_value(100., window, cx));
+                }
+                self.set(window, cx, |settings| settings.scale = 100);
+            }
             Command::Language(index) => {
                 let code = index.map(|index| i18n::LANGUAGES[index].1.to_owned());
                 self.set(window, cx, |settings| settings.language = code);
