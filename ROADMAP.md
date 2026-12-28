@@ -44,7 +44,7 @@ The Stage 5 homologation build adds a draggable Welcome Board, live theme previe
 | Folder tree | Open, new, rename, Recycle Bin, sort, watch | Copy, cut, paste and drag inside the tree; the list of open files; show the current file in the tree | After 5 |
 | Spelling | The checker of Windows on the page, in one language at a time | Source mode; guessing the language of each document | After 5 |
 | Pandoc | Export to 9 formats and import, when Pandoc is installed | Pictures inside an imported document; the options of 1.3.0 for each format | After 5 |
-| Updates | The page in Preferences, off because no signing key exists. Everything else was tried with a test key and a server on this computer | The key and a published release; decisions in [docs/UPDATES.md](docs/UPDATES.md) | 6 |
+| Updates | The page in Preferences, on since 0.5.4, which has the public key and offers only stable releases. Everything was tried with a test key and a server on this computer | A published stable release and an update of an installed copy from end to end; decisions in [docs/UPDATES.md](docs/UPDATES.md) | 6 |
 | Printing | Through the dialog of Windows, with the options of the PDF | A trial on a real printer | 7 |
 
 "After 5" has no stage yet: stage 6 is the Windows package. The owner decides whether these enter a new stage before the preview (stage 7) or are dropped.

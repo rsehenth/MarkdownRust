@@ -2,7 +2,7 @@
 
 How Markdown Rust finds, checks and hands over a new version. The rules follow the updater of Markdown Core 1.3.0, read as a reference. Nothing of its channel is used: the product, repository, file names and key are others, and a manifest of one is refused by the other.
 
-**Production is off in the published 0.5.3 Preview.** `PUBLIC_KEY` in `src/updates.rs` is `None`. In that release, Preferences explains why update checks are disabled. The local 0.5.4 candidate embeds the approved Markdown Rust public key and can check for a newer signed stable release.
+**0.5.3 Preview cannot check.** Its `PUBLIC_KEY` is `None`, and Preferences explains it. Those users install a newer version by hand. **0.5.4 has the public key** and checks for newer signed stable releases. The SHA-256 of that key in SPKI DER, computed from `src/updates.rs`, is `d00182be529ac055bbcf1344c16e63831e7ae2172ea8b97f24b490ef6bb1a326`.
 
 ## What the person sees
 
@@ -22,6 +22,8 @@ How Markdown Rust finds, checks and hands over a new version. The rules follow t
 4. The manifest must be exact: schema, product, repository, channel, version, tag, file names, sizes up to 512 MiB and hashes. Unknown or repeated properties and other ways of writing the same data are refused.
 5. The version must be higher than the installed one. An older signed release is never offered.
 6. Size and SHA-256 are checked after the download and again before use. The checked file stays open without write sharing until the installer runs, so no program can swap it in between.
+
+A release that is not marked as a pre-release and has a higher `vX.Y.Z` is the one checked. If its manifest or signature is missing or wrong, the check fails and no older release is offered in its place.
 
 Downloads are in `updates\pending-*` in the profile, and removed after a week or at the first start of a newer version.
 
@@ -78,6 +80,23 @@ Changing the product, the repository or the file names after the first release b
 **When to put the key in.** Users of 0.5.3 Preview must install an enrolled version manually before they can receive a newer signed stable release.
 
 **Preview on GitHub.** The published `v0.5.3` is a pre-release. GitHub's pre-release flag keeps previews out of automatic update checks. A preview with a detached manifest signature can be verified manually. The manifest's `stable` value is part of the signed protocol.
+
+## Laboratory verification
+
+`node tools/updates.mjs` runs the real window against a server on this computer, with a key made in memory for each run, invented versions and invented packages. It never reaches GitHub. On 2026-12-28, 31 of 31 cases passed. The cases about the stable-only policy, signatures and changed files (11) also passed on the published 0.5.4 executable.
+
+| Subject | What was seen |
+| --- | --- |
+| Manual and automatic check | By hand from Preferences. Automatic: off by default, once a day, stops and starts again with the switch |
+| Stable only | Pre-releases, drafts and versions with a suffix are ignored, however new. A stable release below them is offered. The same or an older version is not |
+| Notice | Takes no focus, waits for open windows, does not return for a dismissed version, returns for a newer one |
+| Download and cancel | Starts only with the button. Cancel removes what arrived. If the server stops sending, Cancel takes effect when the wait ends, up to 15 seconds later |
+| Errors | No network, server error, GitHub limit, incomplete release, no file for this kind of copy |
+| Refused | Changed manifest, changed signature, another key, missing manifest or signature, another address, and a changed, longer or shorter package, also when changed after the download |
+| Unsaved documents | Cancel keeps the program and the text. Save writes it first. Do not save leaves the file as it was. A second window stops the installation |
+| Portable copy | Verifies and shows the file. Replaces nothing |
+
+**Simulated:** in the cases of an installed copy, the installation mark was put by the test and the "installer" was a program that only leaves a mark. **Not verified:** Setup replacing a running installed version from end to end, the result after it opens again, a download from GitHub, and a manifest signed with the production key. These need a disposable Windows and a real stable release.
 
 ## Packaging status
 
