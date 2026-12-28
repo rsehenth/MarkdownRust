@@ -259,6 +259,8 @@ pub struct Workspace {
     pub theme_focus: FocusHandle,
     /// The address of the PlantUML server, being written in Preferences.
     pub server: Option<(Entity<input::InputState>, Subscription)>,
+    /// The dialog that opens files is there, or on its way: a held key asks for it again and again.
+    choosing: bool,
     /// The interface scale slider in Preferences → General.
     pub scale_slider: Option<(Entity<gpui_component::slider::SliderState>, Subscription)>,
     /// Live percentage shown while dragging the scale slider before releasing.
@@ -366,6 +368,7 @@ impl Workspace {
             theme_menu: None,
             theme_focus: cx.focus_handle(),
             server: None,
+            choosing: false,
             scale_slider: None,
             scale_preview: None,
             session: if profile.is_first() {
@@ -1928,15 +1931,18 @@ impl Workspace {
     // --- Commands -------------------------------------------------------------------------
 
     fn choose_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if std::mem::replace(&mut self.choosing, true) {
+            return;
+        }
         let paths = crate::open_dialog::choose_files(window);
         cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Some(paths)) = paths.await {
-                let _ = this.update_in(cx, |this, window, cx| {
-                    paths
-                        .iter()
-                        .for_each(|path| this.open_path(path, window, cx));
-                });
-            }
+            let paths = paths.await.ok().flatten().unwrap_or_default();
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.choosing = false;
+                paths
+                    .iter()
+                    .for_each(|path| this.open_path(path, window, cx));
+            });
         })
         .detach();
     }
@@ -2096,6 +2102,7 @@ impl Workspace {
                 cx.notify();
             }
             Command::RefreshFileTypes => {
+                self.association_error = false;
                 self.associations = crate::associations::states();
                 self.update_assoc_notice();
                 cx.notify();

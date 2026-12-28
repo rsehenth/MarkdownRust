@@ -1,6 +1,6 @@
 //! Starts an application, reports when its window becomes visible, and measures the memory of
 //! its whole process tree on request. Same instrument for Electron and Tauri.
-//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "answer <n>" picks the n-th button of an open question, "click <x> <y>" presses the left button there in the window, "rclick" the right one, "hover" only moves there, "drag <x> <y> <x> <y>..." holds the left button along the way, "size <w> <h>" changes the window, "size max" maximizes it, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
+//! stdin: "mem" prints a sample, "picture <file.bmp>" saves what the window shows, "uia <limit>" prints what UI Automation gives to a screen reader, "answer <n>" picks the n-th button of an open question, "file-dialog" tells what the open file dialog of Windows offers, "file-dialog filter <n>", "file-dialog name <text>" (then its Open button), "file-dialog picture <file.bmp>" and "file-dialog cancel" use it, "dialogs" counts the open ones, "click <x> <y>" presses the left button there in the window, "rclick" the right one, "hover" only moves there, "drag <x> <y> <x> <y>..." holds the left button along the way, "size <w> <h>" changes the window, "size max" maximizes it, "kill" ends the tree, "close" sends WM_CLOSE and waits for the tree to exit.
 mod uia;
 
 use std::collections::HashSet;
@@ -126,6 +126,78 @@ fn answer(pid: u32, button: i32, path: Option<&str>) -> bool {
         std::thread::sleep(Duration::from_millis(20));
     }
     false
+}
+
+/// Every visible dialog of Windows that belongs to the program.
+fn dialogs(pid: u32) -> Vec<HWND> {
+    unsafe extern "system" fn visit(window: HWND, data: LPARAM) -> i32 {
+        let (pid, found) = &mut *(data as *mut (u32, Vec<HWND>));
+        let mut search = Search { pid: *pid, found: std::ptr::null_mut() };
+        if visit_question(window, &raw mut search as LPARAM) == 0 { found.push(window) }
+        1
+    }
+    let mut search = (pid, Vec::new());
+    unsafe { EnumWindows(Some(visit), &raw mut search as LPARAM) };
+    search.1
+}
+
+/// The visible control with this number, however deep: the dialog of Windows nests its controls.
+fn control(dialog: HWND, id: i32) -> HWND {
+    unsafe extern "system" fn visit(window: HWND, data: LPARAM) -> i32 {
+        let (id, found) = &mut *(data as *mut (i32, HWND));
+        if GetDlgCtrlID(window) != *id || IsWindowVisible(window) == 0 { return 1 }
+        *found = window;
+        0
+    }
+    let mut search = (id, std::ptr::null_mut());
+    unsafe { EnumChildWindows(dialog, Some(visit), &raw mut search as LPARAM) };
+    search.1
+}
+
+/// Uses the open file dialog of the program through messages to its own controls: no input reaches the desktop.
+fn file_dialog(pid: u32, action: &str) -> Option<String> {
+    // The numbers `dlgs.h` gives to the list of file types and to the file name.
+    const TYPES: i32 = 0x470;
+    const NAME: i32 = 0x47c;
+    let begin = Instant::now();
+    let (dialog, types) = loop {
+        let ready = dialogs(pid).into_iter().map(|dialog| (dialog, control(dialog, TYPES)));
+        if let Some(ready) = ready.into_iter().find(|(_, types)| !types.is_null()) { break ready }
+        if begin.elapsed() > Duration::from_secs(10) { return None }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    std::thread::sleep(Duration::from_millis(600));
+    let (word, rest) = action.split_once(' ').unwrap_or((action, ""));
+    unsafe {
+        match word {
+            "" => {
+                let filters: Vec<String> = (0..SendMessageW(types, CB_GETCOUNT, 0, 0) as usize).map(|index| {
+                    let mut text = vec![0u16; SendMessageW(types, CB_GETLBTEXTLEN, index, 0) as usize + 1];
+                    SendMessageW(types, CB_GETLBTEXT, index, text.as_mut_ptr() as LPARAM);
+                    uia::quote(&String::from_utf16_lossy(&text[..text.len() - 1]))
+                }).collect();
+                let chosen = SendMessageW(types, CB_GETCURSEL, 0, 0);
+                let files: Vec<String> = uia::files(dialog as isize).ok()?.iter().map(|name| uia::quote(name)).collect();
+                return Some(format!(",\"chosen\":{chosen},\"filters\":[{}],\"files\":[{}]", filters.join(","), files.join(",")));
+            }
+            "filter" => {
+                SendMessageW(types, CB_SETCURSEL, rest.parse().ok()?, 0);
+                for told in [CBN_SELCHANGE, CBN_SELENDOK] {
+                    SendMessageW(GetParent(types), WM_COMMAND, (told << 16) as usize | TYPES as usize, types as LPARAM);
+                }
+            }
+            "name" => {
+                let text: Vec<u16> = rest.encode_utf16().chain([0]).collect();
+                SendMessageW(control(dialog, NAME), WM_SETTEXT, 0, text.as_ptr() as LPARAM);
+                PostMessageW(dialog, WM_COMMAND, IDOK as usize, GetDlgItem(dialog, IDOK) as LPARAM);
+            }
+            "picture" => picture(dialog, rest).ok()?,
+            "cancel" => { PostMessageW(dialog, WM_COMMAND, IDCANCEL as usize, GetDlgItem(dialog, IDCANCEL) as LPARAM); }
+            _ => return None,
+        }
+    }
+    std::thread::sleep(Duration::from_millis(600));
+    Some(String::new())
 }
 
 /// The root and its descendants. Parents always start before children, so a few passes settle it.
@@ -324,6 +396,11 @@ fn main() {
                 let button = parts.next().and_then(|n| n.parse().ok()).unwrap_or(0);
                 say(format!("{{\"event\":\"answer\",\"done\":{}}}", answer(pid, button, parts.next())));
             }
+            line if line.starts_with("file-dialog") => {
+                let told = file_dialog(pid, line[11..].trim());
+                say(format!("{{\"event\":\"file-dialog\",\"done\":{}{}}}", told.is_some(), told.unwrap_or_default()));
+            }
+            "dialogs" => say(format!("{{\"event\":\"dialogs\",\"count\":{}}}", dialogs(pid).len())),
             // Only the foreground of the private desktop changes; the visible one has its own.
             "focus" => {
                 let done = unsafe { SetForegroundWindow(window); GetForegroundWindow() == window };

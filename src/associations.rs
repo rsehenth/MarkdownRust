@@ -217,8 +217,11 @@ fn paths_match(actual: &Path, expected: &Path) -> bool {
 
 /// Checks whether a `.lnk` file belongs to `expected_exe` without modifying anything.
 pub fn shortcut_owned(shortcut: &Path, expected_exe: &Path) -> ShortcutStatus {
-    if !shortcut.exists() {
-        return ShortcutStatus::Missing;
+    // Only a certain "not found" lets Setup write here: a file that cannot be looked at may be anyone's.
+    match std::fs::symlink_metadata(shortcut) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return ShortcutStatus::Missing,
+        Err(_) => return ShortcutStatus::Foreign,
+        Ok(_) => {}
     }
     let Some(target) = read_shortcut_target(shortcut) else {
         return ShortcutStatus::Foreign;
@@ -299,6 +302,37 @@ mod tests {
             [".markdown", ".txt", ".conf"]
         );
         assert!(selected(1 << EXTENSIONS.len()).is_none());
+    }
+
+    /// Runs alone, in a private registry in a temporary file: `cargo test only_the_chosen_types -- --ignored`.
+    #[test]
+    #[ignore = "replaces HKEY_CURRENT_USER for the whole process"]
+    fn only_the_chosen_types_are_registered_and_the_others_stay() {
+        use windows::Win32::System::Registry::{HKEY, KEY_ALL_ACCESS, RegLoadAppKeyW, RegOverridePredefKey};
+        let file = std::env::temp_dir().join(format!("mr-registry-{}", std::process::id()));
+        let mut own = HKEY::default();
+        unsafe {
+            RegLoadAppKeyW(PCWSTR(wide(&file).as_ptr()), &mut own, KEY_ALL_ACCESS.0, 0, None).ok().unwrap();
+            RegOverridePredefKey(HKEY_CURRENT_USER, Some(own)).ok().unwrap();
+        }
+        assert_eq!(value(UNINSTALL, "InstallLocation"), None, "the registry of the person is out of reach");
+        assert_eq!(default_apps_url(), DEFAULT_APPS);
+        const CHOICE: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.md\UserChoice";
+        set(CHOICE, "ProgId", Some("Other.Document")).unwrap();
+        set(r"Software\Classes\.md", "", Some("Other.Document")).unwrap();
+        let exe = Path::new(r"C:\Test\MarkdownRust.exe");
+        register(exe, [".log"].into_iter()).unwrap();
+        register(exe, std::iter::empty()).unwrap();
+        register(exe, [".md", ".conf"].into_iter()).unwrap();
+        for ext in EXTENSIONS {
+            let chosen = [".log", ".md", ".conf"].contains(&ext);
+            assert_eq!(value(FILE_TYPES, ext).is_some(), chosen, "{ext}");
+        }
+        // Windows keeps the choice of the person: this program is only one of the candidates.
+        assert_eq!(value(CHOICE, "ProgId").as_deref(), Some("Other.Document"));
+        assert_eq!(value(r"Software\Classes\.md", "").as_deref(), Some("Other.Document"));
+        assert_eq!(value(&format!(r"{CLASS}\shell\open\command"), "").as_deref(), Some(r#""C:\Test\MarkdownRust.exe" "%1""#));
+        assert_eq!(default_apps_url(), DEFAULT_APPS_APP);
     }
 
     #[test]

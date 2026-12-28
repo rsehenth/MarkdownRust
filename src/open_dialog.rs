@@ -91,7 +91,8 @@ fn show_open_dialog(
         })
         .collect();
     unsafe {
-        let options = FOS_FILEMUSTEXIST | FOS_ALLOWMULTISELECT | FOS_FORCEFILESYSTEM;
+        // Added to those of Windows, which keep the program out of the folder that was opened.
+        let options = dialog.GetOptions()? | FOS_FILEMUSTEXIST | FOS_ALLOWMULTISELECT | FOS_FORCEFILESYSTEM;
         dialog.SetOptions(options)?;
         dialog.SetFileTypes(&specs)?;
         dialog.SetFileTypeIndex(1)?;

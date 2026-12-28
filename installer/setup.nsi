@@ -117,6 +117,29 @@ LangString X64Only ${LANG_SPANISH} "Markdown Rust requiere Windows x64."
     ${EndIf}
 !macroend
 
+; OUT becomes 0 for a shortcut to this program, 1 when there is none, and 2 for any other answer, also when the
+; check could not run or ended badly: only 0 and 1 let Setup touch the file.
+!macro ShortcutState OUT LINK
+    StrCpy ${OUT} 2
+    ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "${LINK}" "$INSTDIR\MarkdownRust.exe"' ${OUT}
+    ${If} ${OUT} <> 0
+    ${AndIf} ${OUT} <> 1
+        StrCpy ${OUT} 2
+    ${EndIf}
+!macroend
+
+; Creates the shortcut only where there is none. One that is already ours stays as the person left it, with its
+; hotkey, icon and options. Leaves the error flag set when it could not be created.
+!macro CreateOwnShortcut LINK CONFLICT
+    !insertmacro ShortcutState $0 "${LINK}"
+    ClearErrors
+    ${If} $0 == 1
+        CreateShortcut "${LINK}" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
+    ${ElseIf} $0 == 2
+        MessageBox MB_OK|MB_ICONEXCLAMATION "${CONFLICT}" /SD IDOK
+    ${EndIf}
+!macroend
+
 Function .onInit
     SetRegView 64
     SetShellVarContext current
@@ -203,14 +226,9 @@ Function ReadSelection
 FunctionEnd
 
 Function CreateDesktopShortcut
-    ClearErrors
-    ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
+    !insertmacro CreateOwnShortcut "$DESKTOP\Markdown Rust.lnk" "$(DesktopConflict)"
     ${If} ${Errors}
-    ${OrIf} $0 == 2
-        MessageBox MB_OK|MB_ICONEXCLAMATION "$(DesktopConflict)" /SD IDOK
-    ${Else}
-        CreateShortcut "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
-        WriteRegDWORD HKCU "${UNINSTALL_KEY}" "DesktopShortcut" 1
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(FilesFailed)" /SD IDOK
     ${EndIf}
 FunctionEnd
 
@@ -285,23 +303,8 @@ replace_app:
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "SetupLanguage" $LANGUAGE
-    ClearErrors
-    ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
-    ${If} ${Errors}
-    ${OrIf} $0 == 2
-        MessageBox MB_OK|MB_ICONEXCLAMATION "$(StartMenuConflict)" /SD IDOK
-    ${Else}
-        CreateShortcut "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
-        IfErrors files_failed
-    ${EndIf}
-    ${If} $Updating == 1
-        ClearErrors
-        ExecWait '"$INSTDIR\MarkdownRust.exe" --shortcut-owned "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
-        ${IfNot} ${Errors}
-        ${AndIf} $0 == 0
-            CreateShortcut "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe" "" "$INSTDIR\MarkdownRust.exe" 0
-        ${EndIf}
-    ${EndIf}
+    !insertmacro CreateOwnShortcut "$SMPROGRAMS\Markdown Rust.lnk" "$(StartMenuConflict)"
+    IfErrors files_failed
 
     ${If} $Selection <> 0
         ExecWait '"$INSTDIR\MarkdownRust.exe" --setup-register $Selection' $0
@@ -340,26 +343,29 @@ FunctionEnd
 
 Section "Uninstall"
     IfFileExists "$INSTDIR\MarkdownRust.exe" 0 remove
-    ClearErrors
-    Rename "$INSTDIR\MarkdownRust.exe" "$INSTDIR\MarkdownRust.removing.exe"
-    IfErrors 0 check_shortcuts
+    ; Only the program can read the shortcuts, so it answers before it goes. Nothing is removed until it is gone.
+    !insertmacro ShortcutState $1 "$DESKTOP\Markdown Rust.lnk"
+    !insertmacro ShortcutState $2 "$SMPROGRAMS\Markdown Rust.lnk"
+    StrCpy $3 0
+remove_app:
+    ; Windows refuses to delete a program that is open. It would let it be renamed.
+    Delete "$INSTDIR\MarkdownRust.exe"
+    IfFileExists "$INSTDIR\MarkdownRust.exe" 0 remove_shortcuts
+    ${If} $3 < 10
+        IntOp $3 $3 + 1
+        Sleep 200
+        Goto remove_app
+    ${EndIf}
     MessageBox MB_OK|MB_ICONSTOP "$(RemoveClose)" /SD IDOK
     SetErrorLevel 1
     Abort
-check_shortcuts:
-    ClearErrors
-    ExecWait '"$INSTDIR\MarkdownRust.removing.exe" --shortcut-owned "$DESKTOP\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
-    ${IfNot} ${Errors}
-    ${AndIf} $0 == 0
+remove_shortcuts:
+    ${If} $1 == 0
         Delete "$DESKTOP\Markdown Rust.lnk"
     ${EndIf}
-    ClearErrors
-    ExecWait '"$INSTDIR\MarkdownRust.removing.exe" --shortcut-owned "$SMPROGRAMS\Markdown Rust.lnk" "$INSTDIR\MarkdownRust.exe"' $0
-    ${IfNot} ${Errors}
-    ${AndIf} $0 == 0
+    ${If} $2 == 0
         Delete "$SMPROGRAMS\Markdown Rust.lnk"
     ${EndIf}
-    Delete "$INSTDIR\MarkdownRust.removing.exe"
 remove:
     !insertmacro ForgetType ".md"
     !insertmacro ForgetType ".markdown"

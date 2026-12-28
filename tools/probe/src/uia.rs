@@ -5,7 +5,7 @@ use windows::Win32::System::Com::*;
 use windows::Win32::UI::Accessibility::*;
 use windows::core::Result;
 
-fn quote(text: &str) -> String {
+pub fn quote(text: &str) -> String {
     let mut out = String::from("\"");
     for c in text.chars() {
         match c {
@@ -43,6 +43,23 @@ impl Visit<'_> {
             child = self.walker.GetNextSiblingElement(&current).ok();
         }
         Ok(())
+    }
+}
+
+/// The names in the list of files of a dialog of Windows.
+pub fn files(window: isize) -> Result<Vec<String>> {
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let automation: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)?;
+        let root = automation.ElementFromHandle(HWND(window as *mut _))?;
+        let kind = |kind: UIA_CONTROLTYPE_ID| automation.CreatePropertyCondition(UIA_ControlTypePropertyId, &kind.0.into());
+        let mut names = Vec::new();
+        let lists = root.FindAll(TreeScope_Descendants, &kind(UIA_ListControlTypeId)?)?;
+        for list in 0..lists.Length()? {
+            let items = lists.GetElement(list)?.FindAll(TreeScope_Children, &kind(UIA_ListItemControlTypeId)?)?;
+            for item in 0..items.Length()? { names.push(items.GetElement(item)?.CurrentName()?.to_string()) }
+        }
+        Ok(names)
     }
 }
 

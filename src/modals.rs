@@ -1039,7 +1039,8 @@ impl Workspace {
                         box_el.child(
                             h_flex()
                                 .w_full()
-                                .gap_2()
+                                // Half of the thumb goes past each end.
+                                .gap_3()
                                 .items_center()
                                 .child(
                                     div()
@@ -1452,8 +1453,8 @@ impl Workspace {
                         let (label, tone) = match status {
                             State::Unavailable => (t("app.associations.unavailable"), colors.muted_foreground),
                             State::NotRegistered => (t("app.associations.unlisted"), colors.muted_foreground),
-                            State::Listed => (t("app.associations.listed"), colors.primary),
-                            State::Default => (t("app.associations.default"), colors.foreground),
+                            State::Listed => (t("app.associations.listed"), colors.popover_foreground),
+                            State::Default => (t("app.associations.default"), colors.popover_foreground),
                         };
                         let control: AnyElement = match status {
                             State::NotRegistered => Checkbox::new(("assoc-check", index))
