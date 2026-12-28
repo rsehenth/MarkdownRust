@@ -2,7 +2,7 @@
 
 How Markdown Rust finds, checks and hands over a new version. The rules follow the updater of Markdown Core 1.3.0, read as a reference. Nothing of its channel is used: the product, repository, file names and key are others, and a manifest of one is refused by the other.
 
-**Production is off in the review build.** `PUBLIC_KEY` in `src/updates.rs` is `None`. Without it the page in Preferences explains why, its controls are disabled, and the program never asks GitHub for a version.
+**Production is off in the published 0.5.3 Preview.** `PUBLIC_KEY` in `src/updates.rs` is `None`. In that release, Preferences explains why update checks are disabled. The local 0.5.4 candidate embeds the approved Markdown Rust public key and can check for a newer signed stable release.
 
 ## What the person sees
 
@@ -75,9 +75,9 @@ This is the proposed identity. It takes effect only when the owner approves it.
 
 Changing the product, the repository or the file names after the first release breaks the updates of who already has it.
 
-**When to put the key in.** The recommendation is before the 0.5.3 Preview. A Preview without a key can never update itself, so every person who installs it has to install a later version by hand. A Preview with the key can receive the next stable release.
+**When to put the key in.** Users of 0.5.3 Preview must install an enrolled version manually before they can receive a newer signed stable release.
 
-**Preview on GitHub.** Mark `v0.5.3` as a pre-release. Its detached manifest signature can be verified manually. The manifest's `stable` value is part of the signed protocol. GitHub's pre-release flag keeps this release out of automatic update checks.
+**Preview on GitHub.** The published `v0.5.3` is a pre-release. GitHub's pre-release flag keeps previews out of automatic update checks. A preview with a detached manifest signature can be verified manually. The manifest's `stable` value is part of the signed protocol.
 
 ## Packaging status
 
@@ -111,7 +111,7 @@ After approving those files, run the signing commands from the Markdown Rust che
 
 ```powershell
 $release = 'C:\Path\To\ApprovedRelease'
-$version = '0.5.3'
+$version = '<approved version>'
 $approvedFingerprint = '<approved lower-case SHA-256 of public SPKI DER>'
 $approvedManifestHash = '<approved SHA-256 of markdown-rust-update.json>'
 $manifest = Join-Path $release 'markdown-rust-update.json'
@@ -135,7 +135,7 @@ Keep the private key and passphrase in owner custody. A signing handoff needs th
 
 ## Definitive build
 
-Every step uses one commit. A change of source, notes or key after the approval starts again from step 1.
+Use the exact executable bytes and build commit recorded in `BUILD.txt`. If compiled inputs or the enrolled key change, start again from step 1. For a notes-only change, keep the verified binaries and build record, regenerate the unsigned manifest in a new directory, and send its new hash for review before signing.
 
 1. Commit the approved public key, the release notes and the documents. The checkout must be clean.
 2. Build and package with the `release` profile, in a new folder:
@@ -148,5 +148,5 @@ Every step uses one commit. A change of source, notes or key after the approval 
 3. Run the relevant checks on the packaged portable EXE (`MR_EXE`). Compare its hash with the payload in Setup and the EXE inside the ZIP.
 4. The owner reviews `BUILD.txt`, `SHA256SUMS.txt`, the manifest and the notes. Verify the lifecycle of that Setup in a disposable Windows VM or Sandbox.
 5. The owner signs the approved manifest with the commands above, and the verification passes.
-6. After authorization to send the release to GitHub, confirm the remote state. Create annotated tag `v0.5.3` on the commit in `BUILD.txt`. If the remote is still empty, push only that sanitized history to `main` and push the tag. Use a regular push. If the remote changed, check its ancestry before proceeding.
-7. Create the draft as a pre-release. Attach Setup, the portable EXE and ZIP, the third-party license archive, `BUILD.txt`, `SHA256SUMS.txt`, the manifest and its signature. Use [the release notes](RELEASE-NOTES.md) as the draft body. Compare the draft downloads with the approved hashes before publishing.
+6. After authorization to send the release to GitHub, confirm the remote state. Create the annotated tag for the approved version on the commit in `BUILD.txt`. Check the remote ancestry before using a regular push.
+7. Create a draft for review. Mark a Preview as a pre-release. Attach Setup, the portable EXE and ZIP, the third-party license archive, `BUILD.txt`, `SHA256SUMS.txt`, the manifest and its signature. Use [the release notes](RELEASE-NOTES.md), written from the [template](RELEASE-TEMPLATE.md), as the draft body. Compare the draft downloads with the approved hashes before publishing.
