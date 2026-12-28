@@ -1,6 +1,6 @@
 # Windows x64 package
 
-The 0.5.3 candidate includes a per-user NSIS installer, an x64 portable EXE, and a ZIP with that same executable and its notices. NSIS uses a 32-bit bootstrapper to deliver the x64 payload. Setup installs under `%LOCALAPPDATA%\Programs\Markdown Rust` and adds a Start menu shortcut. The program's data lives in `%APPDATA%\Markdown Rust`. Use `--profile <folder>` for a separate profile. Uninstall removes the program, shortcuts and its registrations. It keeps the profile and documents.
+Each release includes a per-user NSIS installer, an x64 portable EXE, and a ZIP with that same executable and its notices. NSIS uses a 32-bit bootstrapper to deliver the x64 payload. Setup installs under `%LOCALAPPDATA%\Programs\Markdown Rust` and adds a Start menu shortcut. The program's data lives in `%APPDATA%\Markdown Rust`. Use `--profile <folder>` for a separate profile. Uninstall removes the program, shortcuts and its registrations. It keeps the profile and documents.
 
 ## Language and file types
 

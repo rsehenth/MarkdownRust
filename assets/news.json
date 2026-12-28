@@ -121,5 +121,49 @@
   "es": [
    ["Actualizaciones autenticadas", "Markdown Rust ahora incluye su propia clave pública para verificar futuras actualizaciones estables. Si usas la Preview 0.5.3, instala esta versión manualmente."]
   ]
+ },
+ "0.5.5": {
+  "en": [
+   [
+    "Interface scale slider",
+    "Set the interface scale from 50% to 150% in Preferences → General, with the mouse or the keyboard."
+   ],
+   [
+    "Open dialog with filters",
+    "The Open dialog starts with the supported files. Choose All files to see the rest, and select several at once."
+   ],
+   [
+    "File associations in one step",
+    "Select several types in Preferences → File associations and apply them together. Windows Settings opens so you can confirm the default app."
+   ]
+  ],
+  "pt": [
+   [
+    "Régua de escala da interface",
+    "Ajuste a escala da interface de 50% a 150% em Preferências → Geral, com o mouse ou o teclado."
+   ],
+   [
+    "Janela Abrir com filtros",
+    "A janela Abrir começa com os arquivos compatíveis. Escolha Todos os arquivos para ver os demais e selecione vários de uma vez."
+   ],
+   [
+    "Associações de arquivos em uma etapa",
+    "Selecione vários tipos em Preferências → Associações de arquivos e aplique todos juntos. As Configurações do Windows abrem para você confirmar o aplicativo padrão."
+   ]
+  ],
+  "es": [
+   [
+    "Control de escala de la interfaz",
+    "Ajusta la escala de la interfaz del 50% al 150% en Preferencias → General, con el ratón o el teclado."
+   ],
+   [
+    "Cuadro Abrir con filtros",
+    "El cuadro Abrir empieza con los archivos compatibles. Elige Todos los archivos para ver los demás y selecciona varios a la vez."
+   ],
+   [
+    "Asociaciones de archivos en un paso",
+    "Selecciona varios tipos en Preferencias → Asociaciones de archivos y aplícalos juntos. La Configuración de Windows se abre para que confirmes la aplicación predeterminada."
+   ]
+  ]
  }
 }

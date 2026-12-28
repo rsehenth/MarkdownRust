@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.5
+
+### What's New
+
+- Setup can create a desktop shortcut. The option on its last page starts unchecked.
+- The Open dialog starts with the supported files and has filters for Markdown, plain text, logs, configuration files and all files.
+
+### Improvements
+
+- Preferences → General sets the interface scale with a slider, from 50% to 150% in steps of 5%, in place of a short list. It works with the mouse and the keyboard.
+- Select several types in Preferences → File associations and apply them together. Windows Settings opens at the page where you confirm the default app, and Preferences shows the state that Windows reports.
+- Reinstalling and updating keep the hotkey, icon and options you gave to a Markdown Rust shortcut.
+
+### Bug Fixes
+
+- Setup and Uninstall no longer replace or delete a Start menu shortcut named Markdown Rust that opens another program.
+
 ## 0.5.4
 
 ### Security

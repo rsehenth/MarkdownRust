@@ -12,7 +12,7 @@ Edit technical documentation, read reports and filter logs in one app.</p>
 
 Markdown Rust is an open-source project written in Rust. It uses Markdown Core 1.3.0 as its functional and visual reference, and has its own profile and update channel.
 
-**Version 0.5.3 Preview** is available. It is an early release, and parity with Markdown Core 1.3.0 is still in progress. [Release notes](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.3) · [Changelog](CHANGELOG.md)
+**Version 0.5.5** is available. It is an early release, and parity with Markdown Core 1.3.0 is still in progress. [Release notes](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.5) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -48,19 +48,19 @@ Dark theme with a bar chart rendered from data embedded in Vega-Lite.
 
 ## Download
 
-Get the Windows x64 packages from the [0.5.3 Preview release page](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.3).
+Get the Windows x64 packages from the [0.5.5 release page](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.5).
 
 | Package | Use |
 | --- | --- |
-| `markdown-rust-win-x64-0.5.3-setup.exe` | Installs for your Windows account and offers optional file type registration. You choose the default app in Windows Settings. |
-| `markdown-rust-win-x64-0.5.3-portable.zip` | Extract to a folder and open `MarkdownRust.exe`. The ZIP includes third-party notices and licenses. |
-| `markdown-rust-win-x64-0.5.3-portable.exe` | Run it directly. Dependency licenses are in the separate `THIRD_PARTY_LICENSES.zip`. |
+| `markdown-rust-win-x64-0.5.5-setup.exe` | Installs for your Windows account and offers a desktop shortcut and file type registration. You choose the default app in Windows Settings. |
+| `markdown-rust-win-x64-0.5.5-portable.zip` | Extract to a folder and open `MarkdownRust.exe`. The ZIP includes third-party notices and licenses. |
+| `markdown-rust-win-x64-0.5.5-portable.exe` | Run it directly. Dependency licenses are in the separate `THIRD_PARTY_LICENSES.zip`. |
 
 ### Before you install
 
 - **Platform:** Windows x64. The packages were tested on Windows 11. Windows 10 compatibility has not been verified.
-- **Signature:** the 0.5.3 Preview executables have no Authenticode signature, so SmartScreen may warn about an unknown publisher. Check each file's SHA-256 against `SHA256SUMS.txt`.
-- **Updates:** the production updater is disabled. Download and install new versions yourself.
+- **Signature:** the executables have no Authenticode signature, so SmartScreen may warn about an unknown publisher. Check each file's SHA-256 against `SHA256SUMS.txt`.
+- **Updates:** since 0.5.4, Preferences → Updates offers newer releases marked as stable that have a valid signature. Automatic checks are off by default. From 0.5.3 Preview, install the new version yourself.
 
 ### Portable profile
 
@@ -68,14 +68,14 @@ The portable edition also uses `%APPDATA%\Markdown Rust` by default. To try it w
 
 ```powershell
 $testProfile = Join-Path $env:TEMP ('markdown-rust-test-' + [guid]::NewGuid().ToString('N'))
-.\markdown-rust-win-x64-0.5.3-portable.exe --profile $testProfile
+.\markdown-rust-win-x64-0.5.5-portable.exe --profile $testProfile
 ```
 
 More: [Windows package guide](docs/WINDOWS-PACKAGE.md) · [Update verification](docs/UPDATES.md)
 
 ## Project status
 
-The [roadmap](ROADMAP.md) and the [parity matrix against Markdown Core 1.3.0](docs/PARITY.md) show what is done and what is still open. Manual validation with NVDA and Narrator has not been done yet. The [0.5.3 test report](docs/HOMOLOGATION-0.5.3.md) covers an earlier build of this version.
+The [roadmap](ROADMAP.md) and the [parity matrix against Markdown Core 1.3.0](docs/PARITY.md) show what is done and what is still open. Manual validation with NVDA and Narrator has not been done yet. The [0.5.5 homologation record](docs/HOMOLOGATION-0.5.5.md) lists what was tested and what is still open.
 
 ## Building from source
 
