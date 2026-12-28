@@ -16,7 +16,7 @@ Write in visual and source views, read formatted documents, and inspect logs in 
 
 ## Overview
 
-Markdown Rust is an independent application with its own Windows profile and update channel. Markdown Core 1.3.0 is its functional and visual reference. The project is preparing its first Windows preview.
+Markdown Rust is an independent application with its own Windows profile and update channel. Markdown Core 1.3.0 is its functional and visual reference. The first Windows x64 Preview is 0.5.3.
 
 | Area | What you can do |
 | --- | --- |
@@ -26,17 +26,27 @@ Markdown Rust is an independent application with its own Windows profile and upd
 | Logs | Filter by level, search within the result and export the filtered lines. |
 | Output | Export PDF or HTML and use the Windows print dialog. Additional formats require Pandoc. |
 
+## Screenshots
+
+These screenshots show the 0.5.3 candidate in Brazilian Portuguese using fictional documents.
+
+![Visual editor with tabs, outline and formatting panel](docs/images/preview-edicao.png)
+
+![Reading mode with a bar chart rendered from inline Vega-Lite data](docs/images/preview-leitura.png)
+
+![Log Analysis showing warning and error lines with stack traces](docs/images/preview-logs.png)
+
 ## Download and install
 
-The first planned public release is **0.5.3 Preview** for Windows x64. The owner tried an earlier 0.5.3 build on Windows 11. Windows 10 compatibility is still unverified. See the [homologation report](docs/HOMOLOGATION-0.5.3.md).
+**0.5.3 Preview** is a manual download for Windows x64. The rebuilt Setup, portable EXE and portable ZIP were tested on Windows 11. Windows 10 compatibility is still unverified. See the [release notes](docs/RELEASE-NOTES.md) and [earlier Windows 11 test report](docs/HOMOLOGATION-0.5.3.md).
 
 | Package | Use |
 | --- | --- |
-| Setup EXE | Install for your Windows account, choose a language for a new profile and register the file types you want. Choose defaults in Windows Settings. |
+| Setup EXE | Install for your Windows account. Setup creates a Start menu shortcut, offers a language for a new profile and can register selected file types. Choose defaults in Windows Settings. |
 | Portable ZIP | Extract it to a writable folder and open `MarkdownRust.exe`. The ZIP includes the third-party notices and license archive. |
 | Portable EXE | Run the same executable directly. Download the separate license archive or find the notices in this repository. |
 
-Compare each download's SHA-256 with `SHA256SUMS.txt` from the release. The Windows executables lack Authenticode signatures, so SmartScreen may show an unknown publisher warning. The updater in the review build is disabled pending enrollment of the dedicated release key. See the [Windows package guide](docs/WINDOWS-PACKAGE.md) and [update verification](docs/UPDATES.md).
+Compare each download's SHA-256 with `SHA256SUMS.txt` from the release. The Windows executables lack Authenticode signatures, so SmartScreen may show an unknown publisher warning. The production updater is disabled in this Preview. Download future versions manually. See the [Windows package guide](docs/WINDOWS-PACKAGE.md) and [update verification](docs/UPDATES.md).
 
 ## Limits
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.3 · Windows preview candidate
+## 0.5.3 · Windows Preview
 
 ### What's New
 
@@ -11,11 +11,12 @@
 ### Improvements
 
 - In-app file association labels follow the language set in Preferences.
+- Setup and Uninstall use the Markdown Rust icon.
 - The installer and portable ZIP include the dependency license archive. The Windows executable links the C runtime statically.
 
 ### Release status
 
-- The owner tested installation, removal, the portable copies and file associations on Windows 11 using an earlier 0.5.3 build. See the [0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).
+- The rebuilt Setup and both portable packages were verified on Windows 11. The installer was tested in silent and interactive modes, including cancellation and optional file registration. See the [release notes](docs/RELEASE-NOTES.md) and [earlier 0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).
 - Production updates remain disabled until the Markdown Rust signing identity is approved.
 
 ## 0.5.2 · Internal homologation
