@@ -1,4 +1,4 @@
-# Markdown Rust 0.5.4
+# Markdown Rust 0.5.4 Preview
 
 ## Security
 
@@ -14,11 +14,12 @@
 | `THIRD_PARTY_LICENSES.zip` | Third-party licenses and attribution for the standalone download. |
 | `BUILD.txt` | Source commit and Cargo build profile. |
 | `markdown-rust-update.json` | Update metadata for Setup and the standalone EXE. A detached signature is required for authenticated delivery. |
+| `markdown-rust-update.json.sig` | Detached signature used to verify the update manifest. |
 | `SHA256SUMS.txt` | SHA-256 checksums for the listed files. |
 
 ## Before you install
 
 - Windows x64. The updater was tested on Windows 11. Windows 10 compatibility is unverified.
-- Install or replace this version manually if you use 0.5.3 Preview. Once installed, 0.5.4 can verify a newer signed stable release.
+- If you use 0.5.3 Preview, you must install 0.5.4 Preview manually. When automatic checks are enabled, 0.5.4 will only offer newer releases published as stable on GitHub with a valid manifest signature.
 - The executables have no Authenticode signature. Windows SmartScreen may warn about an unknown publisher. Compare each download with `SHA256SUMS.txt`.
 - Setup installs under `%LOCALAPPDATA%\Programs\Markdown Rust`. Choose the default app for registered file types in Windows Settings.
