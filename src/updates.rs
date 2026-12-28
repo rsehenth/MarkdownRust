@@ -32,6 +32,9 @@ const ASK: Duration = Duration::from_secs(15);
 const TRANSFER: Duration = Duration::from_secs(10 * 60);
 const EXPIRY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
+/// A server on this computer, which only tests use.
+const LOCAL: &str = "http://127.0.0.1:";
+
 /// Where releases are and who signs them.
 #[derive(Clone, Deserialize)]
 pub struct Channel {
@@ -61,7 +64,11 @@ impl Channel {
     pub fn test(file: &Path) -> Option<Self> {
         let channel: Self = serde_json::from_slice(&fs::read(file).ok()?).ok()?;
         let places = [&channel.api, &channel.assets, &channel.redirect];
-        places.iter().all(|place| place.starts_with("http://127.0.0.1:")).then_some(channel)
+        places.iter().all(|place| place.starts_with(LOCAL)).then_some(channel)
+    }
+
+    pub fn is_test(&self) -> bool {
+        self.api.starts_with(LOCAL)
     }
 }
 
@@ -555,6 +562,7 @@ mod tests {
                 assert!(point(key).is_some(), "expected a P-256 public key in SPKI format");
                 let channel = Channel::production().unwrap();
                 assert_eq!(channel.key, key);
+                assert!(!channel.is_test());
                 assert_eq!(channel.api, "https://api.github.com/repos/rsehenth/MarkdownRust/releases");
                 assert_eq!(channel.assets, "https://github.com/rsehenth/MarkdownRust/releases/download/");
             }
@@ -567,7 +575,7 @@ mod tests {
         for (place, good) in [("http://127.0.0.1:9/", true), ("https://e.com/", false), ("http://127.0.0.1.e.com/", false)] {
             let text = format!(r#"{{"api":"{place}","assets":"{place}","redirect":"{place}","key":"","wait":1}}"#);
             fs::write(&path, text).unwrap();
-            assert_eq!(Channel::test(&path).is_some(), good, "{place}");
+            assert_eq!(Channel::test(&path).is_some_and(|channel| channel.is_test()), good, "{place}");
         }
         fs::remove_file(path).unwrap();
     }

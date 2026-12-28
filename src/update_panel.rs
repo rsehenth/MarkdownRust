@@ -95,7 +95,7 @@ fn local_time(seconds: u64) -> Option<String> {
 
 impl Workspace {
     pub fn start_updates(&mut self, channel: Option<Channel>, cx: &mut Context<Self>) {
-        self.updates.test = channel.is_some() && Channel::production().is_none();
+        self.updates.test = channel.as_ref().is_some_and(Channel::is_test);
         self.updates.channel = channel;
         self.schedule_updates(cx);
     }

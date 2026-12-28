@@ -26,8 +26,9 @@ export function manifest(version, files, change = {}) {
     version, tag: `v${version}`, notes: 'Notes of an invented release.\n\nSecond line, with acentuação.', artifacts, ...change }
 }
 
-/** `files` by kind. `change(assets)` may damage what is served, by name, after it was signed. */
-export async function serve({ version = '9.1.0', files = {}, key = newKey(), trusted = key, wait = 1, change = () => {}, status = 200, releases, slow = 0 }) {
+/** `files` by kind. `list(row)` gives the releases of the server from the good one. `stall` sends the start of a large
+ * file and then nothing. `change(assets)` may damage what is served, by name, after it was signed. */
+export async function serve({ version = '9.1.0', files = {}, key = newKey(), trusted = key, wait = 1, change = () => {}, status = 200, releases, list = (row) => [row], slow = 0, stall = false }) {
   const bytes = Buffer.from(JSON.stringify(manifest(version, files)))
   const assets = { 'markdown-rust-update.json': bytes, 'markdown-rust-update.json.sig': key.sign(bytes) }
   for (const [kind, data] of Object.entries(files)) assets[fileName(version, kind)] = data
@@ -41,13 +42,14 @@ export async function serve({ version = '9.1.0', files = {}, key = newKey(), tru
       if (status !== 200) return response.writeHead(status).end()
       const row = { tag_name: `v${version}`, draft: false, prerelease: false, published_at: '2026-01-01T00:00:00Z',
         assets: Object.entries(sizes).map(([name, size]) => ({ name, size, state: 'uploaded', browser_download_url: `${place}/files/v${version}/${name}` })) }
-      return response.end(JSON.stringify(releases ?? [row]))
+      return response.end(JSON.stringify(releases ?? list(row)))
     }
     const name = path.posix.basename(request.url)
     if (!(name in assets)) return response.writeHead(404).end()
     if (request.url.startsWith('/files/')) return response.writeHead(302, { location: assets.location ?? `${place}/stored/${name}` }).end()
     const data = assets[name]
     response.writeHead(200, { 'content-length': data.length })
+    if (stall && data.length > 1e5) return response.write(data.subarray(0, data.length / 4))
     if (!slow || data.length < 1e5) return response.end(data)
     for (let at = 0; at < data.length && !response.destroyed; at += data.length / 20) {
       response.write(data.subarray(at, at + data.length / 20))

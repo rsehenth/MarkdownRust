@@ -74,6 +74,19 @@ await runCases('updates', {
   current: refused({ version: currentVersion }, 'Current'),
   older: refused({ version: '0.5.0' }, 'Current'),
   'no-release': refused({ releases: [] }, 'NoRelease'),
+  // What the policy leaves out: a pre-release, a draft and a version with a suffix, however new.
+  'only-previews': refused({ list: (row) => [{ ...row, prerelease: true }, { ...row, draft: true }, { ...row, tag_name: 'v9.1.0-rc.1' }] }, 'NoRelease'),
+  'same-version-and-a-preview': refused({ list: (row) => [{ ...row, prerelease: true }, { ...row, tag_name: `v${currentVersion}`, assets: [] }] }, 'Current'),
+  async 'stable-below-previews'(folder, same) {
+    const { server, run } = await scene(folder, { list: (row) => [{ ...row, tag_name: 'v9.9.0', prerelease: true }, { ...row, tag_name: 'v9.8.0', draft: true }, { ...row, tag_name: 'v9.7.0-beta.1' }, row] })
+    const { app, state } = await run(`${CHECK} until:Available`)
+    same('the stable one', state.updates.version, '9.1.0')
+    await kill(app)
+    server.close()
+  },
+  'no-manifest': refused({ list: (row) => [{ ...row, assets: row.assets.slice(2) }] }, 'Failed(Release)'),
+  'no-signature': refused({ list: (row) => [{ ...row, assets: row.assets.filter(({ name }) => !name.endsWith('.sig')) }] }, 'Failed(Release)'),
+  'changed-signature': refused({ change: (assets) => { const bytes = Buffer.from(assets['markdown-rust-update.json.sig']); bytes[10] ^= 1; assets['markdown-rust-update.json.sig'] = bytes } }, 'Failed(Signature)'),
   'server-error': refused({ status: 500 }, 'Failed(Network)'),
   'another-key': refused({ trusted: newKey() }, 'Failed(Signature)'),
   'changed-manifest': refused({ change: (assets) => { const bytes = Buffer.from(assets['markdown-rust-update.json']); bytes[bytes.indexOf('9.1.0')] = 56; assets['markdown-rust-update.json'] = bytes } }, 'Failed(Signature)'),
@@ -101,6 +114,34 @@ await runCases('updates', {
     // While downloading, Check is disabled and Cancel comes first.
     const { app } = await run(`${CHECK} until:Available ${NEXT} until:Downloading ${press(1)} until:Canceled wait:stopped ${NEXT} until:Ready`, { steps: { stopped: () => same('nothing kept', left(), []) } })
     same('again', left().length, 1)
+    await kill(app)
+    server.close()
+  },
+  // Nothing arrives any more: Cancel ends it when the wait for the next bytes does, after 15 seconds.
+  async 'cancel-stalled'(folder, same) {
+    const { server, run, left } = await scene(folder, { stall: true })
+    const { app } = await run(`${CHECK} until:Available ${NEXT} until:Downloading ${press(1)} until:Canceled`)
+    same('nothing kept', left(), [])
+    await kill(app)
+    server.close()
+  },
+  async 'dismissed-then-newer'(folder, same) {
+    const { server, profile, run } = await scene(folder, { version: '9.2.0' }, { automatic_updates: true, update_dismissed: '9.1.0' })
+    const { app, state } = await run('until:Available')
+    same('a newer one is told', [state.updates.version, state.updates.notice], ['9.2.0', true])
+    same('still the old answer', JSON.parse(fs.readFileSync(path.join(profile, 'settings.json'), 'utf8')).update_dismissed, '9.1.0')
+    await kill(app)
+    server.close()
+  },
+  // The switch follows Check on the page. It works at once, both ways.
+  async 'automatic-switch'(folder, same) {
+    const { server, profile, run } = await scene(folder, { wait: 6 }, { automatic_updates: true })
+    const saved = () => JSON.parse(fs.readFileSync(path.join(profile, 'settings.json'), 'utf8')).automatic_updates
+    const { app, state } = await run(`${PAGE} ${press(2)} wait:off ${Array.from({ length: 16 }, (_, index) => `wait:w${index}`).join(' ')} wait:quiet ${press(2)} until:Available`, { steps: {
+      off: async () => { await new Promise((resolve) => setTimeout(resolve, 600)); same('off', saved(), false) },
+      quiet: () => same('asked nothing', server.asked.length, 0),
+    } })
+    same('on again', [saved(), state.updates.version], [true, '9.1.0'])
     await kill(app)
     server.close()
   },
@@ -158,6 +199,20 @@ await runCases('updates', {
     same('asked again', (await app.ask('answer 1', 'answer')).done, true)
     for (let i = 0; i < 200 && !ran(); i++) await new Promise((resolve) => setTimeout(resolve, 50))
     same('saved, then started', [fs.readFileSync(file, 'utf8'), ran()], ['NewText\n', 1])
+    same('the program left', (await app.ask('close', 'closed')).clean, true)
+    server.close()
+  },
+  async 'install-without-saving'(folder, same) {
+    const exe = installed(folder)
+    const { server, profile, run } = await scene(folder)
+    const file = path.join(folder, 'note.md')
+    fs.writeFileSync(file, 'Text\n')
+    const ran = () => fs.globSync(path.join(profile, 'updates/*/*.ran').replaceAll('\\', '/')).length
+    const { app } = await run(`type:New ${CHECK} until:Available ${NEXT} until:Ready ${NEXT} tab enter until:Installing`, { exe, files: [file] })
+    same('nothing starts before the answer', ran(), 0)
+    same('asked', (await app.ask('answer 2', 'answer')).done, true)
+    for (let i = 0; i < 200 && !ran(); i++) await new Promise((resolve) => setTimeout(resolve, 50))
+    same('left as it was, then started', [fs.readFileSync(file, 'utf8'), ran()], ['Text\n', 1])
     same('the program left', (await app.ask('close', 'closed')).clean, true)
     server.close()
   },
