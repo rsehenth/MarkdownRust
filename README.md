@@ -1,71 +1,93 @@
 <h1 align="center"><img src="assets/brand/logo.png" width="112" alt=""><br>Markdown Rust</h1>
 
-<p align="center"><strong>A native Markdown editor for Windows x64, written in Rust.</strong><br>
-Write in visual and source views, read formatted documents, and inspect logs in one workspace.</p>
+<p align="center"><strong>Editor e leitor de Markdown nativo para Windows x64.</strong><br>
+Edite documentação técnica, consulte relatórios e filtre logs no mesmo aplicativo.</p>
 
 <p align="center">
-  <a href="https://github.com/rsehenth/MarkdownRust/releases">Releases</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="docs/PARITY.md">Feature parity</a> ·
-  <a href="docs/UPDATES.md">Updates and verification</a> ·
-  <a href="LICENSE">MIT license</a>
+  <a href="#recursos">Recursos</a> ·
+  <a href="#capturas-de-tela">Capturas de tela</a> ·
+  <a href="#pacotes-da-preview">Pacotes da Preview</a> ·
+  <a href="#compilação">Compilação</a>
 </p>
 
-![Visual editing with the document outline and formatting panel](docs/images/light.png)
+Markdown Rust é um projeto de código aberto escrito em Rust. Usa o Markdown Core 1.3.0 como referência funcional e visual e tem perfil e canal de atualizações próprios.
 
-## Overview
+A **0.5.3 Preview** foi publicada. Os pacotes foram homologados no Windows 11, incluindo instalação e desinstalação pelo assistente interativo. A compatibilidade com Windows 10 ainda não foi verificada. [Notas da Preview](docs/RELEASE-NOTES.md) · [Relatório do teste com a compilação anterior](docs/HOMOLOGATION-0.5.3.md)
 
-Markdown Rust is an independent application with its own Windows profile and update channel. Markdown Core 1.3.0 is its functional and visual reference. The first Windows x64 Preview is 0.5.3.
+## Recursos
 
-| Area | What you can do |
+| Área | O que você pode fazer |
 | --- | --- |
-| Editor | Work in tabs with visual editing, Reading or Source. Use the formatting panel, outline, find and replace, bookmarks and the command palette. |
-| Files and recovery | Open a folder, search its documents and compare external edits. Restore tabs and unsaved text after a crash. Auto-save is optional. |
-| Appearance | Use English, Brazilian Portuguese or Spanish. Choose separate interface, document and code themes, and preview them before committing. |
-| Logs | Filter by level, search within the result and export the filtered lines. |
-| Output | Export PDF or HTML and use the Windows print dialog. Additional formats require Pandoc. |
+| Edição e leitura | Alternar entre edição visual, código-fonte e leitura. Navegar pelo índice ou por marcadores. Usar o painel de formatação, a paleta de comandos e a inserção rápida de blocos e links. |
+| Arquivos e recuperação | Trabalhar em abas, abrir pastas, pesquisar nos arquivos e comparar mudanças feitas por outro programa. Recuperar abas e texto não salvo após uma interrupção. O salvamento automático é opcional. |
+| Análise de logs | Filtrar por nível, buscar nas linhas e exportar o resultado. As linhas mantêm a numeração original, e os rastros de erro aparecem junto da mensagem. |
+| Aparência | Usar a interface em português do Brasil, inglês ou espanhol. Ajustar a escala, escolher temas para a interface, o documento e o código, e pré-visualizar as mudanças. |
+| Documentos e saídas | Ler tabelas, listas de tarefas, fórmulas e diagramas Mermaid. Imprimir ou exportar para PDF e HTML. Com Pandoc instalado, importar documentos e exportar para outros formatos. |
 
-## Screenshots
+## Capturas de tela
 
-These screenshots show the 0.5.3 candidate in Brazilian Portuguese using fictional documents.
+As três imagens foram capturadas no executável da candidata 0.5.3, em português, com documentos fictícios e perfis descartáveis.
 
-![Visual editor with tabs, outline and formatting panel](docs/images/preview-edicao.png)
+### Edição visual
 
-![Reading mode with a bar chart rendered from inline Vega-Lite data](docs/images/preview-leitura.png)
+Abas, índice e painel de formatação ao editar uma lista de tarefas e uma tabela.
 
-![Log Analysis showing warning and error lines with stack traces](docs/images/preview-logs.png)
+![Editor no tema claro com três abas, índice à esquerda e painel de formatação à direita](docs/images/preview-edicao.png)
 
-## Download and install
+### Leitura
 
-**0.5.3 Preview** is a manual download for Windows x64. The rebuilt Setup, portable EXE and portable ZIP were tested on Windows 11. Windows 10 compatibility is still unverified. See the [release notes](docs/RELEASE-NOTES.md) and [earlier Windows 11 test report](docs/HOMOLOGATION-0.5.3.md).
+Tema escuro com um gráfico de barras renderizado a partir de dados embutidos em Vega-Lite.
 
-| Package | Use |
+![Documento em modo Leitura com um gráfico de barras de testes por dia](docs/images/preview-leitura.png)
+
+### Análise de logs
+
+Filtros `ERROR` e `WARN` ativos, com números de linha e rastros dos erros à vista.
+
+![Análise de logs exibindo apenas erros e avisos, com as linhas originais do arquivo](docs/images/preview-logs.png)
+
+## Pacotes da Preview
+
+Baixe os pacotes para Windows x64 na [página da versão 0.5.3 Preview](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.3).
+
+| Pacote | Uso |
 | --- | --- |
-| Setup EXE | Install for your Windows account. Setup creates a Start menu shortcut, offers a language for a new profile and can register selected file types. Choose defaults in Windows Settings. |
-| Portable ZIP | Extract it to a writable folder and open `MarkdownRust.exe`. The ZIP includes the third-party notices and license archive. |
-| Portable EXE | Run the same executable directly. Download the separate license archive or find the notices in this repository. |
+| `markdown-rust-win-x64-0.5.3-setup.exe` | Instala no perfil do usuário e oferece registro opcional dos tipos de arquivo. A escolha do aplicativo padrão fica nas Configurações do Windows. |
+| `markdown-rust-win-x64-0.5.3-portable.zip` | Extraia em uma pasta e abra `MarkdownRust.exe`. O ZIP inclui avisos e licenças de terceiros. |
+| `markdown-rust-win-x64-0.5.3-portable.exe` | Execute diretamente. As licenças das dependências acompanham o pacote separado `THIRD_PARTY_LICENSES.zip`. |
 
-Compare each download's SHA-256 with `SHA256SUMS.txt` from the release. The Windows executables lack Authenticode signatures, so SmartScreen may show an unknown publisher warning. The production updater is disabled in this Preview. Download future versions manually. See the [Windows package guide](docs/WINDOWS-PACKAGE.md) and [update verification](docs/UPDATES.md).
+A edição portátil também usa `%APPDATA%\Markdown Rust` por padrão. Para experimentar com um perfil separado, execute o arquivo portátil pelo PowerShell com a opção `--profile`.
 
-## Limits
-
-- UTF-32 is unsupported. The editor preserves the encoding, BOM and uniform LF or CRLF in supported files when it can write them safely. A file with mixed endings is normalized on save. See the [parity matrix](docs/PARITY.md) for document handling.
-- On the page, raw HTML and Vega-Lite are supported in subsets. PlantUML requires an optional server. Remote images are off by default.
-- The CSS importer converts colors to native themes. CSS layouts, fonts and spacing do not carry over.
-- Live screen reader checks, complete parity and a real update between two versions are pending. See the [roadmap](ROADMAP.md) for their current status.
-
-## Build and check
-
-Use Rust 1.100 or later, the Visual Studio C++ tools and a Windows SDK.
-
-```sh
-sh cargo.sh build --release --locked
-sh cargo.sh build --release --manifest-path tools/probe/Cargo.toml --target-dir target/probe
-node tools/session.mjs
-node tools/install-language.mjs
+```powershell
+$perfil = Join-Path $env:TEMP ('markdown-rust-teste-' + [guid]::NewGuid().ToString('N'))
+.\markdown-rust-win-x64-0.5.3-portable.exe --profile $perfil
 ```
 
-The graphical checks use a separate Windows desktop and disposable documents and profiles. The [Windows package guide](docs/WINDOWS-PACKAGE.md) describes how to build the local packages and verify them in an isolated Windows VM.
+Confira o SHA-256 de cada pacote em `SHA256SUMS.txt`. Os executáveis desta Preview estão sem assinatura Authenticode e o SmartScreen pode exibir um aviso. O atualizador de produção está desativado. [Guia dos pacotes](docs/WINDOWS-PACKAGE.md) · [Verificação de atualizações](docs/UPDATES.md)
 
-The source is available under the [MIT license](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.md) and [crate inventory](THIRD_PARTY_CRATES.txt) cover the included components.
+## Recursos parciais e pendências
+
+| Área | Limite atual |
+| --- | --- |
+| Diagramas | Há suporte a flowchart.js e js-sequence. Vega-Lite aceita um subconjunto com dados locais em `data.values`. Transformações, camadas, facetas e Vega completo estão pendentes. PlantUML usa um servidor opcional, desativado por padrão. |
+| HTML e metadados | O editor exibe um subconjunto seguro de HTML em linha. Layouts HTML arbitrários e a expansão de `<details>` estão pendentes. Metadados YAML e nomes de emojis aparecem como texto. |
+| Temas | Os temas são nativos. A importação de temas CSS aproveita apenas as cores e informa as regras ignoradas, como fontes e espaçamento. |
+| Pastas e documentos | A árvore já permite abrir e renomear arquivos. Copiar, recortar, colar e arrastar arquivos dentro da árvore estão pendentes, assim como a migração de dados da versão 1.x. |
+| Revisão e conversão | A correção ortográfica usa o Windows na edição visual, em um idioma por vez. A importação via Pandoc ainda deixa de fora as imagens incorporadas. |
+| Codificações e acessibilidade | UTF-32 está pendente. Ao salvar, quebras de linha mistas são normalizadas. A validação manual com NVDA e Narrador continua pendente. |
+
+Consulte o [roteiro](ROADMAP.md) e a [matriz de paridade com o Markdown Core 1.3.0](docs/PARITY.md) para acompanhar o que falta.
+
+## Compilação
+
+Use o Git para Windows com Git Bash, Rust 1.100 ou posterior para `x86_64-pc-windows-msvc`, as ferramentas C++ do Visual Studio e um SDK do Windows. Node.js executa as verificações do repositório. O empacotamento do instalador usa NSIS 3.11.
+
+```powershell
+.\tools\build-windows.ps1
+```
+
+O executável fica em `target/x86_64-pc-windows-msvc/release/markdown-rust.exe`. O script chama `cargo.sh`, que usa o cache do projeto em `.tools/cargo-home`. Defina `MR_RUSTUP_HOME` se a ferramenta Rust estiver em uma pasta local dedicada. Os passos de empacotamento e os testes isolados estão no [guia dos pacotes](docs/WINDOWS-PACKAGE.md).
+
+## Histórico e licença
+
+[Histórico de alterações](CHANGELOG.md) · [Notas da Preview](docs/RELEASE-NOTES.md) · [Licença MIT](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)
