@@ -109,5 +109,17 @@
     "El instalador permite elegir el idioma para perfiles nuevos. Elige la aplicación predeterminada para cada tipo registrado en la Configuración de Windows."
    ]
   ]
+ },
+
+ "0.5.4": {
+  "en": [
+   ["Authenticated updates", "Markdown Rust now includes its own public key to verify future stable updates. Install this version manually when upgrading from 0.5.3 Preview."]
+  ],
+  "pt": [
+   ["Atualizações autenticadas", "O Markdown Rust agora inclui sua própria chave pública para verificar futuras atualizações estáveis. Se você usa a 0.5.3 Preview, instale esta versão manualmente."]
+  ],
+  "es": [
+   ["Actualizaciones autenticadas", "Markdown Rust ahora incluye su propia clave pública para verificar futuras actualizaciones estables. Si usas la Preview 0.5.3, instala esta versión manualmente."]
+  ]
  }
 }

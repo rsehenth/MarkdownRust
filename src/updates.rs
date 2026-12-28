@@ -22,7 +22,7 @@ const REPOSITORY: &str = "rsehenth/MarkdownRust";
 const MANIFEST: &str = "markdown-rust-update.json";
 const SIGNATURE: &str = "markdown-rust-update.json.sig";
 /// The owner-approved release key, as base64 SPKI. Keep it unset until enrollment.
-const PUBLIC_KEY: Option<&str> = None;
+const PUBLIC_KEY: Option<&str> = Some("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvegNJ+hueLZAor27mtBUCkUb7Ad1SjDqcH3Zroalursfkuu/BTaCPOCAUxpsXK2h2lvaxgBGBc6YA13wYYnVrA==");
 
 const MANIFEST_LIMIT: u64 = 96 * 1024;
 const ARTIFACT_LIMIT: u64 = 512 * 1024 * 1024;
