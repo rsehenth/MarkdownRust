@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.5.3 · Windows Preview
+## 0.5.3 - Preview
 
 ### What's New
 
-- Per-user Windows x64 setup and a portable package with license files.
+- Per-user Windows x64 Setup and portable packages with license files.
 - Setup offers English, Brazilian Portuguese and Spanish. A new profile uses that choice on the Welcome Board. Existing profiles keep their language.
 - Setup can register individual file types. In Preferences → File associations, add more types and see whether Markdown Rust is the current default. Choose defaults in Windows Settings.
 
@@ -14,12 +14,11 @@
 - Setup and Uninstall use the Markdown Rust icon.
 - The installer and portable ZIP include the dependency license archive. The Windows executable links the C runtime statically.
 
-### Release status
+### Security
 
-- The rebuilt Setup and both portable packages were verified on Windows 11. The installer was tested in silent and interactive modes, including cancellation and optional file registration. See the [release notes](docs/RELEASE-NOTES.md) and [earlier 0.5.3 test report](docs/HOMOLOGATION-0.5.3.md).
-- Production updates remain disabled until the Markdown Rust signing identity is approved.
+- The executables have no Authenticode signature, and the production updater is disabled. See the [release page](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.3).
 
-## 0.5.2 · Internal homologation
+## 0.5.2 - Internal homologation
 
 ### Improvements
 
@@ -33,7 +32,7 @@
 
 See the [0.5.2 test report](docs/HOMOLOGATION-0.5.2.md).
 
-## 0.5.1 · Internal homologation
+## 0.5.1 - Internal homologation
 
 ### What's New
 
@@ -46,7 +45,9 @@ See the [0.5.2 test report](docs/HOMOLOGATION-0.5.2.md).
 
 See the [0.5.1 test report](docs/UPDATE-0.5.1.md).
 
-## 0.5.0 · Internal homologation
+## 0.5.0 - Internal homologation
+
+### What's New
 
 - Folder browser, search in files, watched documents and external change comparison.
 - PDF and HTML export options, optional Pandoc and Windows spell checking, and color import from Markdown Core themes.
