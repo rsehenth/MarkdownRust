@@ -154,7 +154,25 @@ fn control(dialog: HWND, id: i32) -> HWND {
     search.1
 }
 
-/// Uses the open file dialog of the program through messages to its own controls: no input reaches the desktop.
+/// Finds the native Save As type list, whose control ID differs from the Open dialog.
+fn save_types(dialog: HWND) -> HWND {
+    unsafe extern "system" fn visit(window: HWND, data: LPARAM) -> i32 {
+        let mut class = [0u16; 16];
+        let length = GetClassNameW(window, class.as_mut_ptr(), class.len() as i32) as usize;
+        if IsWindowVisible(window) != 0 && String::from_utf16_lossy(&class[..length]) == "ComboBox"
+            && SendMessageW(window, CB_GETCOUNT, 0, 0) > 0
+        {
+            *(data as *mut HWND) = window;
+            return 0;
+        }
+        1
+    }
+    let mut found: HWND = std::ptr::null_mut();
+    unsafe { EnumChildWindows(dialog, Some(visit), (&raw mut found) as LPARAM) };
+    found
+}
+
+/// Uses the program's native file picker through messages to its own controls.
 fn file_dialog(pid: u32, action: &str) -> Option<String> {
     // The numbers `dlgs.h` gives to the list of file types and to the file name.
     const TYPES: i32 = 0x470;
@@ -170,11 +188,13 @@ fn file_dialog(pid: u32, action: &str) -> Option<String> {
         std::thread::sleep(Duration::from_millis(20));
     };
     std::thread::sleep(Duration::from_millis(600));
+    let saving = types.is_null();
+    let types = if saving { save_types(dialog) } else { types };
     let (word, rest) = action.split_once(' ').unwrap_or((action, ""));
     unsafe {
         match word {
             "" => {
-                let filters: Vec<String> = (0..SendMessageW(types, CB_GETCOUNT, 0, 0) as usize).map(|index| {
+                let filters: Vec<String> = (0..SendMessageW(types, CB_GETCOUNT, 0, 0).max(0) as usize).map(|index| {
                     let mut text = vec![0u16; SendMessageW(types, CB_GETLBTEXTLEN, index, 0) as usize + 1];
                     SendMessageW(types, CB_GETLBTEXT, index, text.as_mut_ptr() as LPARAM);
                     uia::quote(&String::from_utf16_lossy(&text[..text.len() - 1]))
@@ -184,15 +204,24 @@ fn file_dialog(pid: u32, action: &str) -> Option<String> {
                 return Some(format!(",\"chosen\":{chosen},\"filters\":[{}],\"files\":[{}]", filters.join(","), files.join(",")));
             }
             "filter" => {
-                SendMessageW(types, CB_SETCURSEL, rest.parse().ok()?, 0);
+                if types.is_null() || SendMessageW(types, CB_SETCURSEL, rest.parse().ok()?, 0) == CB_ERR as isize {
+                    return None;
+                }
+                let id = GetDlgCtrlID(types) as usize;
                 for told in [CBN_SELCHANGE, CBN_SELENDOK] {
-                    SendMessageW(GetParent(types), WM_COMMAND, (told << 16) as usize | TYPES as usize, types as LPARAM);
+                    SendMessageW(GetParent(types), WM_COMMAND, (told << 16) as usize | id, types as LPARAM);
                 }
             }
             "name" => {
                 let text: Vec<u16> = rest.encode_utf16().chain([0]).collect();
-                let field = if types.is_null() { NEW_NAME } else { NAME };
-                SendMessageW(control(dialog, field), WM_SETTEXT, 0, text.as_ptr() as LPARAM);
+                let field = control(dialog, if saving { NEW_NAME } else { NAME });
+                if field.is_null() { return None }
+                SendMessageW(field, WM_SETTEXT, 0, text.as_ptr() as LPARAM);
+                if saving {
+                    // A programmatic text change may leave the picker using the name cached when the filter changed.
+                    let parent = GetParent(field);
+                    SendMessageW(parent, WM_COMMAND, (EN_CHANGE << 16) as usize | GetDlgCtrlID(field) as usize, field as LPARAM);
+                }
                 PostMessageW(dialog, WM_COMMAND, IDOK as usize, GetDlgItem(dialog, IDOK) as LPARAM);
             }
             "picture" => picture(dialog, rest).ok()?,

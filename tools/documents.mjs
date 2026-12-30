@@ -42,7 +42,7 @@ await runCases(`documents-${process.pid}`, {
   async 'save-as-canceled'(folder, same) {
     const own = file(folder, 'a.md', 'one\r\ntwo\nthree\r\n')
     const state = await run(settings(folder), {
-      files: [own], keys: 'ctrl-shift-s wait:dialog wait:after', steps: {
+      files: [own], keys: 'ctrl-end type:x ctrl-shift-s wait:dialog wait:after', steps: {
         async dialog(_, app) {
           same('dialog', (await app.ask(`file-dialog name ${path.join(folder, 'b.md')}`, 'file-dialog')).done, true)
           same('question', (await app.ask('answer 2', 'answer')).done, true)
@@ -51,8 +51,88 @@ await runCases(`documents-${process.pid}`, {
       },
     })
     const { name, dirty, missing, changed } = shown(state)
-    same('tab', { name, dirty, missing, changed }, { name: 'a.md', dirty: false, missing: false, changed: false })
+    same('tab', { name, dirty, missing, changed }, { name: 'a.md', dirty: true, missing: false, changed: false })
     same('new file', fs.existsSync(path.join(folder, 'b.md')), false)
+  },
+  async 'save-dialog-cancel'(folder, same) {
+    const own = file(folder, 'a.cfg', 'section=demo\n')
+    const state = await run(settings(folder), {
+      files: [own], keys: 'ctrl-end type:x ctrl-shift-s ctrl-shift-s wait:dialog', steps: {
+        async dialog(_, app) {
+          const picker = await app.ask('file-dialog', 'file-dialog')
+          same('extension filters', picker.filters?.map((label) => label.match(/\(\*\.(\w+)\)/)?.[1] ?? label.split(' (')[0]),
+            ['md', 'markdown', 'mdown', 'mkd', 'mkdn', 'txt', 'text', 'log', 'ini', 'cfg', 'conf', 'All files'])
+          same('current extension selected', picker.chosen, 9)
+          same('single picker', (await app.ask('dialogs', 'dialogs')).count, 1)
+          same('canceled', (await app.ask('file-dialog cancel', 'file-dialog')).done, true)
+        },
+      },
+    })
+    same('tab', { name: shown(state).name, dirty: shown(state).dirty }, { name: 'a.cfg', dirty: true })
+    same('original bytes', fs.readFileSync(own, 'utf8'), 'section=demo\n')
+    same('files', fs.readdirSync(folder).sort(), ['a.cfg', 'profile'])
+  },
+  async 'save-dialog-extensions'(folder, same) {
+    const bytes = Buffer.from('\ufeff# Ação\r\n\r\n**texto**', 'utf16le')
+    const own = file(folder, 'a.markdown', bytes)
+    // Dots in folders are irrelevant. Typing a suffix wins over the selected filter.
+    const dotted = path.join(folder, 'v1.2')
+    fs.mkdirSync(dotted)
+    const cases = [
+      ['log', 'first', 'first.log'],
+      ['txt', 'typed.custom', 'typed.custom'],
+      ['md', 'explicit.TEXT', 'explicit.TEXT'],
+      ['All files', 'just-a-name', 'just-a-name'],
+      ['conf', 'settings', 'settings.conf'],
+    ]
+    for (const [index, [filter, input, expected]] of cases.entries()) {
+      const state = await run(settings(path.join(folder, `case-${index}`)), {
+        files: [own], keys: 'ctrl-shift-s wait:dialog', steps: {
+          async dialog(_, app) {
+            const picker = await app.ask('file-dialog', 'file-dialog')
+            same('default uses original suffix', picker.chosen, 1)
+            const chosen = picker.filters?.findIndex((label) => label.split(' (')[0] === filter || label.endsWith(`(*.${filter})`))
+            same('selected', (await app.ask(`file-dialog filter ${chosen}`, 'file-dialog')).done, true)
+            same('name submitted', (await app.ask(`file-dialog name ${path.join(dotted, input)}`, 'file-dialog')).done, true)
+          },
+        },
+      })
+      same(`tab for ${input}`, shown(state).name, expected)
+      const target = path.join(dotted, expected)
+      same(`exact UTF-16LE BOM, CRLF and content for ${input}`, fs.existsSync(target) && fs.readFileSync(target).equals(bytes), true)
+    }
+    same('no extra destinations', fs.readdirSync(dotted).sort(), cases.map((c) => c[2]).sort())
+    same('original bytes', fs.readFileSync(own).equals(bytes), true)
+  },
+  async 'save-dialog-mixed-copy'(folder, same) {
+    const bytes = Buffer.from('\ufeffAção\r\nTwo\nThree\rFour', 'utf8')
+    const own = file(folder, 'a.txt', bytes)
+    const target = path.join(folder, 'b.txt')
+    const state = await run(settings(folder), {
+      files: [own], keys: 'ctrl-shift-s wait:dialog', steps: {
+        async dialog(_, app) {
+          same('name submitted', (await app.ask(`file-dialog name ${target}`, 'file-dialog')).done, true)
+        },
+      },
+    })
+    same('tab', shown(state).name, 'b.txt')
+    same('source', fs.readFileSync(own).equals(bytes), true)
+    same('exact mixed CRLF/LF/CR bytes', fs.existsSync(target) && fs.readFileSync(target).equals(bytes), true)
+  },
+  async 'save-dialog-explicit-collision'(folder, same) {
+    const own = file(folder, 'note.md', 'original\n')
+    const target = file(folder, 'existing.custom', 'keep these bytes\n')
+    const state = await run(settings(folder), {
+      files: [own], keys: 'ctrl-end type:x ctrl-shift-s wait:dialog', steps: {
+        async dialog(_, app) {
+          same('name submitted', (await app.ask(`file-dialog name ${target}`, 'file-dialog')).done, true)
+          same('confirmation canceled', (await app.ask('answer 2', 'answer')).done, true)
+        },
+      },
+    })
+    same('destination bytes', fs.readFileSync(target, 'utf8'), 'keep these bytes\n')
+    same('original bytes', fs.readFileSync(own, 'utf8'), 'original\n')
+    same('tab', { name: shown(state).name, dirty: shown(state).dirty }, { name: 'note.md', dirty: true })
   },
   // A name without an extension is still a Markdown document, and what has the full name is not replaced without a question.
   async 'save-new-name'(folder, same) {

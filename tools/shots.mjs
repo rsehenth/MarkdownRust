@@ -21,6 +21,10 @@ const SCENES = {
   empty: { files: [], settings: { ...light, recent: ['C:\\Notes\\plan.md', 'C:\\Notes\\2026\\ideas.md'] } },
   find: { files: [guide('en.md')], settings: light, keys: 'ctrl-r type:document f3' },
   findsource: { files: [guide('en.md')], settings: dark, keys: 'ctrl-e ctrl-f type:document f3' },
+  'save-as-light': { files: [guide('en.md')], settings: light, saveDialog: true },
+  'save-as-dark': { files: [guide('en.md')], settings: dark, saveDialog: true },
+  'save-as-narrow': { files: [guide('en.md')], settings: light, size: [640, 720], saveDialog: true },
+  'save-as-pt': { files: [guide('pt.md')], settings: { ...light, language: 'pt' }, saveDialog: true },
   focus: { files: [guide('en.md')], settings: dark, keys: 'ctrl-shift-f11 pagedown' },
   menu: { files: [guide('en.md')], settings: light },
   format: { files: [guide('en.md')], settings: light, keys: 'down down ctrl-shift-right' },
@@ -108,7 +112,7 @@ function sample(folder) {
 }
 
 async function shoot(name) {
-  const { files, settings, size = [1280, 840], keys = '', tree, guide } = SCENES[name]
+  const { files, settings, size = [1280, 840], keys = '', tree, guide, saveDialog } = SCENES[name]
   const folder = path.join(RESULTS, 'shots', name)
   const profile = path.join(folder, `profile-${process.pid}`)
   fs.mkdirSync(profile, { recursive: true })
@@ -123,7 +127,19 @@ async function shoot(name) {
   if (files.length) fs.copyFileSync(fixture('picture.svg'), path.join(folder, 'picture.svg'))
   const report = path.join(profile, 'report.json')
   if (keys.includes('theme:')) fs.writeFileSync(path.join(profile, 'Sea.theme.css'), SEA)
-  const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', keys, ...(guide ? ['--guide'] : []))
+  const run = rust(...copies, '--profile', profile, '--drive', report, '--keys', saveDialog ? 'ctrl-shift-s' : keys, ...(guide ? ['--guide'] : []))
+  if (saveDialog) {
+    try {
+      const output = path.join(RESULTS, 'shots', `${name}.bmp`)
+      if (!(await run.ask(`file-dialog picture ${output}`, 'file-dialog')).done) throw new Error(`Could not capture ${name}`)
+      const canceled = await run.ask('file-dialog cancel', 'file-dialog')
+      if (!canceled.done) throw new Error(`Could not cancel ${name}`)
+    } finally {
+      await run.ask('kill', 'killed')
+    }
+    console.log(name, 'done')
+    return
+  }
   if (keys.startsWith('wait:drawn')) {
     // The place of the end is only known after the diagrams are drawn.
     const mark = path.join(profile, 'report.drawn')

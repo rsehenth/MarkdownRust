@@ -1044,6 +1044,21 @@
   "pt": "Todos os arquivos",
   "es": "Todos los archivos"
  },
+ "saveDialog.replaceTitle": {
+  "en": "Replace “{name}”?",
+  "pt": "Substituir “{name}”?",
+  "es": "¿Reemplazar «{name}»?"
+ },
+ "saveDialog.replaceDetail": {
+  "en": "A file with this name already exists. Replacing it will overwrite its contents.",
+  "pt": "Já existe um arquivo com esse nome. Ao substituí-lo, o conteúdo atual será sobrescrito.",
+  "es": "Ya existe un archivo con ese nombre. Al reemplazarlo, se sobrescribirá su contenido."
+ },
+ "saveDialog.replace": {
+  "en": "Replace",
+  "pt": "Substituir",
+  "es": "Reemplazar"
+ },
  "outline.go": {
   "en": "Go to section",
   "pt": "Ir para a seção",

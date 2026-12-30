@@ -48,8 +48,10 @@ pub struct Document {
 
 #[derive(Debug)]
 pub enum SaveError {
-    /// Another program changed or removed the file.
+    /// The current file changed on disk or the Save As destination already exists.
     Changed,
+    /// A byte-exact copy is unavailable and the caller must ask before normalizing.
+    MixedLineEndings,
     /// The encoding of the file has no such character.
     Character(char),
     Other(String),
@@ -223,10 +225,32 @@ impl Document {
         self.store(&path, text, false)
     }
 
-    pub fn save_as(&mut self, path: &Path, text: &str, overwrite: bool) -> Result<(), SaveError> {
-        self.store(path, text, !overwrite)?;
+    pub fn save_as(
+        &mut self,
+        path: &Path,
+        text: &str,
+        overwrite: bool,
+        normalize_mixed: bool,
+    ) -> Result<(), SaveError> {
+        if self.mixed && !normalize_mixed {
+            let bytes = self.unchanged_mixed_bytes(text).ok_or(SaveError::MixedLineEndings)?;
+            self.write_bytes(path, &bytes, !overwrite)?;
+        } else {
+            self.store(path, text, !overwrite)?;
+        }
         self.path = Some(path.to_owned());
         Ok(())
+    }
+
+    fn unchanged_mixed_bytes(&self, text: &str) -> Option<Vec<u8>> {
+        let bytes = fs::read(self.path.as_deref()?).ok()?;
+        if Some(digest(&bytes)) != self.on_disk {
+            return None;
+        }
+        let mark = Encoding::for_bom(&bytes).map_or(0, |(_, mark)| mark);
+        let encoding = Encoding::for_label(self.encoding.as_bytes())?;
+        let (original, damaged) = encoding.decode_without_bom_handling(&bytes[mark..]);
+        (!damaged && original.replace("\r\n", "\n").replace('\r', "\n") == text).then_some(bytes)
     }
 
     fn store(&mut self, path: &Path, text: &str, new_file: bool) -> Result<(), SaveError> {
@@ -237,8 +261,14 @@ impl Document {
         }
         let encoding = Encoding::for_label(self.encoding.as_bytes()).unwrap_or(UTF_8);
         let bytes = encode(&text, encoding, self.bom).map_err(SaveError::Character)?;
+        self.write_bytes(path, &bytes, new_file)?;
+        self.mixed = false;
+        Ok(())
+    }
+
+    fn write_bytes(&mut self, path: &Path, bytes: &[u8], new_file: bool) -> Result<(), SaveError> {
         let saved = if new_file {
-            write_beside(path, &bytes, |temporary| {
+            write_beside(path, bytes, |temporary| {
                 let (from, to) = (HSTRING::from(temporary), HSTRING::from(path));
                 // SAFETY: both paths live through the call. Zero flags refuse to replace a file.
                 unsafe { MoveFileExW(&from, &to, MOVE_FILE_FLAGS(0)) }.map_err(|error| {
@@ -253,7 +283,7 @@ impl Document {
                 })
             })
         } else {
-            rewrite(path, &bytes)
+            rewrite(path, bytes)
         };
         saved.map_err(|error| {
             if new_file && error.kind() == std::io::ErrorKind::AlreadyExists {
@@ -262,9 +292,8 @@ impl Document {
                 SaveError::Other(error.to_string())
             }
         })?;
-        self.on_disk = Some(digest(&bytes));
+        self.on_disk = Some(digest(bytes));
         self.seen = seen(path);
-        self.mixed = false;
         Ok(())
     }
 

@@ -15,6 +15,8 @@ Reference: Markdown Core 1.3.0. The state of every feature is in the [parity mat
 
 The [0.5.5 audit](docs/AUDIT-0.5.5.md) records fixes, comparisons against the published prerelease, and the checks still open for owner homologation.
 
+The native Save As dialog offers the supported filename extensions and All files. It preserves a typed extension and asks before replacing the final destination. See the [document safety checks](docs/PARITY.md#documents-and-safety).
+
 ## Changed in stage 2
 
 The owner asked for the interface first. Stage 2 took the window, appearance and languages from the old stage 4 and kept the document safety of the old stage 2. Import of 1.x data moved to stage 6, beside the installer, because it must run at the first start of an installed program.

@@ -1255,7 +1255,7 @@ impl Workspace {
                 let kept = if tab.document.mixed {
                     t("dialog.mixedLineEndingsTitle")
                 } else {
-                    match this.write(id, None, false, cx) {
+                    match this.write(id, None, false, false, cx) {
                         Ok(()) => return,
                         Err(SaveError::Changed) => {
                             this.tabs[index].changed_on_disk = true;
@@ -1266,6 +1266,7 @@ impl Workspace {
                             tf("app.error.character", &[("encoding", &encoding), ("character", &character)])
                         }
                         Err(SaveError::Other(error)) => error.into(),
+                        Err(SaveError::MixedLineEndings) => t("dialog.mixedLineEndingsTitle"),
                     }
                 };
                 this.message = format!("{}. {kept}", tf("app.error.save", &[("name", &name)])).into();
@@ -1618,7 +1619,7 @@ impl Workspace {
     /// Writes the active document to its file, without questions.
     pub fn save_now(&mut self, cx: &mut Context<Self>) -> Result<(), SaveError> {
         match self.tab().map(|tab| tab.id) {
-            Some(id) => self.write(id, None, false, cx),
+            Some(id) => self.write(id, None, false, false, cx),
             None => Ok(()),
         }
     }
@@ -1628,6 +1629,7 @@ impl Workspace {
         id: u64,
         other: Option<&Path>,
         overwrite: bool,
+        normalize_mixed: bool,
         cx: &mut Context<Self>,
     ) -> Result<(), SaveError> {
         let Some(index) = self.position(id) else {
@@ -1637,7 +1639,7 @@ impl Workspace {
         let file = self.profile.unsaved_file(id);
         let tab = &mut self.tabs[index];
         if let Some(path) = other {
-            tab.document.save_as(path, &text, overwrite)?;
+            tab.document.save_as(path, &text, overwrite, normalize_mixed)?;
         } else {
             tab.document.save(&text, overwrite)?;
         }
@@ -1667,52 +1669,48 @@ impl Workspace {
         let mut overwrite = false;
         let mut other = None;
         if as_other || document.path.is_none() {
-            let folder = document
-                .path
-                .as_ref()
-                .and_then(|path| path.parent().map(Path::to_owned));
             let name = match document.path {
                 Some(_) => document.name(),
                 None => format!("{}.md", document.name()),
             };
-            let chosen = this.update(cx, |_, cx| {
-                cx.prompt_for_new_path(&folder.unwrap_or_default(), Some(&name))
+            let chosen = this.update_in(cx, |this, window, _| {
+                if std::mem::replace(&mut this.choosing, true) {
+                    return None;
+                }
+                Some(crate::open_dialog::choose_save_path(
+                    window,
+                    document.path.as_deref(),
+                    name,
+                ))
             });
-            let Ok(chosen) = chosen else {
+            let Ok(Some(chosen)) = chosen else {
                 return false;
             };
-            let Ok(Ok(Some(mut path))) = chosen.await else {
-                return false;
+            let picked = chosen
+                .await
+                .map_err(|error| error.to_string())
+                .and_then(|path| path.map_err(|error| error.to_string()));
+            let _ = this.update(cx, |this, _| this.choosing = false);
+            other = match picked {
+                Ok(Some(path)) => Some(path),
+                Ok(None) => return false,
+                Err(detail) => {
+                    let title = tf("app.error.save", &[("name", &document.name())]);
+                    ask(&title, Some(&detail), &[t("dialog.close")], cx).await;
+                    return false;
+                }
             };
-            // The dialog of Windows already asked about replacing an existing file.
-            overwrite = true;
-            if document.kind() == Kind::Markdown && path.extension().is_none() && !path.exists() {
-                // Without one it would open as plain text. Nobody was asked about this name.
-                path.set_extension("md");
-                overwrite = false;
-            }
-            other = Some(path);
         }
         let name = other.as_deref().and_then(Path::file_name);
         let name = name.map_or_else(|| document.name(), |name| name.to_string_lossy().into_owned());
-        if document.mixed {
-            let ending = if document.crlf { "CRLF" } else { "LF" };
-            let values = [
-                ("filename", document.name()),
-                ("lineEnding", ending.to_owned()),
-            ];
-            let values = values
-                .each_ref()
-                .map(|(name, value)| (*name, value.as_str()));
-            let answers = [tf("dialog.saveAndNormalize", &values), t("dialog.cancel")];
-            let detail = tf("dialog.mixedLineEndingsMessage", &values);
-            let title = t("dialog.mixedLineEndingsTitle");
-            if ask(&title, Some(&detail), &answers, cx).await != 0 {
-                return false;
-            }
+        if other.is_none() && document.mixed && !Self::confirm_normalizing(&document, cx).await {
+            return false;
         }
+        let mut normalize_mixed = false;
         loop {
-            let result = this.update(cx, |this, cx| this.write(id, other.as_deref(), overwrite, cx));
+            let result = this.update(cx, |this, cx| {
+                this.write(id, other.as_deref(), overwrite, normalize_mixed, cx)
+            });
             let error = match result {
                 Ok(Ok(())) => {
                     if let Some(path) = other {
@@ -1726,11 +1724,25 @@ impl Workspace {
             let title = tf("app.error.save", &[("name", &name)]);
             match error {
                 SaveError::Changed => {
-                    let answers = [t("app.disk.overwrite"), t("dialog.cancel")];
-                    if ask(&title, Some(&t("app.disk.changed")), &answers, cx).await != 0 {
+                    let (title, detail, confirm) = if other.is_some() {
+                        (
+                            tf("app.saveDialog.replaceTitle", &[("name", &name)]),
+                            t("app.saveDialog.replaceDetail"),
+                            t("app.saveDialog.replace"),
+                        )
+                    } else {
+                        (title, t("app.disk.changed"), t("app.disk.overwrite"))
+                    };
+                    if ask(&title, Some(&detail), &[confirm, t("dialog.cancel")], cx).await != 0 {
                         return false;
                     }
                     overwrite = true;
+                }
+                SaveError::MixedLineEndings => {
+                    if !Self::confirm_normalizing(&document, cx).await {
+                        return false;
+                    }
+                    normalize_mixed = true;
                 }
                 SaveError::Character(character) => {
                     let encoding = document.encoding();
@@ -1753,6 +1765,15 @@ impl Workspace {
                 }
             }
         }
+    }
+
+    async fn confirm_normalizing(document: &Document, cx: &mut AsyncWindowContext) -> bool {
+        let name = document.name();
+        let ending = if document.crlf { "CRLF" } else { "LF" };
+        let values = [("filename", name.as_str()), ("lineEnding", ending)];
+        let answers = [tf("dialog.saveAndNormalize", &values), t("dialog.cancel")];
+        let detail = tf("dialog.mixedLineEndingsMessage", &values);
+        ask(&t("dialog.mixedLineEndingsTitle"), Some(&detail), &answers, cx).await == 0
     }
 
     /// A new name can change the kind of document and the folder of its images.
@@ -2027,7 +2048,12 @@ impl Workspace {
         }
         let paths = crate::open_dialog::choose_files(window);
         cx.spawn_in(window, async move |this, cx| {
-            let paths = paths.await.ok().flatten().unwrap_or_default();
+            let paths = paths
+                .await
+                .ok()
+                .and_then(Result::ok)
+                .flatten()
+                .unwrap_or_default();
             let _ = this.update_in(cx, |this, window, cx| {
                 this.choosing = false;
                 paths
