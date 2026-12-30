@@ -128,3 +128,22 @@ node tools/versus.mjs <published.exe> <candidate.exe> 3
 node tools/audit-perf.mjs <published.exe> <candidate.exe> 3
 node tools/usage.mjs <published.exe> <candidate.exe> 3
 ```
+
+## Qualification of the 0.5.6 Preview
+
+On 2026-12-30 the owner approved the fixes above and the native Save As dialog, including the local build of `c3f9537`, which was added after the sections above were written. The release is built from that source with version 0.5.6: between them, the compiled inputs that change are `Cargo.toml`, `Cargo.lock`, `assets/app.rc` and `assets/news.json`. The checks below ran on the distribution build (`release` profile, `--locked`, fresh package cache, remapped paths, static C runtime).
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 87 passed and 4 ignored in the application, 108 passed in the vendored editor. |
+| Documents | 20 of 20, with Save As, overwrite confirmation, cancellation, mixed endings, accented tables and Find in Source. The account cannot create symbolic links, so that action was not tried. |
+| Session and recovery | 18 runs of 8 launches, 6 one at a time and 12 three at a time: all as expected. |
+| Updater and signature | 31 of 31 against a local server, with a test key and a stub installer. |
+| Interface, formatting, folders | Homologation 21 of 21, formatting 47 of 47, folders 11 of 11. |
+| Setup | Language seeding 4 of 4; shortcut and removal simulation 15 of 15, after `tools/installer.mjs` was corrected to run from a path with accents. |
+| Upgrade of a profile | A profile made by the published 0.5.5 showed the 0.5.6 news once and kept its session, settings and document bytes. |
+| Welcome and news | 10 of 11. The `update` case needs a 0.5.0 executable that this checkout does not have, and was not run. |
+
+**Still open.** The empty session snapshot did not recur, and its cause is still unknown. `quick-xml 0.38.4` is still in the Windows tree through `citationberg`, with RUSTSEC-2026-0194 and RUSTSEC-2026-0195, both fixed upstream in 0.41.0. Where `ReplaceFileW` fails, saving still falls back to a rename, which can lose NTFS metadata. No isolated Windows system was available, so the real Setup, associations and an update of an installed copy were not tried.
+
+**Performance against the published 0.5.5.** The private working set after opening the single long line was 34.6 MiB against 130.6, and the sampled peak of the folder search 23.4 MiB against 155.7. Memory, typing and scrolling on the other fixtures were close. One pass opened the 100,000-line log in 372 ms against 341; two passes of 11 pairs on that file alone ranged from 325 to 804 ms in both builds, with medians of 627 against 590 and 588 against 396 (published against new), so the first difference did not reproduce. Idle CPU was not measured again and stays unresolved.

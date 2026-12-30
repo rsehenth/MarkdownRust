@@ -1,27 +1,36 @@
-# Markdown Rust 0.5.5
+# Markdown Rust 0.5.6 Preview
 
 ## What's New
 
-- Setup can create a desktop shortcut. The option on its last page starts unchecked.
-- The Open dialog starts with the supported files and has filters for Markdown, plain text, logs, configuration files and all files.
+- Save As has a file type list with the supported extensions and All files. It starts at the extension of the current file.
 
 ## Improvements
 
-- Preferences → General sets the interface scale with a slider, from 50% to 150% in steps of 5%, in place of a short list. It works with the mouse and the keyboard.
-- Select several types in Preferences → File associations and apply them together. Windows Settings opens at the page where you confirm the default app, and Preferences shows the state that Windows reports.
-- Reinstalling and updating keep the hotkey, icon and options you gave to a Markdown Rust shortcut.
+- Save As adds the extension of the chosen type to a name typed without one, keeps an extension you typed, and asks before replacing the final file.
+- Save As keeps the encoding, byte order mark and line endings of the document. An unedited file with mixed line endings is copied as it is.
+- Saving over an existing file on NTFS keeps its creation date, attributes, permissions and alternate data streams.
+- Less memory in two cases, measured against 0.5.5 on the same computer. After opening a log made of a single line of about 3 MB, private memory went from about 131 MiB to 35 MiB. During a folder search for one letter in a 100,000-line log, its sampled peak went from about 156 MiB to 23 MiB. Ordinary documents and logs use about the same memory as before.
+- Log Analysis draws the first 8 KiB of a very long line. Search, filters and export still use the whole line.
 
 ## Bug Fixes
 
-- Setup and Uninstall no longer replace or delete a Start menu shortcut named Markdown Rust that opens another program.
+- Moving down or pressing Enter in a table with accented or other non-ASCII text no longer closes the program.
+- In Source mode, typing with Find open no longer replaces an earlier match, and typing a search no longer skips the first one.
+- Autosave no longer changes mixed line endings. A file that needs your decision, including one whose encoding cannot hold a new character, stays unsaved and a message says why.
+- Canceling Save As at the line ending question leaves the tab with its old name. A draft saved without an extension stays Markdown.
+- Undo works after another program changes an open file that had no unsaved edits.
+- Opening a folder from the command line restores the active tab of the session. The same file written with another letter case no longer opens twice.
+- A theme file in the profile that is not a JSON object no longer stops the program from starting.
+- In Log Analysis, Go to Line scrolls to the line, and a log that grows keeps the current view.
+- The invalid regular expression message shows the pattern, and the plus and minus buttons have correct screen reader names.
 
 ## Downloads
 
 | File | Use |
 | --- | --- |
-| `markdown-rust-win-x64-0.5.5-setup.exe` | Install for your Windows account. Setup creates a Start menu shortcut and offers a desktop shortcut and file type registration. |
-| `markdown-rust-win-x64-0.5.5-portable.zip` | Extract to a writable folder and run `MarkdownRust.exe`. Third-party notices and licenses are included. |
-| `markdown-rust-win-x64-0.5.5-portable.exe` | Run the standalone executable directly. |
+| `markdown-rust-win-x64-0.5.6-setup.exe` | Install for your Windows account. Setup creates a Start menu shortcut and offers a desktop shortcut and file type registration. |
+| `markdown-rust-win-x64-0.5.6-portable.zip` | Extract to a writable folder and run `MarkdownRust.exe`. Third-party notices and licenses are included. |
+| `markdown-rust-win-x64-0.5.6-portable.exe` | Run the standalone executable directly. |
 | `THIRD_PARTY_LICENSES.zip` | Third-party licenses and attribution for the standalone download. |
 | `BUILD.txt` | Source commit and Cargo build profile. |
 | `markdown-rust-update.json` | Update metadata for Setup and the standalone EXE. A detached signature is required for authenticated delivery. |
@@ -31,7 +40,8 @@
 ## Before you install
 
 - Windows x64. Tested on Windows 11. Windows 10 compatibility is unverified.
+- This is a Preview. **Preferences → Updates in 0.5.4 and 0.5.5 does not offer it:** download it from this page and install it by hand. Your profile and documents are kept.
 - The executables have no Authenticode signature. Windows SmartScreen may warn about an unknown publisher. Compare each download with `SHA256SUMS.txt`.
-- From 0.5.3 Preview, install this version manually. From 0.5.4, Preferences → Updates offers only releases marked as stable on GitHub that have a valid manifest signature. If it does not offer this version, install it manually.
-- The hand-over from the updater to Setup was tested with a simulated installer. If an update does not finish, run Setup from this page. Your profile and documents are kept.
+- For this version, installing, reinstalling, uninstalling, file associations and updating an installed copy have not been tried on a separate Windows system.
+- Where the file system cannot replace a file the Windows way, saving renames over it instead, which can lose the creation date, attributes, permissions and alternate data streams.
 - Setup installs under `%LOCALAPPDATA%\Programs\Markdown Rust`. Choose the default app for registered file types in Windows Settings.

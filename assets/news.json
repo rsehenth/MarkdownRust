@@ -165,5 +165,49 @@
     "Selecciona varios tipos en Preferencias → Asociaciones de archivos y aplícalos juntos. La Configuración de Windows se abre para que confirmes la aplicación predeterminada."
    ]
   ]
+ },
+ "0.5.6": {
+  "en": [
+   [
+    "Safer documents",
+    "Fixes a crash when moving through table rows with accents, text changed by Find in Source mode, and autosave altering mixed line endings."
+   ],
+   [
+    "Save As with file types",
+    "Save As offers the supported extensions and All files, and asks before replacing a file."
+   ],
+   [
+    "Less memory in heavy cases",
+    "A log with a very long line and a folder search with very many matches use less memory."
+   ]
+  ],
+  "pt": [
+   [
+    "Documentos mais seguros",
+    "Corrige o encerramento ao percorrer linhas de tabela com acentos, o texto alterado pela busca no modo Código-fonte e o salvamento automático que mudava finais de linha mistos."
+   ],
+   [
+    "Salvar como com tipos de arquivo",
+    "A janela Salvar como oferece as extensões compatíveis e Todos os arquivos, e pergunta antes de substituir um arquivo."
+   ],
+   [
+    "Menos memória em casos pesados",
+    "Um log com uma linha muito longa e uma busca em pastas com muitos resultados usam menos memória."
+   ]
+  ],
+  "es": [
+   [
+    "Documentos más seguros",
+    "Corrige el cierre al recorrer filas de tabla con acentos, el texto alterado por la búsqueda en el modo Código fuente y el guardado automático que cambiaba los finales de línea mixtos."
+   ],
+   [
+    "Guardar como con tipos de archivo",
+    "Guardar como ofrece las extensiones compatibles y Todos los archivos, y pregunta antes de reemplazar un archivo."
+   ],
+   [
+    "Menos memoria en casos pesados",
+    "Un registro con una línea muy larga y una búsqueda en carpetas con muchos resultados usan menos memoria."
+   ]
+  ]
  }
 }

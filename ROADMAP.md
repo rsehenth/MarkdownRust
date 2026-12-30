@@ -13,7 +13,7 @@ Reference: Markdown Core 1.3.0. The state of every feature is in the [parity mat
 | 6. Windows package | Installer, portable, associations and icons, import of 1.x data, several windows, signing key and first signed release for the updater | Packaging subset prepared at the owner's request. The owner tested setup, removal, portable copies and file types on another computer: [0.5.3 homologation](docs/HOMOLOGATION-0.5.3.md). Install and UI improvements (desktop shortcut option, batch file-association flow with Windows 11 Settings deep-link, 50%–150% UI scale slider, native Open file filter) were audited: [report](docs/INSTALL-AND-UI-IMPROVEMENTS.md). The owner approved the build on 2026-12-28; the real Setup, the associations of an installed copy and a complete update are open: [0.5.5 homologation](docs/HOMOLOGATION-0.5.5.md). The signing key is in use since 0.5.4. Other items are waiting. |
 | 7. Preview | Use beside 1.3.0 and corrections | Waiting |
 
-The [0.5.5 audit](docs/AUDIT-0.5.5.md) records fixes, comparisons against the published prerelease, and the checks still open for owner homologation.
+The [0.5.5 audit](docs/AUDIT-0.5.5.md) records fixes and comparisons against the published prerelease. The owner approved those fixes and the Save As dialog on 2026-12-30; they ship in the 0.5.6 Preview. What stays open is in the [0.5.6 homologation](docs/HOMOLOGATION-0.5.6.md).
 
 The native Save As dialog offers the supported filename extensions and All files. It preserves a typed extension and asks before replacing the final destination. See the [document safety checks](docs/PARITY.md#documents-and-safety).
 

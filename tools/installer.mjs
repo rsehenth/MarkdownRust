@@ -55,7 +55,7 @@ SectionEnd
 if (/HKCU|HKLM|Reg|\$(DESKTOP|SMPROGRAMS|INSTDIR|LOCALAPPDATA|APPDATA|PROFILE)|ExecShell/.test(script)) throw new Error('The part taken out reaches something real')
 fs.writeFileSync(path.join(folder, 'part.nsi'), `\ufeff${script}`)
 // Ends as a program that broke would, instead of answering.
-fs.writeFileSync(path.join(folder, 'broken.nsi'), `Unicode true\nName "broken"\nOutFile "${path.join(folder, 'broken.exe')}"\nRequestExecutionLevel user\nSilentInstall silent\nSection\nSetErrorLevel 101\nSectionEnd\n`)
+fs.writeFileSync(path.join(folder, 'broken.nsi'), `\ufeffUnicode true\nName "broken"\nOutFile "${path.join(folder, 'broken.exe')}"\nRequestExecutionLevel user\nSilentInstall silent\nSection\nSetErrorLevel 101\nSectionEnd\n`)
 for (const name of ['part', 'broken']) execFileSync(makensis, ['/WX', '/V2', path.join(folder, `${name}.nsi`)], { stdio: 'inherit' })
 
 const LINK = 'Markdown Rust.lnk'

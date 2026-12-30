@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.5.6 - Preview
+
+### What's New
+
+- Save As has a file type list with the supported extensions and All files. It starts at the extension of the current file.
+
+### Improvements
+
+- Save As adds the extension of the chosen type to a name typed without one, keeps an extension you typed, and asks before replacing the final file.
+- Save As keeps the encoding, byte order mark and line endings of the document. An unedited file with mixed line endings is copied as it is.
+- Saving over an existing file on NTFS keeps its creation date, attributes, permissions and alternate data streams.
+- Less memory in two cases, measured against 0.5.5 on the same computer. After opening a log made of a single line of about 3 MB, private memory went from about 131 MiB to 35 MiB. During a folder search for one letter in a 100,000-line log, its sampled peak went from about 156 MiB to 23 MiB. Ordinary documents and logs use about the same memory as before.
+- Log Analysis draws the first 8 KiB of a very long line. Search, filters and export still use the whole line.
+
+### Bug Fixes
+
+- Moving down or pressing Enter in a table with accented or other non-ASCII text no longer closes the program.
+- In Source mode, typing with Find open no longer replaces an earlier match, and typing a search no longer skips the first one.
+- Autosave no longer changes mixed line endings. A file that needs your decision, including one whose encoding cannot hold a new character, stays unsaved and a message says why.
+- Canceling Save As at the line ending question leaves the tab with its old name. A draft saved without an extension stays Markdown.
+- Undo works after another program changes an open file that had no unsaved edits.
+- Opening a folder from the command line restores the active tab of the session. The same file written with another letter case no longer opens twice.
+- A theme file in the profile that is not a JSON object no longer stops the program from starting.
+- In Log Analysis, Go to Line scrolls to the line, and a log that grows keeps the current view.
+- The invalid regular expression message shows the pattern, and the plus and minus buttons have correct screen reader names.
+
 ## 0.5.5
 
 ### What's New
