@@ -143,6 +143,7 @@ On 2026-12-30 the owner approved the fixes above and the native Save As dialog, 
 | Setup | Language seeding 4 of 4; shortcut and removal simulation 15 of 15, after `tools/installer.mjs` was corrected to run from a path with accents. |
 | Upgrade of a profile | A profile made by the published 0.5.5 showed the 0.5.6 news once and kept its session, settings and document bytes. |
 | Welcome and news | 10 of 11. The `update` case needs a 0.5.0 executable that this checkout does not have, and was not run. |
+| News window | Read in the packaged EXE in English, Brazilian Portuguese and Spanish, at 1280×840 and 480×640, light in all three and dark in English and Portuguese: no text cut off. |
 
 **Still open.** The empty session snapshot did not recur, and its cause is still unknown. `quick-xml 0.38.4` is still in the Windows tree through `citationberg`, with RUSTSEC-2026-0194 and RUSTSEC-2026-0195, both fixed upstream in 0.41.0. Where `ReplaceFileW` fails, saving still falls back to a rename, which can lose NTFS metadata. No isolated Windows system was available, so the real Setup, associations and an update of an installed copy were not tried.
 
