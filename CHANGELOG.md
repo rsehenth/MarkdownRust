@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.6 - Preview
+## 0.5.6
 
 ### What's New
 

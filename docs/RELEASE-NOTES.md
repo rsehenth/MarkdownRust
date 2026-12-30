@@ -1,4 +1,4 @@
-# Markdown Rust 0.5.6 Preview
+# Markdown Rust 0.5.6
 
 ## What's New
 
@@ -40,8 +40,8 @@
 ## Before you install
 
 - Windows x64. Tested on Windows 11. Windows 10 compatibility is unverified.
-- This is a Preview. **Preferences → Updates in 0.5.4 and 0.5.5 does not offer it:** download it from this page and install it by hand.
+- **Preferences → Updates in 0.5.4 and 0.5.5 offers this version.** 0.5.3 and earlier need a manual download. Parity with Markdown Core 1.3.0 is still in progress.
 - The executables have no Authenticode signature. Windows SmartScreen may warn about an unknown publisher. Compare each download with `SHA256SUMS.txt`.
-- For this version, installing, reinstalling, uninstalling, file associations and updating an installed copy have not been tried on a separate Windows system. Before installing, copy your important documents and `%APPDATA%\Markdown Rust` to another place. In one test with the portable EXE, a profile made by 0.5.5 kept its session and settings in 0.5.6.
+- For this version, installing, reinstalling, uninstalling, file associations and updating an installed copy have not been tried on a separate Windows system, and no complete update through GitHub had been tried when it was released. Before installing or updating, copy your important documents and `%APPDATA%\Markdown Rust` to another place. In one test with the portable EXE, a profile made by 0.5.5 kept its session and settings in 0.5.6.
 - When Windows file replacement fails during a save, the new file is renamed over the old one. This path was not tested and can lose the creation date, attributes, permissions and alternate data streams.
 - Setup installs under `%LOCALAPPDATA%\Programs\Markdown Rust`. Choose the default app for registered file types in Windows Settings.

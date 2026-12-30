@@ -12,7 +12,7 @@ Edit technical documentation, read reports and filter logs in one app.</p>
 
 Markdown Rust is an open-source project written in Rust. It uses Markdown Core 1.3.0 as its functional and visual reference, and has its own profile and update channel.
 
-**Version 0.5.6 Preview** is available as a pre-release. It is an early release, and parity with Markdown Core 1.3.0 is still in progress. [Release notes](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.6) · [Changelog](CHANGELOG.md)
+**Version 0.5.6** is available. It is an early release, and parity with Markdown Core 1.3.0 is still in progress. [Release notes](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.6) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -48,7 +48,7 @@ Dark theme with a bar chart rendered from data embedded in Vega-Lite.
 
 ## Download
 
-Get the Windows x64 packages from the [0.5.6 Preview release page](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.6).
+Get the Windows x64 packages from the [0.5.6 release page](https://github.com/rsehenth/MarkdownRust/releases/tag/v0.5.6).
 
 | Package | Use |
 | --- | --- |
@@ -60,7 +60,7 @@ Get the Windows x64 packages from the [0.5.6 Preview release page](https://githu
 
 - **Platform:** Windows x64. The packages were tested on Windows 11. Windows 10 compatibility has not been verified.
 - **Signature:** the executables have no Authenticode signature, so SmartScreen may warn about an unknown publisher. Check each file's SHA-256 against `SHA256SUMS.txt`.
-- **Updates:** since 0.5.4, Preferences → Updates offers newer releases marked as stable that have a valid signature. Automatic checks are off by default. Previews, including 0.5.6, are not offered: download and install them yourself. From 0.5.3 Preview, every new version is installed by hand.
+- **Updates:** since 0.5.4, Preferences → Updates offers newer releases marked as stable that have a valid signature. Automatic checks are off by default. Pre-releases are not offered: download and install them yourself. From 0.5.3 Preview, every new version is installed by hand.
 
 ### Portable profile
 
