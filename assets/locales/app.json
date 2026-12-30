@@ -419,6 +419,11 @@
   "pt": "Digite um comando…",
   "es": "Escriba un comando…"
  },
+ "log.analyzing": {
+  "en": "Analyzing…",
+  "pt": "Analisando…",
+  "es": "Analizando…"
+ },
  "log.summary": {
   "en": "{shown} / {total} lines",
   "pt": "{shown} / {total} linhas",

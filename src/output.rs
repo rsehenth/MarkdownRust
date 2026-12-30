@@ -76,13 +76,14 @@ impl Workspace {
     /// A number between two buttons.
     fn number(
         id: &'static str,
+        name: &str,
         value: String,
         step: f32,
         field: Number,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let button = |index: usize, icon, key, step: f32| {
-            icon_button((id, index), icon, t(key)).xsmall().on_click(cx.listener(
+            icon_button((id, index), icon, tf(key, &[("name", &label(name))])).xsmall().on_click(cx.listener(
                 move |this, _, window, cx| {
                     this.set(window, cx, |settings| {
                         let value = field(&mut settings.export);
@@ -254,8 +255,8 @@ impl Workspace {
                     row(label("exportSettings.page.pageSize"), menu);
                     if options.page == Page::Custom {
                         let [width, height] = options.custom;
-                        let width = Self::number("export-width", format!("{width:.0}"), 5., |o| &mut o.custom[0], cx);
-                        let height = Self::number("export-height", format!("{height:.0}"), 5., |o| &mut o.custom[1], cx);
+                        let width = Self::number("export-width", "exportSettings.page.widthHeight", format!("{width:.0}"), 5., |o| &mut o.custom[0], cx);
+                        let height = Self::number("export-height", "exportSettings.page.widthHeight", format!("{height:.0}"), 5., |o| &mut o.custom[1], cx);
                         let both = h_flex().gap_2().child(width).child("×").child(height);
                         row(label("exportSettings.page.widthHeight"), both.into_any_element());
                     }
@@ -269,7 +270,7 @@ impl Workspace {
                     ("app.export.left", "export-left", |o| &mut o.margins[3]),
                 ];
                 for ((name, id, field), value) in sides.into_iter().zip(options.margins) {
-                    let number = Self::number(id, format!("{value:.0} mm"), 1., field, cx);
+                    let number = Self::number(id, name, format!("{value:.0} mm"), 1., field, cx);
                     row(t(name), number);
                 }
             }
@@ -288,9 +289,9 @@ impl Workspace {
                     };
                     let menu = Self::choice("export-font", names, chosen, pick, cx);
                     row(label("exportSettings.style.fontFamily"), menu);
-                    let size = Self::number("export-size", format!("{:.0} px", options.size), 1., |o| &mut o.size, cx);
+                    let size = Self::number("export-size", "exportSettings.style.fontSize", format!("{:.0} px", options.size), 1., |o| &mut o.size, cx);
                     row(label("exportSettings.style.fontSize"), size);
-                    let line = Self::number("export-line", format!("{:.1}", options.line_height), 0.1, |o| &mut o.line_height, cx);
+                    let line = Self::number("export-line", "exportSettings.style.lineHeight", format!("{:.1}", options.line_height), 0.1, |o| &mut o.line_height, cx);
                     row(label("exportSettings.style.lineHeight"), line);
                 }
                 let numbers = Self::toggle("export-numbers", options.numbering, |s| &mut s.export.numbering, cx);
@@ -329,7 +330,7 @@ impl Workspace {
                 }
                 let line = Self::toggle("export-strip-line", options.strip_line, |s| &mut s.export.strip_line, cx);
                 row(t("app.export.line"), line);
-                let size = Self::number("export-strip-size", format!("{:.0} px", options.strip_size), 1., |o| &mut o.strip_size, cx);
+                let size = Self::number("export-strip-size", "exportSettings.headerFooter.fontSize", format!("{:.0} px", options.strip_size), 1., |o| &mut o.strip_size, cx);
                 row(label("exportSettings.headerFooter.fontSize"), size);
                 rows.push(note("app.export.pageHint"));
             }

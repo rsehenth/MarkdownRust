@@ -10,9 +10,9 @@ use crate::settings::{Layout, Settings, Side};
 use crate::text::{self, Analysis, analyze};
 use crate::theme::{self, Look};
 use crate::net::Net;
-use crate::{chrome, code, export, format, media, spell};
+use crate::{chrome, code, export, format, media, spell, watch};
 use gpui::{
-    AnyElement, App, AppContext, AsyncWindowContext, ClipboardItem, Context, Entity, FocusHandle,
+    AnyElement, App, AppContext, AsyncWindowContext, ClipboardItem, Context, Entity, EntityInputHandler, FocusHandle,
     Focusable, Keystroke, PathPromptOptions, Pixels, Point, PromptLevel, ScrollHandle, SharedString,
     Subscription, UniformListScrollHandle, WeakEntity, Window, WindowAppearance, point, px,
 };
@@ -138,6 +138,11 @@ impl Tab {
             Body::Live(editor) => editor.read(cx).selection(),
             Body::Source(editor) => editor.read(cx).selected_range(),
         }
+    }
+
+    /// Shows this file. Windows does not tell the case of names apart.
+    pub fn is_at(&self, path: &Path) -> bool {
+        self.document.path.as_ref().is_some_and(|own| watch::key(own) == watch::key(path))
     }
 
     pub fn live(&self) -> Option<&Entity<LiveState>> {
@@ -463,7 +468,8 @@ impl Workspace {
         self.follow_disk(window, cx);
         if self.tabs.is_empty() {
             self.focus_editor(window, cx);
-        } else if files.is_empty() {
+        } else if files.is_empty() || matches!(self.tabs[self.active].body, Body::Waiting) {
+            // A folder at the start opens no document by itself.
             self.activate(self.active, window, cx);
         }
     }
@@ -696,12 +702,16 @@ impl Workspace {
             editor.set_readonly(reading, cx);
             editor
         });
-        let changes = cx.subscribe_in(&editor, window, move |this, _, event, window, cx| {
+        let changes = Self::follow_source(id, &editor, window, cx);
+        (Body::Source(editor), changes)
+    }
+
+    fn follow_source(id: u64, editor: &Entity<SourceState>, window: &mut Window, cx: &mut Context<Self>) -> Subscription {
+        cx.subscribe_in(editor, window, move |this, _, event, window, cx| {
             if let (InputEvent::Change, Some(index)) = (event, this.position(id)) {
                 this.changed(index, window, cx);
             }
-        });
-        (Body::Source(editor), changes)
+        })
     }
 
     /// Shows `text` in the active tab, in the editor its mode asks for.
@@ -826,8 +836,20 @@ impl Workspace {
         }
     }
 
-    /// Puts the caret at a place of the text and brings it into view.
-    pub fn go_to(
+    /// Puts the caret at a place of the text and brings it into view, also in the analysis of a log.
+    pub fn go_to(&mut self, offset: usize, caret: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.place_caret(offset, caret, window, cx);
+        if let Some(tab) = self.tab().filter(|tab| tab.mode == Mode::LogAnalysis) {
+            let text = tab.text(cx);
+            let line = text[..text.floor_char_boundary(offset)].matches('\n').count();
+            if let Some(log) = self.tab_mut().and_then(|tab| tab.log.as_mut()) {
+                log.show_line(line);
+            }
+        }
+    }
+
+    /// The same, leaving the rows of a log where they are.
+    fn place_caret(
         &mut self,
         offset: usize,
         caret: bool,
@@ -1228,12 +1250,26 @@ impl Workspace {
                     this.schedule_autosave(id, window, cx);
                     return;
                 }
-                if let Err(crate::document::SaveError::Changed) = this.write(id, false, cx)
-                    && let Some(i) = this.position(id)
-                {
-                    this.tabs[i].changed_on_disk = true;
-                    cx.notify();
-                }
+                let (name, encoding) = (tab.document.name(), tab.document.encoding());
+                // Making the line endings equal changes the whole file, so the person is asked first, when saving.
+                let kept = if tab.document.mixed {
+                    t("dialog.mixedLineEndingsTitle")
+                } else {
+                    match this.write(id, false, cx) {
+                        Ok(()) => return,
+                        Err(SaveError::Changed) => {
+                            this.tabs[index].changed_on_disk = true;
+                            return cx.notify();
+                        }
+                        Err(SaveError::Character(character)) => {
+                            let character = character.to_string();
+                            tf("app.error.character", &[("encoding", &encoding), ("character", &character)])
+                        }
+                        Err(SaveError::Other(error)) => error.into(),
+                    }
+                };
+                this.message = format!("{}. {kept}", tf("app.error.save", &[("name", &name)])).into();
+                cx.notify();
             });
         })
         .detach();
@@ -1363,8 +1399,7 @@ impl Workspace {
 
     pub fn open_path(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
         let path = std::path::absolute(path).unwrap_or(path.to_owned());
-        let same = |tab: &Tab| tab.document.path.as_ref() == Some(&path);
-        if let Some(index) = self.tabs.iter().position(same) {
+        if let Some(index) = self.tabs.iter().position(|tab| tab.is_at(&path)) {
             return self.activate(index, window, cx);
         }
         self.keep_place(cx);
@@ -1423,9 +1458,17 @@ impl Workspace {
         tab.document = document;
         // What was worked out of the old text, as the analysis of a log, is out of date.
         tab.revision += 1;
-        self.show_text(text, window, cx);
+        if self.change_source(index, &text, window, cx) {
+            if self.tabs[index].mode == Mode::LogAnalysis {
+                self.ensure_log_analysis(index, window, cx);
+            }
+            self.search_again(false, cx);
+            self.analyze(index, Duration::ZERO, window, cx);
+        } else {
+            self.show_text(text, window, cx);
+        }
         if let Some(place) = place {
-            self.go_to(place.caret, true, window, cx);
+            self.place_caret(place.caret, true, window, cx);
         }
         if let (Some(top), true) = (top, self.tabs[index].live().is_some()) {
             self.show_offset(top, cx);
@@ -1433,6 +1476,36 @@ impl Workspace {
         if let Some(focus) = focus {
             focus.focus(window, cx);
         }
+    }
+
+    /// Writes in the source editor only what differs, so undo brings the old text back and a log that grows
+    /// costs what it grew. `false` when the text needs another editor.
+    fn change_source(&mut self, index: usize, text: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let tab = &mut self.tabs[index];
+        let source_only = tab.document.kind() != Kind::Markdown || text.len() > LIVE_LIMIT;
+        let Body::Source(editor) = &tab.body else {
+            return false;
+        };
+        if tab.source_only != source_only {
+            return false;
+        }
+        let (id, editor, reading) = (tab.id, editor.clone(), tab.mode == Mode::Reading);
+        // This change is on the disk already: nothing here is unsaved.
+        tab._changes = None;
+        let done = editor.update(cx, |editor, cx| {
+            let old = editor.value();
+            let (range, new) = text::difference(&old, text);
+            let units = |part: &str| part.encode_utf16().count();
+            let start = units(&old[..range.start]);
+            let range = start..start + units(&old[range]);
+            editor.set_readonly(false, cx);
+            editor.replace_text_in_range(Some(range), new, window, cx);
+            editor.set_readonly(reading, cx);
+            // The editor can complete what it is given, such as a bracket.
+            editor.value().as_ref() as &str == text
+        });
+        self.tabs[index]._changes = Some(Self::follow_source(id, &editor, window, cx));
+        done
     }
 
     /// Reads the file of the active tab. Closes the tab when it cannot be read.
@@ -1459,7 +1532,7 @@ impl Workspace {
                     .map(|p| session::resolve_place_offset(&text, p));
                 self.show_text(text, window, cx);
                 if let Some(place) = place {
-                    self.go_to(place.caret, true, window, cx);
+                    self.place_caret(place.caret, true, window, cx);
                     if self.tabs[self.active].live().is_some()
                         && let Some(top) = resolved_top
                     {
@@ -1582,6 +1655,7 @@ impl Workspace {
             return false;
         };
         let mut overwrite = false;
+        let mut other = None;
         if as_other || document.path.is_none() {
             let folder = document
                 .path
@@ -1597,17 +1671,20 @@ impl Workspace {
             let Ok(chosen) = chosen else {
                 return false;
             };
-            let Ok(Ok(Some(path))) = chosen.await else {
+            let Ok(Ok(Some(mut path))) = chosen.await else {
                 return false;
             };
             // The dialog of Windows already asked about replacing an existing file.
             overwrite = true;
-            let renamed =
-                this.update_in(cx, |this, window, cx| this.take_path(id, path, window, cx));
-            if renamed.is_err() {
-                return false;
+            if document.kind() == Kind::Markdown && path.extension().is_none() && !path.exists() {
+                // Without one it would open as plain text. Nobody was asked about this name.
+                path.set_extension("md");
+                overwrite = !path.exists();
             }
+            other = Some(path);
         }
+        let name = other.as_deref().and_then(Path::file_name);
+        let name = name.map_or_else(|| document.name(), |name| name.to_string_lossy().into_owned());
         if document.mixed {
             let ending = if document.crlf { "CRLF" } else { "LF" };
             let values = [
@@ -1625,13 +1702,30 @@ impl Workspace {
             }
         }
         loop {
-            let result = this.update(cx, |this, cx| this.write(id, overwrite, cx));
+            // The document takes the new name only with its text in the new file.
+            let result = this.update(cx, |this, cx| {
+                let named = |this: &mut Self, path: &Option<PathBuf>| {
+                    if let (true, Some(index)) = (other.is_some(), this.position(id)) {
+                        this.tabs[index].document.path = path.clone();
+                    }
+                };
+                named(this, &other);
+                let result = this.write(id, overwrite, cx);
+                if result.is_err() {
+                    named(this, &document.path);
+                }
+                result
+            });
             let error = match result {
-                Ok(Ok(())) => return true,
+                Ok(Ok(())) => {
+                    if let Some(path) = other {
+                        let _ = this.update_in(cx, |this, window, cx| this.take_path(id, path, window, cx));
+                    }
+                    return true;
+                }
                 Ok(Err(error)) => error,
                 Err(_) => return false,
             };
-            let name = document.name();
             let title = tf("app.error.save", &[("name", &name)]);
             match error {
                 SaveError::Changed => {

@@ -57,7 +57,7 @@ pub fn compile_matcher(query: &str, opts: SearchOptions) -> Result<Option<Matche
             .case_insensitive(!opts.match_case)
             .unicode(true)
             .build()
-            .map_err(|_| t("search.invalidRegex").to_string())?;
+            .map_err(|_| tf("search.invalidRegex", &[("pattern", query)]).to_string())?;
         return Ok(Some(Matcher::Regex(regex)));
     }
     if opts.whole_word {
@@ -66,7 +66,7 @@ pub fn compile_matcher(query: &str, opts: SearchOptions) -> Result<Option<Matche
             .case_insensitive(!opts.match_case)
             .unicode(true)
             .build()
-            .map_err(|_| t("search.invalidRegex").to_string())?;
+            .map_err(|_| tf("search.invalidRegex", &[("pattern", query)]).to_string())?;
         return Ok(Some(Matcher::Regex(regex)));
     }
     Ok(Some(Matcher::Plain {
@@ -332,7 +332,7 @@ impl Workspace {
                     let (result, caret) = {
                         let editor = editor.read(cx);
                         let value = editor.value();
-                        (search_with(&value, &query, opts), editor.cursor())
+                        (search_with(&value, &query, opts), editor.selected_range().start)
                     };
                     let Some(find) = &mut self.find else {
                         return;
@@ -353,7 +353,8 @@ impl Workspace {
                     }
                     find.current = find.current.min(matches.len().saturating_sub(1));
                     find.matches = matches;
-                    let range = find.matches.get(find.current).cloned();
+                    // Only a search moves the selection: while the person types, the next key would write over it.
+                    let range = find.matches.get(find.current).filter(|_| moved).cloned();
                     editor.update(cx, |editor, cx| {
                         editor.close_search(cx);
                         if let Some(range) = range {

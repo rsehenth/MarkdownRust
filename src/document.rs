@@ -7,6 +7,10 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+use windows::Win32::Storage::FileSystem::{
+    REPLACEFILE_IGNORE_ACL_ERRORS, REPLACEFILE_IGNORE_MERGE_ERRORS, ReplaceFileW,
+};
+use windows::core::{HSTRING, PCWSTR};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -221,7 +225,7 @@ impl Document {
         }
         let encoding = Encoding::for_label(self.encoding.as_bytes()).unwrap_or(UTF_8);
         let bytes = encode(&text, encoding, self.bom).map_err(SaveError::Character)?;
-        write(&path, &bytes).map_err(|error| SaveError::Other(error.to_string()))?;
+        rewrite(&path, &bytes).map_err(|error| SaveError::Other(error.to_string()))?;
         self.on_disk = Some(digest(&bytes));
         self.seen = seen(&path);
         self.mixed = false;
@@ -256,12 +260,38 @@ impl Document {
 
 /// Replaces a file as a whole: a crash or a full disk leaves the old one.
 pub fn write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    write_beside(path, bytes, |temporary| fs::rename(temporary, path))
+}
+
+/// The same for a file of the person, which keeps its date of creation, attributes, permissions and other streams.
+/// A link stays a link: what it points to is written.
+fn rewrite(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let Ok(real) = fs::canonicalize(path) else {
+        return write(path, bytes); // nothing there yet
+    };
+    write_beside(&real, bytes, |temporary| {
+        let flags = REPLACEFILE_IGNORE_MERGE_ERRORS | REPLACEFILE_IGNORE_ACL_ERRORS;
+        let (old, new) = (HSTRING::from(real.as_path()), HSTRING::from(temporary));
+        // SAFETY: both are texts that live through the call.
+        let done = unsafe { ReplaceFileW(&old, &new, PCWSTR::null(), flags, None, None) };
+        // Not every file system can do it; there the file is replaced without the rest.
+        done.or_else(|_| fs::rename(temporary, &real))
+    })
+}
+
+fn write_beside(path: &Path, bytes: &[u8], place: impl FnOnce(&Path) -> std::io::Result<()>) -> std::io::Result<()> {
     let mut temporary = path.to_owned().into_os_string();
     temporary.push(format!(".{}.tmp", std::process::id()));
-    let result = fs::File::create_new(&temporary)
-        .and_then(|mut file| file.write_all(bytes).and_then(|()| file.sync_all()))
-        .and_then(|()| fs::rename(&temporary, path));
-    if result.is_err() {
+    let mut file = fs::File::create_new(&temporary)?;
+    let written = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+    if let Err(error) = written {
+        let _ = fs::remove_file(&temporary);
+        return Err(error);
+    }
+    let result = place(Path::new(&temporary));
+    // Windows can fail after taking the old file away. Then this is the only copy.
+    if result.is_err() && path.exists() {
         let _ = fs::remove_file(&temporary);
     }
     result
@@ -310,6 +340,23 @@ mod tests {
             assert!(!Document::open(&path).unwrap().0.mixed);
             fs::remove_file(path).unwrap();
         }
+    }
+
+    #[test]
+    fn saving_keeps_what_windows_holds_beside_the_text() {
+        let path = file("beside", b"one\n");
+        let stream = PathBuf::from(format!("{}:note", path.display()));
+        fs::write(&stream, "kept").unwrap();
+        let born = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+        let times = fs::FileTimes::new();
+        let times = std::os::windows::fs::FileTimesExt::set_created(times, born);
+        fs::File::options().write(true).open(&path).unwrap().set_times(times).unwrap();
+        let (mut document, _) = Document::open(&path).unwrap();
+        document.save("two\n", false).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"two\n");
+        assert_eq!(fs::read(&stream).unwrap(), b"kept");
+        assert_eq!(fs::metadata(&path).unwrap().created().unwrap(), born);
+        fs::remove_file(path).unwrap();
     }
 
     #[test]

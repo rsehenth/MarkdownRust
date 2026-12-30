@@ -45,6 +45,8 @@ pub const LEVELS: [(&str, &str); 10] = [
     ("DEBUG", "DEBUG"),
     ("TRACE", "TRACE"),
 ];
+/// Bytes of a line that are drawn, more than the widest screen shows.
+const ROW: usize = 8 * 1024;
 const FATAL: u8 = 1;
 const INFO: u8 = 8;
 
@@ -507,6 +509,8 @@ pub struct LogState {
     pub options: SearchOptions,
     pub view: LogView,
     pub current: usize,
+    /// The line to show once the analysis has it.
+    go_to: Option<usize>,
     pub show_filters: bool,
     pub scroll: UniformListScrollHandle,
     _sub: Subscription,
@@ -535,6 +539,7 @@ impl LogState {
                 regex_error: None,
             },
             current: 0,
+            go_to: None,
             show_filters: true,
             scroll: UniformListScrollHandle::new(),
             _sub: sub,
@@ -560,6 +565,23 @@ impl LogState {
         if self.current >= self.view.occurrences.len() {
             self.current = 0;
         }
+        if let Some(line) = self.go_to.take() {
+            self.show_line(line);
+        }
+    }
+
+    /// Brings a line of the text into view, or the next one that the filters show.
+    pub fn show_line(&mut self, line: usize) {
+        if self.analysis.is_none() || self.analyzing {
+            self.go_to = Some(line);
+            return;
+        }
+        let row = self.view.visible.partition_point(|shown| (*shown as usize) < line);
+        let row = row.min(self.view.visible.len().saturating_sub(1));
+        if let Ok(occurrence) = self.view.occurrences.binary_search(&(row as u32)) {
+            self.current = occurrence;
+        }
+        self.scroll.scroll_to_item(row, gpui::ScrollStrategy::Center);
     }
 }
 
@@ -574,7 +596,6 @@ impl Workspace {
             return;
         };
         let id = tab.id;
-        let text = Arc::new(tab.text(cx));
         let rev = tab.revision;
         let state = tab
             .log
@@ -584,6 +605,7 @@ impl Workspace {
         }
         state.analyzing = true;
         state.revision = rev;
+        let text = Arc::new(tab.text(cx));
         cx.spawn_in(window, async move |this, cx| {
             let result = cx
                 .background_executor()
@@ -694,7 +716,7 @@ impl Workspace {
                 .bg(bg)
                 .text_color(fg)
                 .p_4()
-                .child(t("logAnalysis.analyzing"))
+                .child(t("app.log.analyzing"))
                 .into_any_element();
         };
         let total = state.analysis.as_ref().map_or(0, |a| a.lines.len());
@@ -915,13 +937,13 @@ impl Workspace {
                 })
         });
 
-        let body = if state.analyzing || state.analysis.is_none() {
+        let body = if state.analysis.is_none() {
             div()
                 .flex_1()
                 .p_6()
                 .text_sm()
                 .text_color(colors.muted_foreground)
-                .child(t("logAnalysis.analyzing"))
+                .child(t("app.log.analyzing"))
                 .into_any_element()
         } else if shown == 0 {
             div()
@@ -956,7 +978,9 @@ impl Workspace {
                             let line_idx = visible[vis_idx] as usize;
                             let rec_idx = analysis.head[line_idx] as usize;
                             let rec_level = analysis.level[rec_idx];
+                            // The row ends at the edge of the window; a line of megabytes would be drawn whole for nothing.
                             let line = analysis.line(line_idx);
+                            let line = &line[..line.floor_char_boundary(ROW)];
                             let mut highlights: Vec<(Range<usize>, gpui::HighlightStyle)> =
                                 Vec::new();
                             let (ts_s, ts_e) = analysis.ts_span[line_idx];

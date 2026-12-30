@@ -423,10 +423,11 @@ pub fn kept(folder: &Path) -> Vec<Value> {
     let files = std::fs::read_dir(folder).into_iter().flatten().flatten().map(|entry| entry.path());
     let files: BTreeSet<PathBuf> = files.filter(|path| path.extension().is_some_and(|own| own == "json")).collect();
     let read = |path: &PathBuf| {
-        let mut theme: Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
+        let mut theme: Map<String, Value> = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
         // The file decides the identifier, which is also what removes it.
         let id = path.file_stem()?.to_string_lossy().into_owned();
-        theme["id"] = id.into();
+        theme.insert("id".into(), id.into());
+        let theme = Value::Object(theme);
         (is_theme(&theme) && theme["id"].as_str()?.starts_with("own-")).then_some(theme)
     };
     files.iter().filter_map(read).collect()
@@ -497,6 +498,7 @@ mod tests {
         std::fs::write(folder.join("own-good.json"), theme.to_string()).unwrap();
         std::fs::write(folder.join("light.json"), theme.to_string()).unwrap();
         std::fs::write(folder.join("own-damaged.json"), "{\"id\":").unwrap();
+        std::fs::write(folder.join("own-list.json"), "[]").unwrap();
         std::fs::write(folder.join("own-partial.json"), "{\"id\":\"a\",\"name\":\"b\",\"dark\":true}").unwrap();
         let ids: Vec<_> = kept(&folder).iter().map(|theme| theme["id"].as_str().unwrap().to_owned()).collect();
         assert_eq!(ids, ["own-good"]);

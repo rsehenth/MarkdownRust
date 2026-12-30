@@ -306,7 +306,9 @@ impl EditorState {
                 Some(Some(nt)) if !nt.is_separator && !nt.cell_ranges.is_empty() => {
                     let tc = cell.min(nt.cell_ranges.len() - 1);
                     let cr = &nt.cell_ranges[tc];
-                    return Some(starts[ru] + cr.start + intra.min(cr.end - cr.start));
+                    // The same column can be inside a character of the other cell.
+                    let to = starts[ru] + cr.start + intra.min(cr.end - cr.start);
+                    return Some(self.content.floor_char_boundary(to));
                 }
                 Some(Some(_)) => r += dir as isize, // separator — skip past it
                 // A non-table row next to the table: exit onto it at the same byte

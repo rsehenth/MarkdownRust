@@ -49,6 +49,16 @@ fn words(text: &str) -> usize {
     count
 }
 
+/// The part of `old` that `new` has another text for, and that text.
+pub fn difference<'a>(old: &str, new: &'a str) -> (std::ops::Range<usize>, &'a str) {
+    let same = old.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
+    let start = old.floor_char_boundary(same).min(new.floor_char_boundary(same));
+    let (rest, other) = (&old[start..], &new[start..]);
+    let same = rest.bytes().rev().zip(other.bytes().rev()).take_while(|(a, b)| a == b).count();
+    let kept = rest.len() - rest.ceil_char_boundary(rest.len() - same);
+    (start..old.len() - kept, &new[start..new.len() - kept])
+}
+
 /// The heading at `index` with everything up to the next one of its level.
 pub fn section(text: &str, headings: &[Heading], index: usize) -> Option<std::ops::Range<usize>> {
     let place = |heading: &Heading| text.floor_char_boundary(heading.offset.min(text.len()));
@@ -112,6 +122,21 @@ mod tests {
         assert_eq!(words("漢字 ok, água"), 4);
         assert_eq!(words(""), 0);
         assert!(analyze(text, false).headings.is_empty());
+    }
+
+    #[test]
+    fn only_what_differs_is_replaced() {
+        for (old, new, range, part) in [
+            ("a\n", "a\nb\n", 2..2, "b\n"),
+            ("aé", "aè", 1..3, "è"),
+            ("xéy", "xèy", 1..3, "è"),
+            ("aaa", "aa", 2..3, ""),
+            ("", "é", 0..0, "é"),
+            ("same", "same", 4..4, ""),
+        ] {
+            assert_eq!(difference(old, new), (range.clone(), part), "{old} {new}");
+            assert_eq!(format!("{}{part}{}", &old[..range.start], &old[range.end..]), new);
+        }
     }
 
     #[test]

@@ -1135,10 +1135,11 @@ impl Workspace {
                                 }),
                         )
                     });
-                let stepper = |id: &'static str, value: String, step: f32, field: fn(&mut crate::settings::Typography) -> &mut f32| {
+                let stepper = |id: &'static str, name: &str, value: String, step: f32, field: fn(&mut crate::settings::Typography) -> &mut f32| {
+                    let named = |key| tf(key, &[("name", &t(name))]);
                     h_flex()
                         .gap_1()
-                        .child(icon_button((id, 0usize), "minus", t("app.panel.less")).xsmall().on_click(
+                        .child(icon_button((id, 0usize), "minus", named("app.panel.less")).xsmall().on_click(
                             cx.listener(move |this, _, window, cx| {
                                 this.set(window, cx, |s| {
                                     let v = field(&mut s.typography);
@@ -1147,7 +1148,7 @@ impl Workspace {
                             }),
                         ))
                         .child(div().w(px(44.)).text_center().text_xs().child(value))
-                        .child(icon_button((id, 1usize), "plus", t("app.panel.more")).xsmall().on_click(
+                        .child(icon_button((id, 1usize), "plus", named("app.panel.more")).xsmall().on_click(
                             cx.listener(move |this, _, window, cx| {
                                 this.set(window, cx, |s| {
                                     let v = field(&mut s.typography);
@@ -1163,12 +1164,12 @@ impl Workspace {
                     .child(section_title(t("preferences.categories.editor")))
                     .child(row(t("readingPreset.title"), None, preset_btn.into_any_element()))
                     .child(row(t("app.view.layout"), None, layout_btn.into_any_element()))
-                    .child(row(t("app.panel.size"), None, stepper("p-size", format!("{:.0}", tval.size), 1., |t| &mut t.size)))
-                    .child(row(t("app.panel.lineHeight"), None, stepper("p-lh", format!("{:.1}", tval.line_height), 0.1, |t| &mut t.line_height)))
-                    .child(row(t("readingPreset.paragraphSpacing"), None, stepper("p-para", format!("{:.1}", tval.paragraph), 0.1, |t| &mut t.paragraph)))
-                    .child(row(t("app.panel.width"), None, stepper("p-width", format!("{:.0}", tval.width), 20., |t| &mut t.width)))
-                    .child(row(t("readingPreset.pageMargin"), None, stepper("p-margin", format!("{:.0}", tval.margin), 4., |t| &mut t.margin)))
-                    .child(row(t("app.panel.codeSize"), None, stepper("p-code", format!("{:.0}", tval.code_size), 1., |t| &mut t.code_size)))
+                    .child(row(t("app.panel.size"), None, stepper("p-size", "app.panel.size", format!("{:.0}", tval.size), 1., |t| &mut t.size)))
+                    .child(row(t("app.panel.lineHeight"), None, stepper("p-lh", "app.panel.lineHeight", format!("{:.1}", tval.line_height), 0.1, |t| &mut t.line_height)))
+                    .child(row(t("readingPreset.paragraphSpacing"), None, stepper("p-para", "readingPreset.paragraphSpacing", format!("{:.1}", tval.paragraph), 0.1, |t| &mut t.paragraph)))
+                    .child(row(t("app.panel.width"), None, stepper("p-width", "app.panel.width", format!("{:.0}", tval.width), 20., |t| &mut t.width)))
+                    .child(row(t("readingPreset.pageMargin"), None, stepper("p-margin", "readingPreset.pageMargin", format!("{:.0}", tval.margin), 4., |t| &mut t.margin)))
+                    .child(row(t("app.panel.codeSize"), None, stepper("p-code", "app.panel.codeSize", format!("{:.0}", tval.code_size), 1., |t| &mut t.code_size)))
                     .child(row(
                         t("statusBar.viewLineNumbers"),
                         None,
@@ -1389,10 +1390,11 @@ impl Workspace {
             }
             PrefsTab::Safety => {
                 let delay = settings.auto_save_delay;
+                let named = |key| tf(key, &[("name", &t("app.prefs.autoSave"))]);
                 let delay_ctl = h_flex()
                     .gap_1()
                     .child(
-                        icon_button("as-less", "minus", t("app.panel.less"))
+                        icon_button("as-less", "minus", named("app.panel.less"))
                             .xsmall()
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.set(window, cx, |s| {
@@ -1408,7 +1410,7 @@ impl Workspace {
                             .child(format!("{delay} s")),
                     )
                     .child(
-                        icon_button("as-more", "plus", t("app.panel.more"))
+                        icon_button("as-more", "plus", named("app.panel.more"))
                             .xsmall()
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.set(window, cx, |s| {

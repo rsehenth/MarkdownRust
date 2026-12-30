@@ -159,10 +159,13 @@ fn file_dialog(pid: u32, action: &str) -> Option<String> {
     // The numbers `dlgs.h` gives to the list of file types and to the file name.
     const TYPES: i32 = 0x470;
     const NAME: i32 = 0x47c;
+    /// The file name in the dialog that saves, which numbers its list of types otherwise.
+    const NEW_NAME: i32 = 0x3e9;
     let begin = Instant::now();
     let (dialog, types) = loop {
         let ready = dialogs(pid).into_iter().map(|dialog| (dialog, control(dialog, TYPES)));
-        if let Some(ready) = ready.into_iter().find(|(_, types)| !types.is_null()) { break ready }
+        let ready = ready.into_iter().find(|(dialog, types)| !types.is_null() || !control(*dialog, NEW_NAME).is_null());
+        if let Some(ready) = ready { break ready }
         if begin.elapsed() > Duration::from_secs(10) { return None }
         std::thread::sleep(Duration::from_millis(20));
     };
@@ -188,7 +191,8 @@ fn file_dialog(pid: u32, action: &str) -> Option<String> {
             }
             "name" => {
                 let text: Vec<u16> = rest.encode_utf16().chain([0]).collect();
-                SendMessageW(control(dialog, NAME), WM_SETTEXT, 0, text.as_ptr() as LPARAM);
+                let field = if types.is_null() { NEW_NAME } else { NAME };
+                SendMessageW(control(dialog, field), WM_SETTEXT, 0, text.as_ptr() as LPARAM);
                 PostMessageW(dialog, WM_COMMAND, IDOK as usize, GetDlgItem(dialog, IDOK) as LPARAM);
             }
             "picture" => picture(dialog, rest).ok()?,

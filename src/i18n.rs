@@ -145,6 +145,21 @@ mod tests {
         }
     }
 
+    /// `t` leaves `{name}` as it is, so a text with a place for a value needs `tf`.
+    #[test]
+    fn no_text_is_shown_with_an_empty_place() {
+        let texts = load(Language::English);
+        for file in std::fs::read_dir("src").unwrap() {
+            let path = file.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            for call in source.split("#[cfg(test)]").next().unwrap().split(" t(\"").chain(source.split("(t(\"")).skip(1) {
+                let key = call.split('"').next().unwrap_or_default();
+                let text = texts.get(key).map_or("", |text| text);
+                assert!(!text.contains('{'), "{}: {key} is {text}", path.display());
+            }
+        }
+    }
+
     #[test]
     fn the_system_language_or_english_is_used() {
         assert_eq!(choose(Some("pt-BR")), Language::Portuguese);

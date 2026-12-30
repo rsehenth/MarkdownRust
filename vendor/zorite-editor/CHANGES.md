@@ -21,3 +21,8 @@ Origin: `zorite-editor` 0.11.17 from crates.io (MIT, commit `6971721ecfe4dc05150
 - **Tables**: a blank cell takes text after its first space; columns are one pixel wider than their text, so that a bold part never wraps.
 - **Screen readers**: one named link node for each link with an address, also in cells, lists and headings; cells without hidden markers; named task boxes.
 ## Stage 5  - **Spelling menu**: `EditorEvent::Teach(word)` and `Labels.teach`, for an "Add to dictionary" row under the suggestions; the host keeps the words. - **Diagrams**: `plantuml` and `puml` fences are diagrams.
+
+## Corrected in the audit of 0.5.5
+
+- **Tables**: moving a row up or down (arrows, Enter) keeps the caret on a whole character of the other cell. It could rest inside an accented letter, and the next key ended the program.
+- **Tests**: random keys over a document with every kind of block, with undo and redo of all of it. `ROUNDS` and `SEED` choose how many and which.

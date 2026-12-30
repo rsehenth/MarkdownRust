@@ -8481,6 +8481,116 @@ mod tests {
             .unwrap();
     }
 
+    /// Any key at any place: the text can always be taken back and brought again, and the selection
+    /// always stays inside it. Each update also draws the editor.
+    #[gpui::test]
+    fn any_key_keeps_the_text_and_the_selection_whole(cx: &mut gpui::TestAppContext) {
+        use super::*;
+        type Act = fn(&mut EditorState, &mut Window, &mut Context<EditorState>);
+        let acts: [(&str, Act); 47] = [
+            ("backspace", |e, w, cx| e.backspace(&Backspace, w, cx)),
+            ("delete", |e, w, cx| e.delete(&Delete, w, cx)),
+            ("left", |e, w, cx| e.left(&Left, w, cx)),
+            ("right", |e, w, cx| e.right(&Right, w, cx)),
+            ("up", |e, w, cx| e.up(&Up, w, cx)),
+            ("down", |e, w, cx| e.down(&Down, w, cx)),
+            ("home", |e, w, cx| e.home(&Home, w, cx)),
+            ("end", |e, w, cx| e.end(&End, w, cx)),
+            ("select_left", |e, w, cx| e.select_left(&SelectLeft, w, cx)),
+            ("select_right", |e, w, cx| e.select_right(&SelectRight, w, cx)),
+            ("select_up", |e, w, cx| e.select_up(&SelectUp, w, cx)),
+            ("select_down", |e, w, cx| e.select_down(&SelectDown, w, cx)),
+            ("word_left", |e, w, cx| e.word_left(&WordLeft, w, cx)),
+            ("word_right", |e, w, cx| e.word_right(&WordRight, w, cx)),
+            ("select_word_left", |e, w, cx| e.select_word_left(&SelectWordLeft, w, cx)),
+            ("select_word_right", |e, w, cx| e.select_word_right(&SelectWordRight, w, cx)),
+            ("delete_word_left", |e, w, cx| e.delete_word_left(&DeleteWordLeft, w, cx)),
+            ("delete_word_right", |e, w, cx| e.delete_word_right(&DeleteWordRight, w, cx)),
+            ("select_home", |e, w, cx| e.select_home(&SelectHome, w, cx)),
+            ("select_end", |e, w, cx| e.select_end(&SelectEnd, w, cx)),
+            ("newline", |e, w, cx| e.newline(&Newline, w, cx)),
+            ("newline2", |e, w, cx| e.newline(&Newline, w, cx)),
+            ("soft_newline", |e, w, cx| e.soft_newline(&SoftNewline, w, cx)),
+            ("extend", |e, w, cx| e.extend_selection(&ExtendSelection, w, cx)),
+            ("shrink", |e, w, cx| e.shrink_selection(&ShrinkSelection, w, cx)),
+            ("bold", |e, w, cx| e.bold(&Bold, w, cx)),
+            ("italic", |e, w, cx| e.italic(&Italic, w, cx)),
+            ("strike", |e, w, cx| e.strike(&Strike, w, cx)),
+            ("code", |e, w, cx| e.code(&Code, w, cx)),
+            ("indent", |e, w, cx| e.indent(&Indent, w, cx)),
+            ("outdent", |e, w, cx| e.outdent(&Outdent, w, cx)),
+            ("duplicate", |e, w, cx| e.duplicate(&Duplicate, w, cx)),
+            ("duplicate_lines", |e, w, cx| e.duplicate_lines(&DuplicateLines, w, cx)),
+            ("lines up", |e, _, cx| e.move_lines(false, cx)),
+            ("lines down", |e, _, cx| e.move_lines(true, cx)),
+            ("text", |e, w, cx| e.turn_into(TurnKind::Text, w, cx)),
+            ("h2", |e, w, cx| e.turn_into(TurnKind::H2, w, cx)),
+            ("bullet", |e, w, cx| e.turn_into(TurnKind::Bullet, w, cx)),
+            ("quote", |e, w, cx| e.turn_into(TurnKind::Quote, w, cx)),
+            ("code block", |e, w, cx| e.turn_into(TurnKind::Code, w, cx)),
+            ("math block", |e, w, cx| e.turn_into(TurnKind::Math, w, cx)),
+            ("type a", |e, w, cx| e.replace_text_in_range(None, "a", w, cx)),
+            ("type ç", |e, w, cx| e.replace_text_in_range(None, "ç", w, cx)),
+            ("type space", |e, w, cx| e.replace_text_in_range(None, " ", w, cx)),
+            ("type *", |e, w, cx| e.replace_text_in_range(None, "*", w, cx)),
+            ("type |", |e, w, cx| e.replace_text_in_range(None, "|", w, cx)),
+            ("type `", |e, w, cx| e.replace_text_in_range(None, "`", w, cx)),
+        ];
+        let start = "# Título\n\num **dois** *três* `quatro` [cinco](https://a.b/ç) $x^2$ 日本\nsegunda linha\n\n- a\n  - b ç\n    1. c\n- [ ] d\n- [x] é\n\n> [!NOTE]\n> nota\n> > dentro\n\n| a | b |\n| --- | :-: |\n| **ç** |  |\n| 日 | x\\|y |\n\n```rust\nfn a() {}\n```\n\n$$\nx^2\n$$\n\n```mermaid\nflowchart LR\n```\n\n![i](a.png)\n\n<u>s</u> ==m== ~~r~~\n---\n";
+        let rounds: usize = std::env::var("ROUNDS").map_or(12, |n| n.parse().unwrap());
+        let first: usize = std::env::var("SEED").map_or(0, |n| n.parse().unwrap());
+        for round in first..first + rounds {
+            let window = cx.add_window(EditorState::new);
+            window
+                .update(cx, |e, _, cx| {
+                    e.set_markdown_style(crate::markdown_syntax::tests::test_style(), cx);
+                    e.set_auto_pairs(round % 2 == 0);
+                    e.set_text(start, cx);
+                })
+                .unwrap();
+            let mut seed = round.wrapping_mul(0x9E37_79B9_7F4A_7C15) + 1;
+            let mut done = Vec::new();
+            for _ in 0..60 {
+                seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                let (name, act) = acts[(seed >> 33) % acts.len()];
+                // Now and then the caret goes elsewhere, as with a click.
+                let click = ((seed >> 50) % 3 == 0).then_some(seed >> 20);
+                done.push((click, name));
+                let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    window
+                        .update(cx, |e, window, cx| {
+                            if let Some(click) = click {
+                                let at = e.content.floor_char_boundary(click % (e.content.len() + 1));
+                                e.set_cursor(at, cx);
+                            }
+                            let (text, from) = (e.content.clone(), e.selected_range.clone());
+                            act(e, window, cx);
+                            let to = e.selected_range.clone();
+                            let near = text.floor_char_boundary(from.start.saturating_sub(40))..text.ceil_char_boundary(from.end + 40);
+                            assert!(to.start <= to.end && e.content.get(to.clone()).is_some(), "{name} at {from:?} in {:?} went to {to:?}, text now {:?}", &text[near.clone()], e.content.get(near));
+                        })
+                        .unwrap();
+                }));
+                assert!(ran.is_ok(), "round {round}: {:?}", &done[done.len().saturating_sub(6)..]);
+            }
+            window
+                .update(cx, |e, window, cx| {
+                    let last = e.content.clone();
+                    let steps = e.undo_stack.len();
+                    for _ in 0..steps {
+                        e.undo(&Undo, window, cx);
+                    }
+                    assert_eq!(e.content, start, "round {round}, back");
+                    for _ in 0..steps {
+                        e.redo(&Redo, window, cx);
+                    }
+                    assert_eq!(e.content, last, "round {round}, again");
+                    window.remove_window();
+                })
+                .unwrap();
+        }
+    }
+
     /// Text with `|` as the caret, or a selection between two of them.
     fn after(
         cx: &mut gpui::TestAppContext,

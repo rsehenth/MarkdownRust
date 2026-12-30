@@ -81,7 +81,8 @@ pub struct Search {
     scroll: UniformListScrollHandle,
 }
 
-fn hits(text: &str, matcher: &Matcher) -> Vec<Hit> {
+/// The first places, up to `most`: a single letter is in a large log a million times.
+fn hits(text: &str, matcher: &Matcher, most: usize) -> Vec<Hit> {
     let (mut line, mut seen) = (1, 0);
     let hit = |range: Range<usize>| {
         line += text[seen..range.start].matches('\n').count();
@@ -100,7 +101,7 @@ fn hits(text: &str, matcher: &Matcher) -> Vec<Hit> {
             found: at..at + range.end.min(end) - range.start,
         }
     };
-    find_ranges(text, matcher).into_iter().map(hit).collect()
+    find_ranges(text, matcher).into_iter().take(most).map(hit).collect()
 }
 
 /// `unsaved` holds the text of the open documents that the disk does not have yet.
@@ -142,7 +143,8 @@ fn look(folders: &[PathBuf], matcher: &Matcher, unsaved: &HashMap<PathBuf, Strin
                     continue;
                 }
             };
-            let mut hits = hits(text, matcher);
+            // One more than there is room for tells that there are others.
+            let mut hits = hits(text, matcher, PLACES - places + 1);
             if hits.is_empty() {
                 continue;
             }
@@ -247,7 +249,7 @@ impl Workspace {
         self.overlay = None;
         self.record_nav(cx);
         self.open_path(&file.path, window, cx);
-        if self.tab().is_some_and(|tab| tab.document.path.as_ref() == Some(&file.path)) {
+        if self.tab().is_some_and(|tab| tab.is_at(&file.path)) {
             self.go_to(file.hits[hit].offset, true, window, cx);
         }
     }
@@ -433,7 +435,8 @@ mod tests {
     #[test]
     fn a_place_has_its_line_and_the_text_around_it() {
         let text = "Ação um\n  longe, muito longe daqui, uma ação\nfim";
-        let places = hits(text, &matcher("AÇÃO", false));
+        let places = hits(text, &matcher("AÇÃO", false), PLACES);
+        assert_eq!(hits(text, &matcher("AÇÃO", false), 1).len(), 1);
         assert_eq!(places.iter().map(|hit| hit.line).collect::<Vec<_>>(), [1, 2]);
         assert_eq!(places[0].text, "Ação um");
         assert!(places[1].text.starts_with('…') && places[1].text.ends_with("uma ação"));
@@ -442,7 +445,7 @@ mod tests {
             assert!(text[place.offset..].to_lowercase().starts_with("ação"));
         }
         // Over several lines, only the first is shown.
-        let places = hits("a\nb\nc", &matcher(r"a\nb", true));
+        let places = hits("a\nb\nc", &matcher(r"a\nb", true), PLACES);
         assert_eq!((places[0].text.as_str(), places[0].found.clone()), ("a", 0..1));
     }
 

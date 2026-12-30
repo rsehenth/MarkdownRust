@@ -37,7 +37,7 @@ async function measure(exe, scenario) {
   return { ready, rest, used, key: median(report.keys), p95: report.p95 }
 }
 
-for (const scenario of ['small.md', 'large.md', 'log-10k.log', 'log-100k.log']) {
+for (const scenario of ['empty.md', 'small.md', 'large.md', 'log-10k.log', 'log-100k.log']) {
   const samples = { old: [], new: [] }
   for (let pair = -1; pair < Number(pairs); pair++) {
     for (const name of pair % 2 ? ['old', 'new'] : ['new', 'old']) {
