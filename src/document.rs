@@ -7,10 +7,12 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, ERROR_FILE_EXISTS};
 use windows::Win32::Storage::FileSystem::{
-    REPLACEFILE_IGNORE_ACL_ERRORS, REPLACEFILE_IGNORE_MERGE_ERRORS, ReplaceFileW,
+    MOVE_FILE_FLAGS, MoveFileExW, REPLACEFILE_IGNORE_ACL_ERRORS, REPLACEFILE_IGNORE_MERGE_ERRORS,
+    ReplaceFileW,
 };
-use windows::core::{HSTRING, PCWSTR};
+use windows::core::{HRESULT, HSTRING, PCWSTR};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -218,6 +220,16 @@ impl Document {
                 return Err(SaveError::Changed);
             }
         }
+        self.store(&path, text, false)
+    }
+
+    pub fn save_as(&mut self, path: &Path, text: &str, overwrite: bool) -> Result<(), SaveError> {
+        self.store(path, text, !overwrite)?;
+        self.path = Some(path.to_owned());
+        Ok(())
+    }
+
+    fn store(&mut self, path: &Path, text: &str, new_file: bool) -> Result<(), SaveError> {
         // Pasted text can carry `\r\n`; without this a CRLF file would get `\r\r\n`.
         let mut text = text.replace("\r\n", "\n");
         if self.crlf {
@@ -225,9 +237,33 @@ impl Document {
         }
         let encoding = Encoding::for_label(self.encoding.as_bytes()).unwrap_or(UTF_8);
         let bytes = encode(&text, encoding, self.bom).map_err(SaveError::Character)?;
-        rewrite(&path, &bytes).map_err(|error| SaveError::Other(error.to_string()))?;
+        let saved = if new_file {
+            write_beside(path, &bytes, |temporary| {
+                let (from, to) = (HSTRING::from(temporary), HSTRING::from(path));
+                // SAFETY: both paths live through the call. Zero flags refuse to replace a file.
+                unsafe { MoveFileExW(&from, &to, MOVE_FILE_FLAGS(0)) }.map_err(|error| {
+                    let collision = [ERROR_ALREADY_EXISTS, ERROR_FILE_EXISTS]
+                        .iter()
+                        .any(|code| error.code() == HRESULT::from_win32(code.0));
+                    if collision {
+                        std::io::ErrorKind::AlreadyExists.into()
+                    } else {
+                        error.into()
+                    }
+                })
+            })
+        } else {
+            rewrite(path, &bytes)
+        };
+        saved.map_err(|error| {
+            if new_file && error.kind() == std::io::ErrorKind::AlreadyExists {
+                SaveError::Changed
+            } else {
+                SaveError::Other(error.to_string())
+            }
+        })?;
         self.on_disk = Some(digest(&bytes));
-        self.seen = seen(&path);
+        self.seen = seen(path);
         self.mixed = false;
         Ok(())
     }

@@ -69,6 +69,22 @@ await runCases(`documents-${process.pid}`, {
     same('tab', { name: shown(state).name, mode: shown(state).mode, dirty: shown(state).dirty }, { name: 'notes.md', mode: 'Editing', dirty: false })
     same('file', fs.readFileSync(own, 'utf8').startsWith('x'), true)
   },
+  async 'save-same-bytes-collision'(folder, same) {
+    const original = 'same bytes\n'
+    const own = file(folder, 'a.md', original)
+    const target = file(folder, 'b.md', original)
+    const state = await run(settings(folder), {
+      files: [own], keys: 'ctrl-end type:x ctrl-shift-s wait:dialog', steps: {
+        async dialog(_, app) {
+          same('dialog', (await app.ask(`file-dialog name ${path.join(folder, 'b')}`, 'file-dialog')).done, true)
+          same('question', (await app.ask('answer 2', 'answer')).done, true)
+        },
+      },
+    })
+    same('tab', { name: shown(state).name, dirty: shown(state).dirty }, { name: 'a.md', dirty: true })
+    same('destination bytes', fs.readFileSync(target, 'utf8'), original)
+    same('original bytes', fs.readFileSync(own, 'utf8'), original)
+  },
   async 'start-with-folder'(folder, same) {
     const profile = settings(folder)
     const own = file(folder, 'a.md', 'text of a\n')

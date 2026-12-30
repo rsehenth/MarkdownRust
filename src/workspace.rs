@@ -1255,7 +1255,7 @@ impl Workspace {
                 let kept = if tab.document.mixed {
                     t("dialog.mixedLineEndingsTitle")
                 } else {
-                    match this.write(id, false, cx) {
+                    match this.write(id, None, false, cx) {
                         Ok(()) => return,
                         Err(SaveError::Changed) => {
                             this.tabs[index].changed_on_disk = true;
@@ -1618,19 +1618,29 @@ impl Workspace {
     /// Writes the active document to its file, without questions.
     pub fn save_now(&mut self, cx: &mut Context<Self>) -> Result<(), SaveError> {
         match self.tab().map(|tab| tab.id) {
-            Some(id) => self.write(id, false, cx),
+            Some(id) => self.write(id, None, false, cx),
             None => Ok(()),
         }
     }
 
-    fn write(&mut self, id: u64, overwrite: bool, cx: &mut Context<Self>) -> Result<(), SaveError> {
+    fn write(
+        &mut self,
+        id: u64,
+        other: Option<&Path>,
+        overwrite: bool,
+        cx: &mut Context<Self>,
+    ) -> Result<(), SaveError> {
         let Some(index) = self.position(id) else {
             return Ok(());
         };
         let text = self.tabs[index].text(cx);
         let file = self.profile.unsaved_file(id);
         let tab = &mut self.tabs[index];
-        tab.document.save(&text, overwrite)?;
+        if let Some(path) = other {
+            tab.document.save_as(path, &text, overwrite)?;
+        } else {
+            tab.document.save(&text, overwrite)?;
+        }
         tab.dirty = false;
         tab.changed_on_disk = false;
         tab.missing = None;
@@ -1679,7 +1689,7 @@ impl Workspace {
             if document.kind() == Kind::Markdown && path.extension().is_none() && !path.exists() {
                 // Without one it would open as plain text. Nobody was asked about this name.
                 path.set_extension("md");
-                overwrite = !path.exists();
+                overwrite = false;
             }
             other = Some(path);
         }
@@ -1702,20 +1712,7 @@ impl Workspace {
             }
         }
         loop {
-            // The document takes the new name only with its text in the new file.
-            let result = this.update(cx, |this, cx| {
-                let named = |this: &mut Self, path: &Option<PathBuf>| {
-                    if let (true, Some(index)) = (other.is_some(), this.position(id)) {
-                        this.tabs[index].document.path = path.clone();
-                    }
-                };
-                named(this, &other);
-                let result = this.write(id, overwrite, cx);
-                if result.is_err() {
-                    named(this, &document.path);
-                }
-                result
-            });
+            let result = this.update(cx, |this, cx| this.write(id, other.as_deref(), overwrite, cx));
             let error = match result {
                 Ok(Ok(())) => {
                     if let Some(path) = other {
