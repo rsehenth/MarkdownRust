@@ -1,5 +1,7 @@
 # Parity with Markdown Core 1.3.0
 
+See the [0.5.5 audit](AUDIT-0.5.5.md) for regression checks and remaining test gaps before new work. The Owner column records approvals of the builds used in each homologation.
+
 One row for each feature of the reference. The state changes in the same commit as the feature.
 
 - **Done**: does what 1.3.0 does. **Partial**: useful today, with the named part missing. **Open**: not there. **Dropped**: removed by a decision of the owner.
