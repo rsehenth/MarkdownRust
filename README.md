@@ -19,26 +19,26 @@ Markdown Rust is an open-source project written in Rust. It uses Markdown Core 1
 | Area | What you can do |
 | --- | --- |
 | Editing and reading | Switch between visual editing, source and Reading mode. Navigate with the outline or bookmarks. Use the formatting panel, the command palette and quick insertion of blocks and links. |
-| Files and recovery | Work in tabs, open folders, search in files and compare changes made by another program. Recover tabs and unsaved text after an interruption. Autosave is optional. Saving a file with mixed line endings asks before normalizing them. UTF-32 files are not supported. |
+| Files and recovery | Work in tabs, open folders, search in files and compare changes made by another program. Recover tabs and unsaved text after an interruption. Manage files in the folder tree (new, rename, sort, Recycle Bin). Autosave is optional. Save As keeps the encoding and line endings of the document. Saving a file with mixed line endings asks before normalizing them. UTF-32 files are not supported. |
 | Log analysis | Filter by level, search the lines and export the result. Lines keep their original numbers, and stack traces stay with their message. |
-| Appearance | Use the interface in English, Brazilian Portuguese or Spanish. Adjust the scale, choose themes for the interface, document and code, and preview changes. Themes use a native format: importing a CSS theme takes its colors only and lists the ignored rules. |
+| Appearance | Use the interface in English, Brazilian Portuguese or Spanish. Adjust the scale, choose themes for the interface, document and code, and preview changes. Check spelling on the page with the Windows checker. Themes use a native format: importing a CSS theme takes its colors only and lists the ignored rules. |
 | Documents and output | Read tables, task lists, formulas and diagrams (Mermaid, flowchart.js, js-sequence and a subset of Vega-Lite with local data). PlantUML uses an optional server, off by default. A safe subset of inline HTML is displayed. Print or export to PDF and HTML. With Pandoc installed, import documents (embedded images are not imported) and export to other formats. |
 
 ## Screenshots
 
-Captured from the 0.5.3 candidate executable with the interface in Brazilian Portuguese, using fictional documents and disposable profiles.
+Captured from version 0.5.6 with fictional documents and disposable profiles.
 
 ### Visual editing
 
 Tabs, outline and formatting panel while editing a task list and a table.
 
-![Light-theme editor with three tabs, an outline on the left and the formatting panel on the right](docs/images/preview-edicao.png)
+![Light-theme editor with three tabs, an outline on the left and the formatting panel on the right](docs/images/preview-editing.png)
 
 ### Reading mode
 
 Dark theme with a bar chart rendered from data embedded in Vega-Lite.
 
-![Document in Reading mode showing a bar chart of tests per day](docs/images/preview-leitura.png)
+![Document in Reading mode showing a bar chart of tests per day](docs/images/preview-reading.png)
 
 ### Log analysis
 
@@ -76,6 +76,14 @@ More: [Windows package guide](docs/WINDOWS-PACKAGE.md) · [Update verification](
 ## Project status
 
 The [roadmap](ROADMAP.md) and the [parity matrix against Markdown Core 1.3.0](docs/PARITY.md) show what is done and what is still open. Manual validation with NVDA and Narrator has not been done yet. The [0.5.6 homologation record](docs/HOMOLOGATION-0.5.6.md) lists what was tested and what is still open.
+
+### Known limits
+
+- Vega and Vega-Lite: only a subset with inline data is drawn; there are no transforms, layers or facets.
+- PlantUML needs a server that you choose. Without one, the source is shown.
+- Raw HTML: only a safe subset is displayed.
+- Spelling works on the page in one language at a time, not in Source mode.
+- Printing has not been tried on a real printer.
 
 ## Building from source
 
